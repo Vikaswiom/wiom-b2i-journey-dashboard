@@ -140,6 +140,7 @@ Each page:
 - **Steps:** `refresh_all.py` → `build_site.py` (wraps `index.html` with `site_shim.js`) → copy the 4 JSON files into `docs/data/` → publish `docs/` to GitHub Pages as an artifact.
 - **Nothing is committed.** Pages is set to "GitHub Actions" as its source. `docs/index.html` and the 4 refreshed JSON files are git-ignored; only `docs/data/b2i_oct_snapshot.json` (static) is in the repo. This keeps the repo from growing by about 6 MB a day.
 - **Shipped features tab:** every scheduled or manual run here first starts the Ship Tracker's refresh by pushing branch `claude/refresh-trigger` to that private repo with the `TRACKER_DEPLOY_KEY` secret (a write deploy key on the tracker repo). So the one schedule refreshes the whole dashboard. A push to `main` does not start it.
+- **Unanswered-bookings tracker data (26 Nov):** each run also writes `data/unanswered_tracker.json` to the site with `unanswered_tracker.py` (query `unanswered_tracker.sql`), for the separate tracker at vikashpd.github.io/unanswered-bookings-tracker, which copies it once a day so it needs no Metabase key of its own. It refreshes only when the freshness check passes, is capped at 5 minutes, and otherwise keeps the file already on the site. Git-ignored like the other data files.
 - **History (25 Nov):** tried and removed the same day: a "Refresh now" link, a 30-minute schedule here, and a chain where the Ship Tracker's schedule started this workflow (`start-refresh.yml`, trigger branch, `B2I_DEPLOY_KEY`).
 
 **claude.ai copy:** follow `README.md`:
