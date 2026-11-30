@@ -641,23 +641,6 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       </div>
     </section>
 
-    <section class="bj-sec" id="y-promise">
-      <header>
-        <h2>Supposed to be installed yesterday: what happened</h2>
-        <p class="muted cap">Every booking whose slot day was yesterday, counted once per booking, with where it stands now. Late and delayed can still move: a booking delayed yesterday may be installed today.</p>
-      </header>
-      <div class="bj-callout">
-        <span class="v" data-draw="num" data-source="y_summary" data-field="pr_supposed" data-row="0" data-fmt="int">—</span>
-        <span>bookings were supposed to be installed yesterday.</span>
-        <b data-draw="num" data-source="y_summary" data-field="pr_g_on_time" data-row="0" data-fmt="int">—</b><span>were installed on time</span>
-        <span class="muted">(<span data-draw="num" data-source="y_summary" data-field="pr_g_on_time_pct" data-row="0" data-fmt="pct">—</span>).</span>
-      </div>
-      <div class="bj-card">
-        <div class="bj-stack" data-draw="ypromisestack" data-source="y_promise"></div>
-        <div class="bj-promise" data-draw="ypromisegroups" data-source="y_promise"></div>
-      </div>
-    </section>
-
     <section class="bj-sec" id="y-activity">
       <header>
         <h2 data-dir-only="up">Yesterday's installs, traced back to the FPN</h2>
@@ -792,6 +775,22 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
         <div class="bj-chart" data-draw="ytrendfunnel" data-source="trend" role="img" aria-label="Due-day conversion by period"></div>
         <div class="bj-legend"><span><i class="bj-sw0"></i>Technician assigned → installed on the day</span><span><i style="background: var(--color-ok)"></i>Due → installed on the day</span><span><i style="background: var(--cds-chart-muted)"></i>Due → technician assigned</span></div>
       </div>
+      <section class="bj-sec" id="y-promise">
+        <header>
+          <h2>Supposed to be installed yesterday: what happened</h2>
+          <p class="muted cap">Every booking whose slot day was yesterday, counted once per booking, with where it stands now. Late and delayed can still move: a booking delayed yesterday may be installed today.</p>
+        </header>
+        <div class="bj-callout">
+          <span class="v" data-draw="num" data-source="y_summary" data-field="pr_supposed" data-row="0" data-fmt="int">—</span>
+          <span>bookings were supposed to be installed yesterday.</span>
+          <b data-draw="num" data-source="y_summary" data-field="pr_g_on_time" data-row="0" data-fmt="int">—</b><span>were installed on time</span>
+          <span class="muted">(<span data-draw="num" data-source="y_summary" data-field="pr_g_on_time_pct" data-row="0" data-fmt="pct">—</span>).</span>
+        </div>
+        <div class="bj-card">
+          <div class="bj-stack" data-draw="ypromisestack" data-source="y_promise"></div>
+          <div class="bj-promise" data-draw="ypromisegroups" data-source="y_promise"></div>
+        </div>
+      </section>
       <div class="bj-card">
         <div class="bj-cardhead"><b>All periods</b> <span class="muted cap">Latest first. Partial periods are marked.</span></div>
         <div class="bj-tablewrap">
