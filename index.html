@@ -645,7 +645,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <header>
         <h2 data-dir-only="up">Yesterday's installs, traced back to the FPN</h2>
         <h2 data-dir-only="down" hidden>Yesterday, from new FPNs to installs</h2>
-        <p class="muted cap">Everything that happened yesterday, read from the top: installs done (happy code submitted), then customer homes reached, technicians assigned, CSP accepts and new Booking FPNs. Each step counts tasks that reached it for the first time yesterday, so “% of the previous step” compares the day's volumes, not one group of tasks.</p>
+        <p class="muted cap">Everything that happened yesterday, read from the top: installs done (happy code submitted), then customer homes reached, technicians assigned, CSP accepts and bookings sent a Booking FPN. Every step counts bookings, once each: a booking sent to several CSPs is one booking. “% of the previous step” compares the day's volumes, not one group of bookings.</p>
       </header>
       <div class="bj-dir" data-dirpage="daily-tracker"><span class="lab">Read this funnel</span><span class="bj-toggle" role="group" aria-label="Funnel direction"><button type="button" class="bj-tbtn" data-dir="up" aria-pressed="true">Install → back to FPN</button><button type="button" class="bj-tbtn" data-dir="down" aria-pressed="false">FPN → forward to install</button></span><span class="cap muted">Flips the steps below. Install at the top, or new FPNs at the top.</span></div>
       <div class="bj-journey" data-draw="yactfunnel" data-source="y_activity">—</div>
@@ -757,7 +757,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
         <div class="bj-legend"><span><i style="background: var(--color-ok)"></i>On time</span><span><i style="background: var(--color-warn)"></i>Late</span><span><i class="bj-sw0"></i>Delayed, not installed yet</span><span><i style="background: var(--cds-chart-muted)"></i>Not going ahead</span></div>
       </div>
       <div class="bj-card">
-        <div class="bj-cardhead"><b>The day's funnel: FPNs, accepts, technicians, customer homes reached, installs</b>
+        <div class="bj-cardhead"><b>The day's funnel, per booking: sent an FPN, accepted, technician assigned, customer home reached, installed</b>
           <span class="bj-toggle sm" role="group" aria-label="Measure" id="y-actmode"><button type="button" class="bj-tbtn" data-mode="count" aria-pressed="true">Counts</button><button type="button" class="bj-tbtn" data-mode="ratio" aria-pressed="false">Ratios</button></span>
         </div>
         <div class="bj-chart" data-draw="ytrendact" data-source="trend" role="img" aria-label="Daily activity funnel by period"></div>
@@ -795,7 +795,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
         <div class="bj-cardhead"><b>All periods</b> <span class="muted cap">Latest first. Partial periods are marked.</span></div>
         <div class="bj-tablewrap">
           <table class="bj-ttable">
-            <thead><tr><th>Period</th><th>FPNs sent</th><th>Accepted</th><th>Technician assigned</th><th>Technician reached customer home</th><th>Installs</th><th>Installs ÷ technicians assigned</th><th>On time, never rescheduled</th><th>Rescheduled, early or on time</th><th>Rescheduled, late</th><th>Late, never rescheduled</th><th>All late</th><th>Due</th><th>Due with technician</th><th>Due, installed on day</th><th>Assigned → installed</th><th>Due → installed</th></tr></thead>
+            <thead><tr><th>Period</th><th>Bookings sent an FPN</th><th>Accepted</th><th>Technician assigned</th><th>Technician reached customer home</th><th>Installs</th><th>Installs ÷ technicians assigned</th><th>On time, never rescheduled</th><th>Rescheduled, early or on time</th><th>Rescheduled, late</th><th>Late, never rescheduled</th><th>All late</th><th>Due</th><th>Due with technician</th><th>Due, installed on day</th><th>Assigned → installed</th><th>Due → installed</th></tr></thead>
             <tbody data-draw="ytrendtable" data-source="trend"></tbody>
           </table>
         </div>
@@ -938,7 +938,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <div class="bj-tablewrap"><table class="bj-defs-table"><thead><tr><th>Term</th><th>What it means</th></tr></thead><tbody>
         <tr><td><b>Supposed to be installed yesterday</b></td><td>Bookings whose slot day was yesterday: open with that slot day when the day began (or created during the day), or installed early for that day. Counted once per booking.</td></tr>
         <tr><td><b>Tasks due yesterday</b></td><td>The same idea counted per task, used for the step-by-step funnel of yesterday's due tasks. A booking sent to two CSPs counts twice here.</td></tr>
-        <tr><td><b>The day's funnel</b></td><td>How many tasks reached each step for the first time during the day: FPNs sent, accepts, technicians assigned, customer homes reached, installs (happy code submitted). These are the day's volumes, not one group of tasks followed through.</td></tr>
+        <tr><td><b>The day's funnel</b></td><td>How many bookings reached each step during the day, counted once per booking: sent a Booking FPN, accepted, technician assigned, customer home reached, installed (happy code submitted). A booking sent to several CSPs counts once, so the first step is lower than the number of FPNs sent. Weeks and months count each booking once in the period. These are the day's volumes, not one group of tasks followed through.</td></tr>
         <tr><td><b>Where yesterday's installs came from</b></td><td>For each install done yesterday, how many days before it each earlier step happened.</td></tr>
         <tr><td><b>Off / Watch / Better than usual / Unusual / Normal</b></td><td>Yesterday compared with the average of the previous 28 days (acceptance-step checks only since 3 Nov). Off = 2 or more standard deviations worse. Watch = 1.5 to 2 worse. Better than usual = 2 or more better. Unusual = a volume with no good direction, 2 or more away. The usual range shown is the middle 80% of those days.</td></tr>
         <tr><td><b>Compared to</b></td><td>The day before, the same weekday last week, and the previous 7 and 28 days. Shares are pooled over the days.</td></tr>
@@ -2142,12 +2142,16 @@ dash.draw('yactfunnel', (el) => {
     const bl = document.createElement('div'); bl.className = 'bj-barlabel';
     const lab = BJ.mark(document.createElement('span'), 'y_activity', 'tasks', 'key=' + s.key); lab.textContent = BJ.fmt(s.tasks, 'int'); bl.append(lab);
     tr.append(bar, bl);
-    bar.addEventListener('pointermove', (e) => tip.show(e, [s.step + ' yesterday', BJ.fmt(s.tasks, 'int') + ' tasks', BJ.fmt(s.pct_of_offered, 'pct') + ' of the day\'s FPNs']));
+    bar.addEventListener('pointermove', (e) => tip.show(e, [s.step + ' yesterday', BJ.fmt(s.tasks, 'int') + ' bookings', BJ.fmt(s.pct_of_offered, 'pct') + ' of the day\'s bookings'].concat(s.fpn_tasks ? ['Sent as ' + BJ.fmt(s.fpn_tasks, 'int') + ' FPNs to CSPs'] : [])));
     bar.addEventListener('pointerleave', () => tip.hide());
     const stats = document.createElement('div'); stats.className = 'bj-stats';
     if (s.pct_of_below !== null) stats.append(BJ.numEl('div', 'y_activity', 'pct_of_below', 'key=' + s.key, s.pct_of_below, 'pct', ' of the previous step', 'big'));
-    else { const t = document.createElement('div'); t.className = 'muted'; t.textContent = 'New FPNs yesterday'; stats.append(t); }
-    stats.append(BJ.numEl('div', 'y_activity', 'pct_of_offered', 'key=' + s.key, s.pct_of_offered, 'pct', " of the day's FPNs", 'muted'));
+    else {
+      // first step: bookings, with the FPN count (one booking can go to several CSPs) and how many were new that day
+      const t = document.createElement('div'); t.className = 'muted'; t.textContent = s.fpn_tasks ? 'Bookings sent an FPN yesterday' : 'New FPNs yesterday'; stats.append(t);
+      if (s.fpn_tasks) { const u = document.createElement('div'); u.className = 'muted'; u.textContent = 'sent as ' + BJ.fmt(s.fpn_tasks, 'int') + ' FPNs to CSPs' + (s.new_bookings ? ' · ' + BJ.fmt(s.new_bookings, 'int') + ' got their first FPN' : ''); stats.append(u); }
+    }
+    if (s.pct_of_below !== null) stats.append(BJ.numEl('div', 'y_activity', 'pct_of_offered', 'key=' + s.key, s.pct_of_offered, 'pct', " of the day's bookings", 'muted'));
     r.append(st, tr, stats);
     kids.push(r);
   }
@@ -2182,8 +2186,8 @@ dash.draw('ylag', (el) => {
   }));
 });
 
-window.YT_ACT = [['act_offered', 'FPN sent', 'var(--cds-chart-muted)'], ['act_accepted', 'Accepted by CSP', 'var(--color-warn)'], ['act_assigned', 'Technician assigned', 'C0'], ['act_arrived', 'Technician reached customer home', 'C1'], ['act_installed', 'Installed', 'var(--color-ok)']];
-window.YT_ACTR = [['act_installed_per_assigned_pct', 'Installs ÷ technicians assigned', 'C0'], ['act_arrived_per_assigned_pct', 'Customer homes reached ÷ technicians assigned', 'C1'], ['act_accepted_per_offered_pct', 'Accepts ÷ FPNs', 'var(--color-warn)'], ['act_installed_per_offered_pct', 'Installs ÷ FPNs', 'var(--color-ok)']];
+window.YT_ACT = [['act_offered', 'Bookings sent an FPN', 'var(--cds-chart-muted)'], ['act_accepted', 'Accepted by CSP', 'var(--color-warn)'], ['act_assigned', 'Technician assigned', 'C0'], ['act_arrived', 'Technician reached customer home', 'C1'], ['act_installed', 'Installed', 'var(--color-ok)']];
+window.YT_ACTR = [['act_installed_per_assigned_pct', 'Installs ÷ technicians assigned', 'C0'], ['act_arrived_per_assigned_pct', 'Customer homes reached ÷ technicians assigned', 'C1'], ['act_accepted_per_offered_pct', 'Accepted ÷ bookings sent an FPN', 'var(--color-warn)'], ['act_installed_per_offered_pct', 'Installs ÷ FPNs', 'var(--color-ok)']];
 window.YT_C = (c) => c === 'C0' ? dash.colors[0] : (c === 'C1' ? (dash.colors[1] || dash.colors[0]) : c);
 
 dash.draw('ytrendactlegend', (el) => {
@@ -2220,7 +2224,7 @@ dash.draw('ytrendact', (el) => {
   const tip = BJ.tipFor(el);
   const step = rows.length > 1 ? (x(rows[1].period) - x(rows[0].period)) : 40;
   svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.period) - step / 2).attr('width', step).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
-    .on('pointermove', (e, r) => tip.show(e, [r.label, 'FPN sent ' + BJ.fmt(r.act_offered, 'int') + ' · accepted ' + BJ.fmt(r.act_accepted, 'int'), 'Technician assigned ' + BJ.fmt(r.act_assigned, 'int') + ' · reached customer home ' + BJ.fmt(r.act_arrived, 'int'), 'Installed ' + BJ.fmt(r.act_installed, 'int'), 'Installs ÷ technicians assigned ' + BJ.fmt(r.act_installed_per_assigned_pct, 'pct'), 'Accepts ÷ FPNs ' + BJ.fmt(r.act_accepted_per_offered_pct, 'pct')]))
+    .on('pointermove', (e, r) => tip.show(e, [r.label, 'Bookings sent an FPN ' + BJ.fmt(r.act_offered, 'int') + ' · accepted ' + BJ.fmt(r.act_accepted, 'int'), 'Technician assigned ' + BJ.fmt(r.act_assigned, 'int') + ' · reached customer home ' + BJ.fmt(r.act_arrived, 'int'), 'Installed ' + BJ.fmt(r.act_installed, 'int'), 'Installs ÷ technicians assigned ' + BJ.fmt(r.act_installed_per_assigned_pct, 'pct'), 'Accepts ÷ FPNs ' + BJ.fmt(r.act_accepted_per_offered_pct, 'pct')]))
     .on('pointerleave', () => tip.hide());
   el.replaceChildren(svg.node());
 });

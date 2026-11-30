@@ -221,3 +221,8 @@ Customer outcome:
 | Customer-outcome and escalation view as a click-through on "Timed out, task not moved" | Not built |
 | Full November month tab | From 1 Dec |
 | Refresh exactly on time | GitHub's scheduler runs late; exact timing needs an external scheduler calling this repo's `refresh.yml` `workflow_dispatch` (not set up) |
+
+## Change log
+
+- **30 Nov 2026: the day's funnel is counted per booking.** `t_activity.sql` counts distinct bookings (connections) at each step for each day, week and month (its own grain rows, so weeks and months are not sums of days), and keeps the per-task counts in `*_tasks` columns. On 29 Nov: 1,317 FPNs went to 762 bookings (565 of them new that day); accepted 382 bookings (388 tasks); the later steps are the same per booking and per task. The Daily tracker's funnel, the trend chart, the "All periods" table and the three activity checks in `flags.py` use the per-booking numbers. "Where yesterday's installs came from" (`y_lag.sql`) is still per installing task.
+- **30 Nov 2026: "Supposed to be installed yesterday"** moved below the "Tasks due on the day" chart and shows three groups (no separate Late group; bookings installed after the slot day are one row inside Delayed when there are any).
