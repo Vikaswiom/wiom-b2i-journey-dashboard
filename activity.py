@@ -9,7 +9,12 @@ for l in L[1:]:
 r1=lambda a,b: round(100*a/b,1) if b else None
 for r in snap['datasets']['trend']['rows']:
     v=A.get((r['grain'],r['period']),{})
-    for k in ['offered','accepted','assigned','arrived','happy_code','installed','offered_tasks','offered_new']: r['act_'+k]=v.get(k,0)
+    for k in ['offered','accepted','assigned','arrived','happy_code','installed','offered_tasks','accepted_tasks','assigned_tasks','arrived_tasks','installed_tasks','offered_new']: r['act_'+k]=v.get(k,0)
+    # the same four ratios per task (one task = one booking sent to one CSP)
+    r['act_installed_per_assigned_tasks_pct']=r1(r['act_installed_tasks'],r['act_assigned_tasks'])
+    r['act_arrived_per_assigned_tasks_pct']=r1(r['act_arrived_tasks'],r['act_assigned_tasks'])
+    r['act_accepted_per_offered_tasks_pct']=r1(r['act_accepted_tasks'],r['act_offered_tasks'])
+    r['act_installed_per_offered_tasks_pct']=r1(r['act_installed_tasks'],r['act_offered_tasks'])
     r['act_installed_per_assigned_pct']=r1(r['act_installed'],r['act_assigned'])
     r['act_arrived_per_assigned_pct']=r1(r['act_arrived'],r['act_assigned'])
     r['act_accepted_per_offered_pct']=r1(r['act_accepted'],r['act_offered'])
@@ -17,13 +22,15 @@ for r in snap['datasets']['trend']['rows']:
 snap['datasets']['trend']['sql']=snap['datasets']['trend']['sql']+'\n\n-- and (day activity) --\n\n'+open('t_activity.sql').read()
 # yesterday activity funnel (bottom = offered)
 yd=max(per for (g,per) in A if g=='day'); v=A[('day',yd)]
-order=[('offered','Bookings sent a Booking FPN'),('accepted','Accepted by a CSP'),('assigned','Technician assigned'),('arrived','Technician reached customer home'),('installed','Installed')]
-rows=[];prev=None
+order=[('offered','Booking FPN sent'),('accepted','Accepted by a CSP'),('assigned','Technician assigned'),('arrived','Technician reached customer home'),('installed','Installed')]
+rows=[];prev=None;prev_t=None
 for i,(k,n) in enumerate(order):
+    tk=v[k+'_tasks']
     # bookings = distinct bookings at the step; tasks = the same value, kept under its old name for older page copies;
     # fpn_tasks = Booking FPNs sent to CSPs (per task) and new_bookings = bookings getting their first FPN, on the first row only
     rows.append(dict(step_no=i+1,key=k,step=n,bookings=v[k],tasks=v[k],fpn_tasks=v['offered_tasks'] if k=='offered' else None,new_bookings=v['offered_new'] if k=='offered' else None,
-                     pct_of_below=None if prev is None else r1(v[k],prev),pct_of_offered=r1(v[k],v['offered']))); prev=v[k]
+                     pct_of_below=None if prev is None else r1(v[k],prev),pct_of_offered=r1(v[k],v['offered']),
+                     task_count=tk,pct_of_below_tasks=None if prev_t is None else r1(tk,prev_t),pct_of_offered_tasks=r1(tk,v['offered_tasks']))); prev=v[k]; prev_t=tk
 snap['datasets']['y_activity']=dict(rows=rows,sql=open('t_activity.sql').read())
 # lag
 LL=open('y_lag.out').read().strip().split('\n')
