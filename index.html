@@ -778,7 +778,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <section class="bj-sec" id="y-promise">
         <header>
           <h2>Supposed to be installed yesterday: what happened</h2>
-          <p class="muted cap">Every booking whose slot day was yesterday, counted once per booking, with where it stands now. Late and delayed can still move: a booking delayed yesterday may be installed today.</p>
+          <p class="muted cap">Every booking whose slot day was yesterday, counted once per booking, with where it stands now. Delayed can still move: a booking delayed yesterday may be installed today.</p>
         </header>
         <div class="bj-callout">
           <span class="v" data-draw="num" data-source="y_summary" data-field="pr_supposed" data-row="0" data-fmt="int">—</span>
@@ -2231,15 +2231,17 @@ dash.loader('y_promise', { description: 'Daily tracker: bookings supposed to be 
 </script>
 
 <script>
-window.YP_GROUPS = [['On time', 'var(--color-ok)'], ['Late', 'var(--color-warn)'], ['Delayed, not installed yet', 'C0'], ['Not going ahead', 'var(--cds-chart-muted)']];
+// Three groups. There is no separate Late group here: a booking due yesterday can only be late by being installed today,
+// so those few are shown as one row inside Delayed (only when there are any), and the groups still add up to the total.
+window.YP_GROUPS = [['On time', 'var(--color-ok)', ['On time']], ['Delayed', 'C0', ['Late', 'Delayed, not installed yet']], ['Not going ahead', 'var(--cds-chart-muted)', ['Not going ahead']]];
 window.YP_C = (c) => c === 'C0' ? dash.colors[0] : c;
 
 dash.draw('ypromisestack', (el) => {
   const d = dash.data('y_promise');
   if (d.status !== 'ok') { el.replaceChildren(); return; }
   const tot = d3.sum(d.data, (r) => +r.bookings) || 1;
-  el.replaceChildren(...window.YP_GROUPS.map(([g, c]) => {
-    const n = d3.sum(d.data.filter((r) => r.group === g), (r) => +r.bookings);
+  el.replaceChildren(...window.YP_GROUPS.map(([g, c, src]) => {
+    const n = d3.sum(d.data.filter((r) => src.includes(r.group)), (r) => +r.bookings);
     const s = document.createElement('div'); s.style.width = (100 * n / tot) + '%'; s.style.background = window.YP_C(c);
     s.textContent = n / tot >= 0.07 ? (100 * n / tot).toFixed(1) + '%' : '';
     s.title = g + ': ' + BJ.fmt(n, 'int') + ' bookings';
@@ -2251,15 +2253,24 @@ dash.draw('ypromisegroups', (el) => {
   const d = dash.data('y_promise');
   if (d.status !== 'ok') { el.replaceChildren(); return; }
   const tot = d3.sum(d.data, (r) => +r.bookings) || 1;
-  el.replaceChildren(...window.YP_GROUPS.map(([g, c]) => {
-    const rows = d.data.filter((r) => r.group === g);
-    const n = d3.sum(rows, (r) => +r.bookings);
+  el.replaceChildren(...window.YP_GROUPS.map(([g, c, src]) => {
+    const all = d.data.filter((r) => src.includes(r.group));
+    const n = d3.sum(all, (r) => +r.bookings);
+    const lateN = d3.sum(all.filter((r) => r.group === 'Late'), (r) => +r.bookings);
+    const rows = all.filter((r) => r.group !== 'Late');
     const card = document.createElement('div'); card.className = 'bj-pgroup'; card.style.setProperty('--bj-c', window.YP_C(c));
     const h = document.createElement('div'); h.className = 'gh';
     const nm = document.createElement('span'); nm.textContent = g;
     const v = document.createElement('b'); v.textContent = BJ.fmt(n, 'int');
     const p = document.createElement('span'); p.className = 'muted'; p.textContent = (100 * n / tot).toFixed(1) + '%';
     h.append(nm, v, p); card.append(h);
+    if (lateN > 0) {
+      const li = document.createElement('div'); li.className = 'li';
+      const a = document.createElement('span'); a.textContent = 'Installed after the slot day';
+      const b = document.createElement('span'); b.className = 'num'; b.textContent = BJ.fmt(lateN, 'int');
+      const q = document.createElement('span'); q.className = 'muted num'; q.textContent = (100 * lateN / tot).toFixed(1) + '%';
+      li.append(a, b, q); card.append(li);
+    }
     rows.forEach((r) => {
       const li = document.createElement('div'); li.className = 'li';
       const a = document.createElement('span'); a.textContent = r.outcome;
