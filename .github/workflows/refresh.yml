@@ -19,7 +19,7 @@ concurrency: { group: refresh, cancel-in-progress: false }
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -51,13 +51,14 @@ jobs:
         env: { METABASE_API_KEY: '${{ secrets.METABASE_API_KEY }}', TZ: Asia/Kolkata }
         run: |
           if python3 check_fresh.py; then echo "ok=true" >> $GITHUB_OUTPUT; else echo "ok=false" >> $GITHUB_OUTPUT; echo "::notice::Source data not complete yet; keeping the data already on the site."; fi
-      # The refresh normally takes 2 to 3 minutes, but about 20 when the database is busy (25 Nov 2026).
-      # It is cut off at 28 minutes in case a query hangs. A push never waits for this step.
+      # The refresh normally takes 2 to 3 minutes, but 20 to 35 when the database is busy (25 and 30 Nov 2026:
+      # every query ran about five times slower). It is cut off at 50 minutes in case a query hangs.
+      # A push never waits for this step.
       - name: Refresh the data
         id: refresh
         if: steps.fresh.outputs.ok == 'true'
         continue-on-error: true
-        timeout-minutes: 28
+        timeout-minutes: 50
         env: { METABASE_API_KEY: '${{ secrets.METABASE_API_KEY }}', TZ: Asia/Kolkata }
         run: python3 refresh_all.py
       # A page change must still go live when the data could not be refreshed: reuse the data files that are
