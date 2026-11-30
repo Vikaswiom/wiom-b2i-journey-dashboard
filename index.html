@@ -120,6 +120,14 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
 .bj-ps h3 { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
 .bj-ps p { margin: 0; }
 .bj-ps .open { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+/* i buttons: one beside each metric name; a click shows what the metric means */
+.bj-i { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; width: 15px; height: 15px; margin-left: 6px; border-radius: 50%; border: 1px solid var(--color-fg-muted); color: var(--color-fg-muted); font: italic 600 10px/1 Georgia, 'Times New Roman', serif; cursor: pointer; vertical-align: middle; flex: none; position: relative; top: -1px; letter-spacing: 0; text-transform: none; }
+.bj-i:hover, .bj-i[aria-expanded="true"] { background: var(--color-fg); border-color: var(--color-fg); color: var(--color-bg); }
+.bj-i:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.bj-ipop { position: absolute; z-index: 50; width: min(340px, calc(100vw - 24px)); background: var(--cds-surface-popover); color: var(--color-fg); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; font-family: var(--font-anthropic-sans); font-size: 13px; line-height: 1.5; font-weight: 400; text-align: left; white-space: normal; }
+.bj-ipop b { font-weight: var(--cds-font-weight-medium); font-size: 14px; }
+.bj-ipop .more { font-size: 12px; color: var(--color-fg-muted); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-family: inherit; justify-self: start; }
+.bj-ipop .more:hover { color: var(--color-fg); }
 /* Findings tab: dated answers with fixed numbers */
 .bj-find { display: grid; gap: var(--cds-gap-lg); }
 .bj-points { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 86ch; line-height: 1.5; }
@@ -2565,4 +2573,242 @@ dash.loader('o_bookings', { description: 'October: bookings', fn: ({ answer }) =
 dash.loader('o_hourly', { description: 'October: hourly', fn: ({ answer }) => { const s = answer.datasets.o_hourly; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
 dash.loader('o_daily', { description: 'October: daily', fn: ({ answer }) => { const s = answer.datasets.o_daily; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
 dash.loader('o_exit_notes', { description: 'October: exit_notes', fn: ({ answer }) => { const s = answer.datasets.o_exit_notes; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+</script>
+
+<script>
+// "i" buttons. Every metric name on the dashboard gets a small i beside it; a click shows what that metric means.
+// The meanings come from four places, so nothing is written twice:
+//   1. the tables on the Definitions tab,  2. the reason explanations (BJ_REASON_HELP),
+//   3. the "what it measures" text of each daily check,  4. BJ_INFO_EXTRA below, for names that had no definition.
+// To add one: put its name (as shown on screen) and meaning in BJ_INFO_EXTRA. Numbers in a name are ignored when matching.
+window.BJ_INFO_EXTRA = {
+  // Overview and October: headline numbers
+  'Installations': 'Tasks in this period that were installed: the technician entered the customer\'s happy code and it was verified.',
+  'Booking FPNs sent to CSPs': 'How many times a booking was sent to a CSP as a full-page Booking FPN. Each one is a task. A booking sent to three CSPs counts three times here.',
+  'FPNs the CSP accepted': 'Tasks where the CSP accepted the Booking FPN, as a count and as a share of all FPNs sent.',
+  'FPNs the CSP took (accepted, or assigned a technician)': 'Tasks the CSP took up. In the current flow that means accepting the Booking FPN. In the older flow (most of October) there was no accept step, so it means assigning a technician.',
+  'CSP took the task': 'The CSP took the task up: accepted the Booking FPN, or, in the older flow with no accept step, assigned a technician.',
+  'Tasks that became an install': 'Installs as a share of all Booking FPNs sent. It is per task, so a booking that was sent to three CSPs and installed by the third counts as one install out of three tasks.',
+  'Bookings installed, after any reassignment': 'The share of bookings (customers) that were installed by any CSP, counting each booking once however many CSPs it was sent to.',
+  'Median time from FPN to install': 'For installed tasks, the middle value of the time from the Booking FPN being sent to the install. Half took less, half took more.',
+  'Installed': 'The technician entered the customer\'s happy code (OTP) and it was verified. This is when the customer\'s internet is switched on, and it is the moment every install on this dashboard is counted.',
+  'Selfie + Aadhaar done': 'The technician took the selfie that proves presence and completed the customer\'s Aadhaar KYC.',
+  'Who acts': 'Who has to do something at this step: the system, the CSP, the technician or the customer.',
+  'Backend state change (TAS)': 'The change of state in the task system (TAS) that marks this step. It is what the counts are built from.',
+  'CSP app event (CleverTap)': 'The event the CSP app sends at this step. Used only to check whether the alert reached and was seen on the phone.',
+  'Tasks': 'One task is one booking sent to one CSP. If that CSP declines or does not respond, the booking goes to another CSP as a new task.',
+  // Daily tracker: the day's funnel
+  'Booking FPN sent': 'Bookings that were sent to a CSP as a Booking FPN during the day. The top bar counts each booking once; the lighter bar counts every FPN sent (one per CSP).',
+  'Accepted by a CSP': 'A CSP accepted the Booking FPN during the day. Per booking counts each booking once; per task counts each accept.',
+  'Bookings sent an FPN': 'Bookings that had a Booking FPN sent to a CSP in the period. Each booking is counted once, however many CSPs it was sent to.',
+  'FPNs sent (tasks)': 'Booking FPNs sent to CSPs in the period. One for every CSP a booking was sent to, so it is higher than the number of bookings.',
+  'Accepted (bookings)': 'Bookings that a CSP accepted in the period, each counted once.',
+  'Accepted (tasks)': 'Booking FPNs that a CSP accepted in the period.',
+  'Technician assigned (bookings)': 'Bookings that got a technician assigned in the period, each counted once.',
+  'Technician assigned (tasks)': 'Tasks that got a technician assigned in the period.',
+  'Technician reached customer home (bookings)': 'Bookings where the technician marked arrival at the customer\'s home in the period, each counted once.',
+  'Technician reached customer home (tasks)': 'Tasks where the technician marked arrival at the customer\'s home in the period.',
+  'Installs': 'Installs done in the period: happy code submitted and verified.',
+  'Installs yesterday': 'Installs done yesterday: happy code submitted and verified.',
+  'Installs ÷ technicians assigned': 'Installs done in the period divided by technicians assigned in the same period. It compares the two volumes; they are not the same tasks followed through.',
+  'Sent an FPN': 'Sent to a CSP as a Booking FPN in the period. Per booking counts each booking once; per task counts every FPN sent.',
+  'Accepted by CSP': 'A CSP accepted the Booking FPN in the period.',
+  'Accepted ÷ sent an FPN': 'Accepts in the period divided by Booking FPNs sent in the period.',
+  'Installs ÷ sent an FPN': 'Installs in the period divided by Booking FPNs sent in the period.',
+  'Customer homes reached ÷ technicians assigned': 'Customer homes reached in the period divided by technicians assigned in the period.',
+  // Daily tracker: installs split and tasks due
+  'All late': 'The share of installs done after the slot day, whether or not the CSP had rescheduled.',
+  'Rescheduled, early or on time': 'The CSP moved the date, then installed on or before the new date.',
+  'Rescheduled, late': 'The CSP moved the date and still installed after the new date.',
+  'Rescheduled (any outcome)': 'The share of installs whose date the CSP moved at least once before installing.',
+  'Due': 'Tasks whose slot day was that day, as it stood when the day began. A booking sent to two CSPs counts twice.',
+  'Due yesterday': 'Tasks whose slot day was yesterday, as it stood when the day began. A booking sent to two CSPs counts twice.',
+  'Due with technician': 'Due tasks that had a technician assigned by the end of the day.',
+  'Due, installed on day': 'Due tasks that were installed on their slot day.',
+  'Installed on the day': 'Installed on the slot day itself.',
+  'Assigned → installed': 'Of the due tasks that had a technician, the share installed on the day.',
+  'Due → installed': 'Of all due tasks, the share installed on the day.',
+  'Due → technician assigned': 'Of all due tasks, the share that had a technician assigned by the end of the day.',
+  'Technician assigned → installed on the day': 'Of the due tasks that had a technician, the share installed on the day.',
+  'Due → installed on the day': 'Of all due tasks, the share installed on the day.',
+  'Top checks, yesterday against the usual range': 'The most important daily numbers, each compared with its usual range over the previous 28 days. The band is the middle 80% of those days and the dot is yesterday.',
+  'Bookings due each day: on time, late, delayed or not going ahead': 'Every booking, counted once, by the day it was due: installed on time, installed late, still delayed, or not going ahead. Recent days still move from delayed to late as bookings get installed.',
+  'Installs: on time, rescheduled or late': 'Installs done in each period, split by whether they were on time, rescheduled first, or late.',
+  'Tasks due on the day: how many got installed that day': 'For each day, three shares of the tasks due that day: due tasks that got a technician, due tasks installed that day, and tasks with a technician that were installed that day.',
+  'All periods': 'One row per day, week or month, latest first. Weeks start on Monday. Partial weeks and months are marked.',
+  'Metric': 'The number being compared in this row.',
+  'Day before': 'The same number for the day before yesterday.',
+  'Same day last week': 'The same number for the same weekday one week earlier.',
+  'Prev days': 'The average over the days before yesterday. Shares are pooled over the days, not averaged day by day.',
+  'Period': 'The day, week (starting Monday) or month the row covers.',
+  // Daily tracker: supposed to be installed yesterday
+  'Installed early': 'Installed before the slot day.',
+  'Delayed': 'Bookings due yesterday that were not installed on time and are still open, plus any installed after the slot day.',
+  'Installed after the slot day': 'Bookings due yesterday that were installed today, after the day they were due.',
+  'Rescheduled, not installed yet': 'The CSP moved the install to a later day and it has not been installed yet.',
+  'Overdue, still open': 'The slot day has passed, the date was not moved, and the task is still open.',
+  'Still finding a CSP': 'The booking\'s latest Booking FPN is still waiting for a CSP to accept it.',
+  'Customer cancelled': 'The customer cancelled the booking in the Wiom app.',
+  'No CSP accepted in time': 'The latest Booking FPN reached its deadline and the system took it back. In most cases no CSP accepted; in a few the CSP accepted but did not assign a technician before the deadline.',
+  'CSP declined': 'The CSP turned the Booking FPN down, with a reason such as no coverage or no Netbox.',
+  'CSP reported failure': 'After taking the task, the CSP reported that the install could not be done: no coverage at the address, no device, customer unreachable or another reason.',
+  'Dropped by system': 'The system closed the booking for another reason. Mostly a CSP took it and did not complete it, so it timed out four days after the slot day. It also includes cancellations made for the customer by support, and suspended CSPs.',
+  // Deep dive: after technician assigned
+  'Tasks with a technician assigned': 'Tasks in this period that reached the "technician assigned" step.',
+  'Installs on or before the slot day': 'Installs done on the day the customer picked, or earlier.',
+  'Installs after the slot day (late)': 'Installs done after the day the customer picked.',
+  'Median time from technician assigned to install': 'For installed tasks, the middle value of the time from the technician being assigned to the install.',
+  'Stopped at': 'The last step a task reached before it ended without an install.',
+  'Total': 'All tasks in the row, across the time columns.',
+  'Technician assigned, not at home': 'A technician was assigned, but arrival at the customer\'s home was never marked.',
+  'Selfie / Aadhaar': 'The technician reached the home and the task stopped at the selfie and Aadhaar step.',
+  'Waiting for fee': 'Selfie and Aadhaar were done; the customer\'s security fee had not been collected.',
+  'Device setup': 'The fee was collected; router setup and the speed test were not finished.',
+  'Waiting for happy code': 'Setup was done; the customer\'s happy code had not been entered.',
+  'Past slot day': 'Open tasks whose slot day has already passed.',
+  // CSP reschedule behaviour
+  'Four kinds of CSP': 'CSPs with installs in the last 30 days, grouped by whether they install late and whether they use the reschedule option.',
+  'CSP': 'The partner (CSP) the row is about.',
+  'Group': 'Which of the four kinds of CSP this one falls in.',
+  '% of installs': 'Late installs with no reschedule, as a share of the CSP\'s installs in the last 30 days.',
+  'Avg days late': 'For the CSP\'s late installs with no reschedule, the average number of days after the slot day.',
+  'Reschedules, last days': 'How many times the CSP changed an install date in the last 30 days.',
+  'Last reschedule': 'The most recent date on which the CSP changed an install date.',
+  'App version': 'The latest CSP app version seen on the owner\'s or manager\'s phone in the last 10 days. Blank means no app activity from them in that time.',
+  // Findings
+  'Assigned to': 'Who the task was assigned to: the CSP itself, or another technician. If a task was reassigned, only its latest assignment counts.',
+  'Removed': 'Tasks the system removed (timeout) while still at "technician assigned". Nobody had marked arrival, a failure or a cancellation.',
+  'Another technician': 'The CSP assigned the task to a technician other than itself.',
+  'CSP itself': 'The CSP assigned the task to itself.',
+  'Never rescheduled': 'The CSP never changed the install date on the task.',
+  'Rescheduled once': 'The CSP changed the install date on the task once.',
+  'Rescheduled twice or more': 'The CSP changed the install date on the task two or more times.',
+  'Tasks created': 'The period in which the tasks were created (the Booking FPN was first sent).',
+  'rescheduled at least once and still removed': 'Removed tasks on which the CSP had changed the install date at least once. The reschedule did not lead to an install.',
+  'How often each group is removed': 'Removed tasks as a share of all tasks that got a technician, shown separately for tasks the CSP assigned to itself and tasks given to another technician.',
+  // section headings: what each section shows
+  'The journey, traced back from install to FPN': 'All tasks in the period, step by step. Each bar is the number of tasks that reached that step, and each "lost" tag opens the reasons tasks dropped between two steps.',
+  'Every reassignment costs installs': 'Bookings grouped by how many CSPs they were sent to, with the share installed in each group. A booking that the first CSP takes is installed far more often than one that has to be sent again.',
+  'Most unanswered FPNs sit with a small group of CSPs': 'CSPs grouped by how often they accept Booking FPNs, with each group\'s share of all FPNs and of all FPNs that got no response.',
+  'Share of all FPNs': 'This group\'s Booking FPNs as a share of all Booking FPNs sent in the period.',
+  'Share of all “no response”': 'This group\'s unanswered Booking FPNs as a share of all unanswered FPNs in the period.',
+  'When the FPN lands': 'Booking FPNs by the hour of day they were sent, with the share accepted and the share that got no response.',
+  'FPNs': 'Booking FPNs sent. One per CSP a booking was sent to.',
+  'Accepted %': 'The share of Booking FPNs the CSP accepted.',
+  'No response %': 'The share of Booking FPNs that reached their deadline with no accept or decline.',
+  'Installed %': 'The share of Booking FPNs that ended in an install.',
+  "Back at the start: the Booking FPN and the CSP's decision": 'What happened to each Booking FPN: accepted, declined, or no response before the deadline, with how long the CSP took, and whether the alert reached the phone.',
+  'Other / open': 'Booking FPNs that are still waiting for the CSP, or ended another way (for example cancelled by the customer first).',
+  'Day by day': 'Booking FPNs sent each day, with the share accepted, the share with no response and the share installed.',
+  'Step': 'A stage in the install journey, in the order it happens.',
+  'Every install yesterday, split three ways': 'Yesterday\'s installs split by timing: on time with no reschedule, rescheduled by the CSP first, or late with no reschedule. The parts add up to all installs.',
+  'On time, never rescheduled · on the slot day': 'Installed on the slot day itself, with no reschedule.',
+  'On time, never rescheduled · before the slot day': 'Installed before the slot day, with no reschedule.',
+  'Same day': 'For these installs, the earlier step happened on the same day as the install.',
+  '1 day before': 'For these installs, the earlier step happened the day before the install.',
+  '2–3 days before': 'For these installs, the earlier step happened two or three days before the install.',
+  '4+ days before': 'For these installs, the earlier step happened four or more days before the install.',
+  'Per booking:': 'Each booking is counted once, however many CSPs it was sent to.',
+  'Per task:': 'One is counted for every CSP a booking was sent to.',
+  'Per booking: each booking counted once': 'Each booking is counted once, however many CSPs it was sent to.',
+  'Per task: one for every CSP the booking was sent to': 'A task is one booking sent to one CSP. A booking sent to three CSPs is three tasks.',
+  'The small funnel, from install back to technician assigned': 'Only the tasks that got a technician, step by step from technician assigned to installed.',
+  'Installed: before, on or after the slot day': 'Installed tasks split by when they were installed compared with the day the customer picked, and how many of each had been rescheduled.',
+  'Before slot day': 'Installed before the day the customer picked.',
+  'On slot day': 'Installed on the day the customer picked.',
+  'After slot day': 'Installed after the day the customer picked (late).',
+  'When late, how late': 'For installs done after the slot day, how many days late they were.',
+  'Not installed: where it stopped and for how long': 'Tasks that got a technician but were not installed: the step each one stopped at, and how long it had been at that step when it ended.',
+  'Right now: open tasks after technician assignment': 'Tasks that have a technician and are still open at the time of the last update, by the step they are at and how long they have been there.',
+  'Under 2 h': 'The task had been at this step for less than 2 hours.',
+  '2–12 h': 'The task had been at this step for 2 to 12 hours.',
+  '12–24 h': 'The task had been at this step for 12 to 24 hours.',
+  '1–2 days': 'The task had been at this step for 1 to 2 days.',
+  '2–3 days': 'The task had been at this step for 2 to 3 days.',
+  '3+ days': 'The task had been at this step for 3 days or more.',
+  'Late installs without a reschedule, against reschedules used': 'Each CSP as a dot: how many late installs it had with no reschedule, against how many times it used reschedule. CSPs low on reschedules and high on late installs most likely do not know the option.',
+  'CSP list': 'Every CSP with installs in the last 30 days, with its late installs and its use of reschedule. Click a group above to filter the list.',
+  'Removed tasks: who was assigned, and did they reschedule?': 'Tasks the system removed after a technician was assigned, split by who the task was assigned to and by how often the CSP rescheduled it.'
+};
+// other names on screen that mean the same as a defined term
+window.BJ_INFO_ALIAS = {
+  'Prev 7 days': 'Prev days', 'Prev 28 days': 'Prev days', 'Reschedules, last 30 days': 'Reschedules, last days', 'Accepted': 'Accepted by the CSP', 'Yesterday compared': 'Compared to',
+  'In stage Under 2 h': 'Under 2 h', 'In stage 2–12 h': '2–12 h', 'In stage 12–24 h': '12–24 h', 'In stage 1–2 days': '1–2 days', 'In stage 2–3 days': '2–3 days', 'In stage 3+ days': '3+ days',
+  'On time · on the slot day': 'On time, never rescheduled · on the slot day', 'On time · before the slot day': 'On time, never rescheduled · before the slot day', 'Late · never rescheduled': 'Late, never rescheduled',
+  'Top 5 checks, yesterday against the usual range': 'Top checks, yesterday against the usual range',
+  'Supposed to be installed yesterday: what happened': 'Supposed to be installed yesterday',
+  'Tasks due yesterday, traced back from install': 'Tasks due yesterday', 'Tasks due yesterday, from due to installed': 'Tasks due yesterday',
+  "Yesterday's installs, traced back to the FPN": "The day's funnel", 'Yesterday, from new FPNs to installs': "The day's funnel",
+  "The day's funnel: sent an FPN, accepted, technician assigned, customer home reached, installed": "The day's funnel",
+  'Day by day, week by week, month by month': 'Daily / weekly / monthly', 'Installed (happy code submitted)': 'Installed',
+  'tasks removed, created in October': 'Removed', 'of them assigned to another technician': 'Another technician', 'never rescheduled': 'Never rescheduled'
+};
+(function () {
+  const root = document.querySelector('.bj'); if (!root) return;
+  const clean = (t) => String(t).toLowerCase().replace(/[“”"'’‘]/g, '').replace(/\s+/g, ' ').replace(/\s+([,:;.)])/g, '$1').trim();
+  const norm = (t) => clean(String(t).replace(/\d[\d,.]+\s*%?/g, ' ').replace(/\(\s*\)/g, ' '));   // "Where yesterday's 247 installs came from" matches without the 247; "1 day before" keeps its 1
+  const DEFS = new Map();
+  const put = (name, text, title) => { const k = norm(name); if (k && text && !DEFS.has(k)) DEFS.set(k, { t: title || name, d: text }); };
+  // 4 first, so the wording written for a specific place wins; then 1, 2
+  Object.entries(window.BJ_INFO_EXTRA).forEach(([k, v]) => put(k, v));
+  document.querySelectorAll('#definitions table tbody tr').forEach((tr) => {
+    if (tr.cells.length < 2) return;
+    const name = tr.cells[0].textContent.replace(/\s+/g, ' ').trim(), text = tr.cells[1].textContent.replace(/\s+/g, ' ').trim();
+    put(name, text); name.split(' / ').forEach((part) => put(part, text, name));
+  });
+  Object.entries(window.BJ_REASON_HELP || {}).forEach(([k, v]) => put(k, v));
+  Object.entries(window.BJ_INFO_ALIAS).forEach(([a, k]) => { const d = DEFS.get(norm(k)); if (d && !DEFS.has(norm(a))) DEFS.set(norm(a), { t: a, d: d.d }); });
+  let checksIn = false;
+  const addChecks = () => {   // 3: the daily checks describe themselves in the data
+    if (checksIn || !window.dash) return; const d = dash.data('y_flags'); if (!d || d.status !== 'ok') return; checksIn = true;
+    d.data.forEach((r) => { if (r.metric && r.meaning) put(r.metric, r.meaning.charAt(0).toUpperCase() + r.meaning.slice(1) + '.' + (r.direction ? ' ' + String(r.direction).charAt(0).toUpperCase() + String(r.direction).slice(1) + '.' : '')); });
+  };
+  const find = (el) => {
+    const own = Array.from(el.childNodes).filter((n) => !(n.nodeType === 1 && n.classList.contains('bj-i'))).map((n) => n.textContent).join('');
+    const k = norm(own); if (!k) return null;
+    return DEFS.get(k) || DEFS.get(k.split(':')[0].trim()) || DEFS.get(k.split(' · ')[0].trim()) || null;
+  };
+  // where metric names live
+  const SEL = ['.bj-kpi .l', '.bj-sname', '.bj-cardhead > b', '.bj-card > h3', '.bj-sec > header > h2', 'th', '.bj-pgroup .gh > span:first-child', '.bj-pgroup .li > span:first-child',
+    '.bj-check .lbl > span:last-child', '.bj-flagcard .m', '.bj-legend span', '.bj-fkey span', '.bj-split .l', '.bj-l', 'td.bj-metric'].join(',');
+  let pop = null, openBtn = null;
+  const close = () => { if (pop) { pop.remove(); pop = null; } if (openBtn) { openBtn.setAttribute('aria-expanded', 'false'); openBtn = null; } };
+  const open = (btn, def) => {
+    close();
+    pop = document.createElement('div'); pop.className = 'bj-ipop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'What ' + def.t + ' means');
+    const h = document.createElement('b'); h.textContent = def.t;
+    const p = document.createElement('div'); p.textContent = def.d;
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.textContent = 'See all definitions';
+    more.addEventListener('click', () => { close(); const t = document.getElementById('tab-definitions'); if (t) t.click(); const n = document.getElementById('bj-nav'); if (n) n.scrollIntoView({ block: 'start' }); });
+    pop.append(h, p, more); document.body.append(pop);
+    const r = btn.getBoundingClientRect(), w = pop.offsetWidth, vw = document.documentElement.clientWidth;
+    let left = r.left + window.scrollX - 12; left = Math.max(window.scrollX + 12, Math.min(left, window.scrollX + vw - w - 12));
+    let top = r.bottom + window.scrollY + 8;
+    if (r.bottom + pop.offsetHeight + 16 > window.innerHeight && r.top - pop.offsetHeight - 8 > 0) top = r.top + window.scrollY - pop.offsetHeight - 8;
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    openBtn = btn; btn.setAttribute('aria-expanded', 'true');
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.bj-i');
+    if (b) { e.preventDefault(); e.stopPropagation(); if (openBtn === b) { close(); return; } const def = find(b.parentElement); if (def) open(b, def); return; }
+    if (pop && !pop.contains(e.target)) close();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  window.addEventListener('resize', close);
+  const scan = () => {
+    addChecks();
+    root.querySelectorAll(SEL).forEach((el) => {
+      if (el.querySelector(':scope > .bj-i')) return;
+      if (el.closest('#definitions, button, a, .bj-ipop, [data-noinfo]')) return;
+      const def = find(el); if (!def) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'bj-i'; b.textContent = 'i';
+      b.setAttribute('aria-label', 'What does “' + def.t + '” mean?'); b.setAttribute('aria-expanded', 'false'); b.title = 'What this means';
+      el.append(b);
+    });
+  };
+  let t = null; const later = () => { clearTimeout(t); t = setTimeout(scan, 120); };
+  new MutationObserver((ms) => { if (ms.some((m) => Array.from(m.addedNodes).some((n) => !(n.nodeType === 1 && n.classList && n.classList.contains('bj-i'))) || m.type === 'attributes')) later(); })
+    .observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  scan(); setTimeout(scan, 800); setTimeout(scan, 2500);
+})();
 </script>
