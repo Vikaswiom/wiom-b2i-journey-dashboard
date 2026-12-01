@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>in.wiom.b2i-refresh-trigger</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>__HOME__/Library/Application Support/b2i-refresh-trigger/trigger.sh</string></array>
+  <!-- every 30 minutes; a time missed while asleep runs once on wake -->
+  <key>StartCalendarInterval</key>
+  <array><dict><key>Minute</key><integer>7</integer></dict><dict><key>Minute</key><integer>37</integer></dict></array>
+  <key>RunAtLoad</key><true/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Logs/b2i-refresh-trigger.err.log</string>
+</dict>
+</plist>

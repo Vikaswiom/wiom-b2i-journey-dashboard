@@ -1,6 +1,8 @@
 name: Refresh and publish
 # Refreshes the data and publishes the page to GitHub Pages.
-# This is the only schedule for the dashboard: every 3 hours. (GitHub may start scheduled runs late.)
+# This is the only schedule for the dashboard: every 3 hours. GitHub often starts scheduled runs late or skips them,
+# so a small job on the owner's Mac (tools/mac-trigger) also starts this workflow when the data is 3+ hours old.
+# The two do not double up: a scheduled run skips itself when the data on the site is under 2.5 hours old.
 # A scheduled or manual run also starts the Ship Tracker's refresh, which feeds the Shipped features tab.
 # Nothing is committed: the built page and data go straight to Pages, so the repo does not grow with every refresh.
 # A push to main (a page or query change) publishes at once with the data already on the site.
@@ -20,16 +22,28 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 65
+    outputs:
+      skip: ${{ steps.recent.outputs.skip }}
     steps:
       - uses: actions/checkout@v7
+      # A scheduled run does nothing when the data on the site was refreshed in the last 2.5 hours
+      # (for example by the Mac trigger, or by a late run of the previous slot).
+      - name: Was the data refreshed recently?
+        id: recent
+        if: github.event_name == 'schedule'
+        run: |
+          AGE=$(curl -fsS --retry 3 "https://vikaswiom.github.io/wiom-b2i-journey-dashboard/data/b2i_yesterday_snapshot.json?t=$(date +%s)" | python3 -c "import json,sys,datetime; s=json.load(sys.stdin)['datasets']['y_summary']['rows'][0]['snapshot']; print(int((datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(s)).total_seconds()//60))" || echo 9999)
+          echo "data on the site is $AGE minutes old"
+          if [ "$AGE" -lt 150 ]; then echo "skip=true" >> $GITHUB_OUTPUT; echo "::notice::Data is $AGE minutes old (under 150); nothing to do."; fi
       - uses: actions/setup-python@v7
+        if: steps.recent.outputs.skip != 'true'
         with: { python-version: '3.11' }
       # The Shipped features tab shows the Ship Tracker's site, so the same schedule also starts that refresh:
       # push branch claude/refresh-trigger to the (private) tracker repo, whose workflow starts on that push.
       # TRACKER_DEPLOY_KEY is a write deploy key on Vikaswiom/wiom-csp-ship-tracker only. No file contents are
       # downloaded here (blobless clone, no checkout), so nothing from the private repo reaches this public run.
       - name: Start the Ship Tracker refresh (Shipped features tab)
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.recent.outputs.skip != 'true'
         continue-on-error: true
         env:
           TRACKER_DEPLOY_KEY: ${{ secrets.TRACKER_DEPLOY_KEY }}
@@ -47,7 +61,7 @@ jobs:
       # The data itself is refreshed by the 3-hourly schedule (or a manual run).
       - name: Is yesterday's data complete?
         id: fresh
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.recent.outputs.skip != 'true'
         env: { METABASE_API_KEY: '${{ secrets.METABASE_API_KEY }}', TZ: Asia/Kolkata }
         run: |
           if python3 check_fresh.py; then echo "ok=true" >> $GITHUB_OUTPUT; else echo "ok=false" >> $GITHUB_OUTPUT; echo "::notice::Source data not complete yet; keeping the data already on the site."; fi
@@ -64,7 +78,7 @@ jobs:
       # A page change must still go live when the data could not be refreshed: reuse the data files that are
       # on the live site now. The run is marked with a warning, and the next run refreshes the data.
       - name: Keep the data already on the site (refresh skipped, slow or failed)
-        if: steps.refresh.outcome != 'success'
+        if: steps.refresh.outcome != 'success' && steps.recent.outputs.skip != 'true'
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then echo "Page change: publishing with the data already on the site."; else echo "::warning::Data not refreshed in this run; publishing with the data already on the site."; fi
           for f in b2i_snapshot b2i_deep_snapshot b2i_yesterday_snapshot b2i_csp_snapshot; do
@@ -72,19 +86,23 @@ jobs:
             python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$f.json"
           done
       - name: Build the site
+        if: steps.recent.outputs.skip != 'true'
         env: { TZ: Asia/Kolkata }
         run: |
           python3 build_site.py
           mkdir -p docs/data
           cp b2i_snapshot.json b2i_deep_snapshot.json b2i_yesterday_snapshot.json b2i_csp_snapshot.json docs/data/
       - uses: actions/configure-pages@v6
+        if: steps.recent.outputs.skip != 'true'
       - uses: actions/upload-pages-artifact@v5
+        if: steps.recent.outputs.skip != 'true'
         with: { path: docs }
 
   # Publishing is its own job, with a second try: asked for straight after the upload, GitHub sometimes
   # answers that the uploaded site does not exist yet ("Found 0 artifacts").
   publish:
     needs: refresh
+    if: needs.refresh.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
