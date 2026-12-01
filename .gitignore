@@ -15,10 +15,16 @@ october/q.py
 october/notes.py
 october/build.py
 october/shape.py
-# built and published by the workflow, never committed (the October snapshot is static and stays)
+# built and published by the workflow, never committed (the October and November snapshots are static and stay)
 docs/index.html
 docs/data/b2i_snapshot.json
 docs/data/b2i_deep_snapshot.json
 docs/data/b2i_yesterday_snapshot.json
 docs/data/b2i_csp_snapshot.json
 docs/issues/
+november/raw.json
+november/b2i_snapshot.json
+november/q.py
+november/notes.py
+november/build.py
+november/shape.py

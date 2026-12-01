@@ -19,7 +19,7 @@ Five main tabs. The first two each hold several pages, picked from a row of butt
 
 | Main tab | Pages inside (anchor) |
 |---|---|
-| Installation full journey | Overview: install back to FPN (`#overview`), Daily tracker (`#daily-tracker`), October (`#october`) |
+| Installation full journey | Overview: install back to FPN (`#overview`), Daily tracker (`#daily-tracker`), November (`#november`), October (`#october`) |
 | Technician assigned deep dive | After technician assigned (`#after-assign`), CSP reschedule behaviour (`#csp-reschedule`), Problem statements picked (`#problems`) |
 | Findings | `#findings` |
 | Understanding issues | `#issues` |
@@ -31,6 +31,7 @@ Each page:
 | Page | Anchor | What it shows | Window |
 |---|---|---|---|
 | Overview | `#overview` | Funnel traced back from install to the Booking FPN, with clickable drop-off reasons, reassignment, CSP groups, hour of day and FPN reach | Tasks created from the 1st of the month to 5 days ago |
+| November | `#november` | The same view for 1–30 Nov 2026 (fixed snapshot, `n_` datasets) | 1–30 Nov |
 | October | `#october` | The same view for 1–31 Oct 2026 (fixed snapshot, `o_` datasets) | 1–31 Oct |
 | Deep dive | `#after-assign` | After the technician is assigned: early, on-time or late against the slot day, how late, where non-installs stopped and for how long, open tasks now | Same cohort as Overview |
 | Daily tracker | `#daily-tracker` | Yesterday's installs split 4 ways, flags against the last 28 days, the day's activity funnel, "supposed to be installed yesterday", day, week and month trends | Yesterday; trends since 1 Aug 2026 |
@@ -114,6 +115,7 @@ Each page:
 | Deep dive | `deep_base`, `d_funnel`, `d_timing`, `d_notinst`, `d_live` | `deep.py` | `b2i_deep_snapshot.json` |
 | Daily tracker | y_installs, y_due, t_installs, t_due, t_activity, y_lag, t_promise | `y.py`, `trend.py`, `activity.py`, `promise.py`, `flags.py` | `b2i_yesterday_snapshot.json` |
 | CSP behaviour | `c_csp` | `csp.py` | `b2i_csp_snapshot.json` |
+| November (one-off) | `november/*.sql` (the Overview queries with dates fixed to 1–30 Nov) | `november/finish_nov.py` | `docs/data/b2i_nov_snapshot.json` (committed; the workflow does not rebuild it) |
 | October (one-off) | `october/*.sql` | `october/finish_oct.py` | `b2i_oct_snapshot.json` |
 
 **Cohort window (Overview and Deep dive):**
@@ -221,11 +223,11 @@ Customer outcome:
 | Idea | Status |
 |---|---|
 | Customer-outcome and escalation view as a click-through on "Timed out, task not moved" | Not built |
-| Full November month tab | From 1 Dec |
 | Refresh exactly on time | GitHub's scheduler runs late; exact timing needs an external scheduler calling this repo's `refresh.yml` `workflow_dispatch` (not set up) |
 
 ## Change log
 
+- **1 Dec 2026: November tab.** A fixed view of the whole month (tasks created 1–30 Nov), next to October under "Installation full journey" (`#november`, `n_` datasets, `docs/data/b2i_nov_snapshot.json`). Built from the Overview queries with fixed dates (`november/`), so the workflow never re-runs it. Taken 1 Dec 13:19 IST: 30,978 FPNs, 5,883 installs (19.0%), 15,567 bookings (37.8% installed); 455 tasks (1.5%) were still open, so the install share can rise to about 20% at most. The first 21 days match the Overview (20,919 tasks). **Rebuild once after about 10 Dec** (command in `november/README.md`) so the late-November tasks have ended, then remove the "had not ended yet" note if it reads 0.
 - **30 Nov 2026: the day's funnel is counted per booking.** `t_activity.sql` counts distinct bookings (connections) at each step for each day, week and month (its own grain rows, so weeks and months are not sums of days), and keeps the per-task counts in `*_tasks` columns. On 29 Nov: 1,317 FPNs went to 762 bookings (565 of them new that day); accepted 382 bookings (388 tasks); the later steps are the same per booking and per task. The Daily tracker's funnel, the trend chart, the "All periods" table and the three activity checks in `flags.py` use the per-booking numbers. "Where yesterday's installs came from" (`y_lag.sql`) is still per installing task.
 - **30 Nov 2026: both levels are shown.** Yesterday's funnel draws two bars per step (per booking, and a lighter per-task bar) with both percentages; the trend chart and the "All periods" table have a "Per booking / Per task" switch (`window.YT.level`, `YT_LV()` maps a field to its `_tasks` twin). `activity.py` writes `act_*_tasks` and `act_*_tasks_pct` on the trend rows and `task_count`, `pct_of_below_tasks`, `pct_of_offered_tasks` on the funnel rows.
 - **30 Nov 2026: "i" buttons on every metric.** A small i sits beside each metric name on every tab (headline numbers, funnel steps, card and section titles, table headers, groups, legends, daily checks). A click opens what it means, with a link to the Definitions tab. The last `<script>` in `index.html` builds one glossary from the Definitions tables, `BJ_REASON_HELP`, each check's own description in `y_flags`, and `BJ_INFO_EXTRA` (new wording for names that had none; `BJ_INFO_ALIAS` for other spellings), then attaches the buttons and re-attaches them after every redraw. To cover a new metric, add its on-screen name and meaning to `BJ_INFO_EXTRA`. The framed pages (Shipped features, Understanding issues) are separate pages and are not covered.

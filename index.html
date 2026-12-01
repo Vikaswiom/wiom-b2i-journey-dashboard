@@ -275,7 +275,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
 <div class="bj">
   <div class="bj-nav" id="bj-nav">
     <nav class="bj-tabs" id="bj-tabs" role="tablist" aria-label="Pages">
-      <button type="button" class="bj-tab" role="tab" id="tab-journey" data-pages="overview daily-tracker october" aria-controls="overview" aria-selected="true">Installation full journey</button>
+      <button type="button" class="bj-tab" role="tab" id="tab-journey" data-pages="overview daily-tracker november october" aria-controls="overview" aria-selected="true">Installation full journey</button>
       <button type="button" class="bj-tab" role="tab" id="tab-technician" data-pages="after-assign csp-reschedule problems" aria-controls="after-assign" aria-selected="false" tabindex="-1">Technician assigned deep dive</button>
       <button type="button" class="bj-tab" role="tab" id="tab-findings" data-pages="findings" aria-controls="findings" aria-selected="false" tabindex="-1">Findings</button>
       <button type="button" class="bj-tab" role="tab" id="tab-issues" data-pages="issues" aria-controls="issues" aria-selected="false" tabindex="-1">Understanding issues</button>
@@ -285,6 +285,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <nav class="bj-subtabs" id="bj-sub-journey" data-group="tab-journey" aria-label="Pages in Installation full journey">
       <button type="button" class="bj-subtab" data-page="overview" aria-current="true">Overview: install back to FPN</button>
       <button type="button" class="bj-subtab" data-page="daily-tracker">Daily tracker</button>
+      <button type="button" class="bj-subtab" data-page="november">November</button>
       <button type="button" class="bj-subtab" data-page="october">October</button>
     </nav>
     <nav class="bj-subtabs" id="bj-sub-technician" data-group="tab-technician" aria-label="Pages in Technician assigned deep dive" hidden>
@@ -416,6 +417,126 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <li><b>Installed</b>: the technician submitted the customer's happy code (OTP) and it was verified (<code>AWAITING_CUSTOMER_OTP → RATING_PENDING</code>). That is when the customer's internet goes live. The customer rating that follows is not needed to count as installed.</li>
       <li>“Other (free text)” is the largest failure reason after acceptance. Those notes are not yet categorised.</li>
       <li>This is a fixed snapshot from Snowflake through Metabase. Each source in Sources holds the exact SQL.</li>
+    </ul>
+  </details>
+  </section>
+
+  <section class="bj-page" id="november" data-ds-prefix="n_" hidden>
+  <header class="bj-head" id="n-top" data-ou="0" data-od="0">
+    <div class="bj-eyebrow">Same view as the Overview, for the full month of November · install tasks created <span data-draw="num" data-source="n_summary" data-field="cohort_from" data-row="0" data-fmt="date">—</span> to <span data-draw="num" data-source="n_summary" data-field="cohort_to" data-row="0" data-fmt="date">—</span></div>
+    <h1>November 2026</h1>
+    <p class="bj-take" id="n-takeaway"><b data-draw="num" data-source="n_summary" data-field="installed" data-row="0" data-fmt="int" data-fetchpriority="high">—</b> installations came from <b data-draw="num" data-source="n_summary" data-field="tasks" data-row="0" data-fmt="int">—</b> Booking FPNs sent to CSPs, so <b data-draw="num" data-source="n_summary" data-field="install_pct" data-row="0" data-fmt="pct">—</b> of FPNs became an install. Tracing back from the install, the biggest leak is at the very start: <b data-draw="num" data-source="n_summary" data-field="noaction_pct" data-row="0" data-fmt="pct">—</b> of FPNs expired with no response from the CSP.</p>
+  </header>
+
+    <p class="bj-note" id="n-open"><b>Numbers as of <span data-draw="num" data-source="n_summary" data-field="snapshot" data-row="0" data-fmt="stamp">—</span>.</b> <span data-draw="num" data-source="n_summary" data-field="still_open" data-row="0" data-fmt="int">—</span> tasks (<span data-draw="num" data-source="n_summary" data-field="still_open_pct" data-row="0" data-fmt="pct">—</span>) had not ended yet, most of them created in the last days of the month. So the install share shown here is a little lower than where the month will end.</p>
+    <p class="bj-note" id="n-flows"><b>Almost all of November ran on today's flow.</b> <span data-draw="num" data-source="n_summary" data-field="new_flow_tasks" data-row="0" data-fmt="int">—</span> tasks went through it: the CSP accepts or declines the Booking FPN. The other <span data-draw="num" data-source="n_summary" data-field="old_flow_tasks" data-row="0" data-fmt="int">—</span> tasks (<span data-draw="num" data-source="n_summary" data-field="old_flow_pct" data-row="0" data-fmt="pct">—</span>), all created on 1–2 Nov, went through the older flow: the customer confirmed a slot first, and the CSP's decision was to assign a technician, decline, or let the deadline pass. So in this tab “CSP took the task” means accepted the FPN (today's flow) or assigned a technician (older flow).</p>
+  <div class="bj-kpis" id="n-kpis" data-ou="1" data-od="1">
+    <div class="bj-kpi" id="n-kpi-installed"><span class="v" data-draw="num" data-source="n_summary" data-field="installed" data-row="0" data-fmt="int">—</span><span class="l">Installations</span></div>
+    <div class="bj-kpi" id="n-kpi-offered"><span class="v" data-draw="num" data-source="n_summary" data-field="tasks" data-row="0" data-fmt="int">—</span><span class="l">Booking FPNs sent to CSPs</span></div>
+    <div class="bj-kpi" id="n-kpi-accept"><span class="v" data-draw="num" data-source="n_summary" data-field="accept_pct" data-row="0" data-fmt="pct">—</span><span class="l">FPNs the CSP took (accepted, or assigned a technician)</span></div>
+    <div class="bj-kpi" id="n-kpi-task-install"><span class="v" data-draw="num" data-source="n_summary" data-field="install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Tasks that became an install</span></div>
+    <div class="bj-kpi" id="n-kpi-booking-install"><span class="v" data-draw="num" data-source="n_summary" data-field="booking_install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Bookings installed, after any reassignment</span></div>
+    <div class="bj-kpi" id="n-kpi-time"><span class="v" data-draw="num" data-source="n_summary" data-field="median_e2e_hours" data-row="0" data-fmt="h">—</span><span class="l">Median time from FPN to install</span></div>
+  </div>
+
+  <section class="bj-sec" id="n-journey" data-ou="2" data-od="2">
+    <header>
+      <h2 data-dir-only="up">The journey, traced back from install to FPN</h2>
+      <h2 data-dir-only="down" hidden>The journey, from Booking FPN to install</h2>
+      <p class="muted cap">Read from the top. Each bar is the number of tasks that reached the step; one task is one booking sent to one CSP as a Booking FPN. Press a red “lost” tag to see why tasks dropped between two steps.</p>
+    </header>
+    <div class="bj-dir" data-dirpage="november"><span class="lab">Read this funnel</span><span class="bj-toggle" role="group" aria-label="Funnel direction"><button type="button" class="bj-tbtn" data-dir="up" aria-pressed="true">Install → back to FPN</button><button type="button" class="bj-tbtn" data-dir="down" aria-pressed="false">FPN → forward to install</button></span><span class="cap muted">Flips the steps below. Install at the top, or the Booking FPN at the top.</span></div>
+      <div class="bj-journey" data-draw="journey" data-source="n_steps n_exits n_summary n_exit_notes">—</div>
+  </section>
+
+
+
+
+
+
+  <section class="bj-sec" id="n-reassign" data-ou="3" data-od="7">
+    <header>
+      <h2>Every reassignment costs installs</h2>
+      <p class="muted cap">Bookings by how many CSPs got the FPN, and the share that ended up installed.</p>
+    </header>
+    <div class="bj-card">
+      <div class="bj-chart" data-draw="reassign" data-source="n_bookings" role="img" aria-label="Install rate by number of CSPs the booking was sent to"></div>
+      <p class="bj-note"><span data-draw="num" data-source="n_summary" data-field="bookings_reassigned_pct" data-row="0" data-fmt="pct">—</span> of bookings went to more than one CSP. Later CSPs often get the harder bookings too, such as bad coverage or a customer who has gone cold, so part of this drop is the booking, not the CSP.</p>
+    </div>
+  </section>
+
+  <section class="bj-sec" id="n-who" data-ou="4" data-od="5">
+    <header>
+      <h2>Most unanswered FPNs sit with a small group of CSPs</h2>
+      <p class="muted cap">CSPs grouped by the share of their FPNs they accepted in this window.</p>
+    </header>
+    <div class="bj-card">
+      <div class="bj-hbars" data-draw="cspgroups" data-source="n_csp_groups"></div>
+      <div class="bj-legend"><span><i style="background: var(--cds-chart-muted)"></i>Share of all FPNs</span><span><i style="background: var(--color-bad)"></i>Share of all “no response”</span></div>
+    </div>
+  </section>
+
+  <section class="bj-sec" id="n-hours" data-ou="5" data-od="6">
+    <header>
+      <h2>When the FPN lands</h2>
+      <p class="muted cap">FPNs by hour of day (IST) they reached the CSP. Bars show volume; lines show what share were accepted or got no response.</p>
+    </header>
+    <div class="bj-card">
+      <div class="bj-chart" data-draw="hourly" data-source="n_hourly" role="img" aria-label="FPNs, accept rate and no-response rate by hour of day"></div>
+      <div class="bj-legend"><span><i style="background: var(--cds-chart-grid)"></i>FPNs</span><span><i style="background: var(--color-ok)"></i>Accepted %</span><span><i style="background: var(--color-bad)"></i>No response %</span></div>
+    </div>
+  </section>
+
+  <section class="bj-sec" id="n-decision" data-ou="6" data-od="3">
+    <header>
+      <h2>Back at the start: the Booking FPN and the CSP's decision</h2>
+      <p class="muted cap">What happened to every FPN, and how long it took. “No response” means the FPN hit its deadline and the system took it back.</p>
+    </header>
+    <div class="bj-card" id="n-offer-card">
+      <div class="bj-stack" data-draw="offerstack" data-source="n_offer"></div>
+      <div class="bj-legend" data-draw="offerlegend" data-source="n_offer"></div>
+    </div>
+    <div class="bj-card" id="n-fpn-reach">
+      <div><b>Did the Booking FPN reach the CSP?</b> <span class="muted cap">Share of FPNs sent, from the CSP app's own events</span></div>
+      <div class="bj-reach" data-draw="reach" data-source="n_fpn_reach"></div>
+    </div>
+    <div class="bj-card" id="n-fpn-response">
+      <div><b>Tapping the FPN goes with far more accepts</b> <span class="muted cap">Accepted, no response and installed, as a share of tasks in each group</span></div>
+      <div class="bj-hbars" data-draw="fpnresp" data-source="n_fpn_response"></div>
+      <div class="bj-legend" id="n-fpn-legend"><span><i style="background: var(--color-ok)"></i>Accepted</span><span><i style="background: var(--color-bad)"></i>No response</span><span><i style="background: var(--cds-chart-muted)"></i>Installed</span></div>
+      <p class="bj-note">This shows association, not cause: CSPs who tap are also the ones who were going to act anyway.</p>
+    </div>
+  </section>
+
+  <section class="bj-sec" id="n-daily" data-ou="7" data-od="8">
+    <header>
+      <h2>Day by day</h2>
+      <p class="muted cap">By the day the task was created. Later days have had less time to finish, so their install share can still rise a little.</p>
+    </header>
+    <div class="bj-card">
+      <div class="bj-chart" data-draw="daily" data-source="n_daily" role="img" aria-label="Accepted, no-response and installed share by task creation day"></div>
+      <div class="bj-legend"><span><i style="background: var(--color-ok)"></i>Accepted %</span><span><i style="background: var(--color-bad)"></i>No response %</span><span><i style="background: var(--color-fg)"></i>Installed %</span></div>
+    </div>
+  </section>
+
+  <details id="n-dictionary" data-ou="9" data-od="9">
+    <summary>Event dictionary: which backend and app event marks each step, from install back to FPN</summary>
+    <div class="bj-tablewrap">
+      <table data-source="n_steps" data-row-key="step_no">
+        <thead><tr><th data-field="step_no">#</th><th data-field="step">Step</th><th data-field="actor">Who acts</th><th data-field="backend_event">Backend state change (TAS)</th><th data-field="app_event">CSP app event (CleverTap)</th><th data-field="tasks">Tasks</th></tr></thead>
+        <tbody data-draw="dict"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <details id="n-ov-definitions" data-ou="10" data-od="10">
+    <summary>How the November tab is worked out</summary>
+    <ul class="bj-defs">
+      <li><b>Cohort</b>: every install task created 1–30 Nov 2026 (IST), with outcomes counted up to the time shown at the top of this tab. The month is fixed; only late outcomes can still change.</li>
+      <li><b>Two flows</b>: on 1–2 Nov some tasks still used the older flow, where the customer confirmed a slot first (<code>ASSIGNED → AWAITING_CUSTOMER_SCHEDULE → SLOT_CONFIRMED_BY_CUSTOMER → AWAITING_TECHNICIAN_ASSIGNMENT</code>) and the CSP's decision was at technician assignment. Every task from 3 Nov used today's flow, where the CSP accepts or declines the Booking FPN first (<code>AWAITING_CSP_ACCEPTANCE</code>).</li>
+      <li><b>CSP took the task</b>: accepted the FPN (today's flow) or assigned a technician (older flow). <b>No response</b>: the deadline passed at that same decision (<code>TIMEOUT_P41</code>).</li>
+      <li><b>Compared with the Overview</b>: the Overview shows the current month up to 5 days back, so until 5 Dec it shows 1 Nov to a date in late November. This tab always shows the whole of November.</li>
+      <li>Every other step and definition is the same as the Overview; see the Definitions tab.</li>
     </ul>
   </details>
   </section>
@@ -1557,7 +1678,7 @@ dash.loader('d_live', { description: 'Open tasks right now by stage and age', fn
 <script>
 // Tabs: five main tabs. "Installation full journey" and "Technician assigned deep dive" each hold
 // several pages, picked from the row of buttons under the tabs. One page shows at a time, and the link
-// names it, so old links (#overview, #october, #daily-tracker, #after-assign, ...) still open the right page.
+// names it, so old links (#overview, #november, #october, #daily-tracker, #after-assign, ...) still open the right page.
 (function () {
   document.querySelectorAll('.bj').forEach((el) => el.style.setProperty('--bj-early', dash.colors[0]));
   const pages = () => Array.from(document.querySelectorAll('.bj-page'));
@@ -2646,6 +2767,17 @@ dash.loader('o_bookings', { description: 'October: bookings', fn: ({ answer }) =
 dash.loader('o_hourly', { description: 'October: hourly', fn: ({ answer }) => { const s = answer.datasets.o_hourly; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
 dash.loader('o_daily', { description: 'October: daily', fn: ({ answer }) => { const s = answer.datasets.o_daily; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
 dash.loader('o_exit_notes', { description: 'October: exit_notes', fn: ({ answer }) => { const s = answer.datasets.o_exit_notes; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_summary', { description: 'November: summary', fn: ({ answer }) => { const s = answer.datasets.n_summary; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_steps', { description: 'November: steps', fn: ({ answer }) => { const s = answer.datasets.n_steps; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_exits', { description: 'November: exits', fn: ({ answer }) => { const s = answer.datasets.n_exits; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_offer', { description: 'November: offer', fn: ({ answer }) => { const s = answer.datasets.n_offer; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_fpn_reach', { description: 'November: fpn_reach', fn: ({ answer }) => { const s = answer.datasets.n_fpn_reach; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_fpn_response', { description: 'November: fpn_response', fn: ({ answer }) => { const s = answer.datasets.n_fpn_response; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_csp_groups', { description: 'November: csp_groups', fn: ({ answer }) => { const s = answer.datasets.n_csp_groups; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_bookings', { description: 'November: bookings', fn: ({ answer }) => { const s = answer.datasets.n_bookings; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_hourly', { description: 'November: hourly', fn: ({ answer }) => { const s = answer.datasets.n_hourly; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_daily', { description: 'November: daily', fn: ({ answer }) => { const s = answer.datasets.n_daily; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
+dash.loader('n_exit_notes', { description: 'November: exit_notes', fn: ({ answer }) => { const s = answer.datasets.n_exit_notes; return { data: s.rows, columns: Object.keys(s.rows[0]), meta: [{ label: 'SQL', value: s.sql, type: 'code', lang: 'sql' }, { label: 'Snapshot taken', value: answer.generated_at }] }; } });
 </script>
 
 <script>
@@ -2655,11 +2787,11 @@ dash.loader('o_exit_notes', { description: 'October: exit_notes', fn: ({ answer 
 //   3. the "what it measures" text of each daily check,  4. BJ_INFO_EXTRA below, for names that had no definition.
 // To add one: put its name (as shown on screen) and meaning in BJ_INFO_EXTRA. Numbers in a name are ignored when matching.
 window.BJ_INFO_EXTRA = {
-  // Overview and October: headline numbers
+  // Overview, November and October: headline numbers
   'Installations': 'Tasks in this period that were installed: the technician entered the customer\'s happy code and it was verified.',
   'Booking FPNs sent to CSPs': 'How many times a booking was sent to a CSP as a full-page Booking FPN. Each one is a task. A booking sent to three CSPs counts three times here.',
   'FPNs the CSP accepted': 'Tasks where the CSP accepted the Booking FPN, as a count and as a share of all FPNs sent.',
-  'FPNs the CSP took (accepted, or assigned a technician)': 'Tasks the CSP took up. In the current flow that means accepting the Booking FPN. In the older flow (most of October) there was no accept step, so it means assigning a technician.',
+  'FPNs the CSP took (accepted, or assigned a technician)': 'Tasks the CSP took up. In the current flow that means accepting the Booking FPN. In the older flow (most of October, and 1–2 Nov) there was no accept step, so it means assigning a technician.',
   'CSP took the task': 'The CSP took the task up: accepted the Booking FPN, or, in the older flow with no accept step, assigned a technician.',
   'Tasks that became an install': 'Installs as a share of all Booking FPNs sent. It is per task, so a booking that was sent to three CSPs and installed by the third counts as one install out of three tasks.',
   'Bookings installed, after any reassignment': 'The share of bookings (customers) that were installed by any CSP, counting each booking once however many CSPs it was sent to.',
