@@ -92,6 +92,25 @@ jobs:
           python3 build_site.py
           mkdir -p docs/data
           cp b2i_snapshot.json b2i_deep_snapshot.json b2i_yesterday_snapshot.json b2i_csp_snapshot.json docs/data/
+      # The unanswered-bookings tracker (vikashpd.github.io/unanswered-bookings-tracker) copies its numbers from
+      # data/unanswered_tracker.json on this site every 3 hours, so it needs no Metabase key of its own.
+      # One query (about a minute, longer when the database is busy), run on every refresh and on a push;
+      # capped at 10 minutes and can't fail the run.
+      - name: Refresh the unanswered-bookings tracker data
+        id: unanswered
+        if: steps.recent.outputs.skip != 'true' && (steps.fresh.outputs.ok == 'true' || github.event_name == 'push')
+        continue-on-error: true
+        timeout-minutes: 10
+        env: { METABASE_API_KEY: '${{ secrets.METABASE_API_KEY }}', TZ: Asia/Kolkata }
+        run: python3 unanswered_tracker.py docs/data/unanswered_tracker.json
+      # Not refreshed in this run (data not complete yet, slow or failed): keep the file already on the site.
+      - name: Keep the unanswered-bookings tracker data already on the site
+        if: steps.recent.outputs.skip != 'true' && steps.unanswered.outcome != 'success'
+        continue-on-error: true
+        run: |
+          curl -fsS --retry 3 -o docs/data/unanswered_tracker.json "https://vikaswiom.github.io/wiom-b2i-journey-dashboard/data/unanswered_tracker.json?t=$(date +%s)" \
+            && python3 -c "import json,sys; json.load(open(sys.argv[1]))" docs/data/unanswered_tracker.json \
+            || { rm -f docs/data/unanswered_tracker.json; echo "No tracker data on the site yet."; }
       - uses: actions/configure-pages@v6
         if: steps.recent.outputs.skip != 'true'
       - uses: actions/upload-pages-artifact@v5

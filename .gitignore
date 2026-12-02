@@ -21,6 +21,8 @@ docs/data/b2i_snapshot.json
 docs/data/b2i_deep_snapshot.json
 docs/data/b2i_yesterday_snapshot.json
 docs/data/b2i_csp_snapshot.json
+docs/data/unanswered_tracker.json
+/unanswered_tracker.json
 docs/issues/
 november/raw.json
 november/b2i_snapshot.json
