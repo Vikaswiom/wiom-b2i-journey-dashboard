@@ -1,0 +1,219 @@
+<style>
+.g-page{display:flex;flex-direction:column;gap:var(--cds-gap-xl);max-width:1180px}
+.g-head h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.g-sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 var(--cds-gap-md)}
+.g-take{font-size:var(--cds-font-size-heading);line-height:1.45;margin:0;max-width:62em}
+.g-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.g-sec>p.g-note{margin:0 0 var(--cds-gap-md)}
+.g-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--cds-gap-md)}
+.g-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-xs);min-width:0}
+.g-card h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.g-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.1}
+.g-pill{display:inline-block;font-size:var(--cds-font-size-caption);padding:1px 8px;border-radius:999px;border:1px solid var(--color-border-line);width:max-content}
+.g-pill.on{color:var(--color-ok);border-color:var(--color-ok)}
+.g-pill.off{color:var(--color-warn);border-color:var(--color-warn)}
+.g-chart{position:relative;min-height:230px;width:100%}
+.g-chart.short{min-height:180px}
+.g-chart svg{display:block}
+.g-axis text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.g-top{fill:var(--color-fg);font-size:10px;font-variant-numeric:tabular-nums}
+.g-mark{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.g-tip{position:absolute;z-index:2;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);line-height:1.5;white-space:pre;min-width:160px}
+.g-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0}
+.g-legend span{display:inline-flex;align-items:center;gap:6px}
+.g-legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.g-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--cds-gap-sm)}
+.g-tw{overflow-x:auto}
+.g-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption)}
+.g-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:bottom}
+.g-table td{padding:6px 8px;border-bottom:1px solid var(--color-border-line)}
+.g-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-table th.g-num{text-align:right}
+.g-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0;margin:0}
+.g-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.g-list{margin:0;padding-left:1.2em;line-height:1.6}
+.g-defs summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.g-defs dl{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:var(--cds-gap-sm) var(--cds-gap-md);font-size:var(--cds-font-size-caption);line-height:1.5}
+.g-defs dt{font-weight:var(--cds-font-weight-medium)}
+.g-defs dd{margin:0;color:var(--color-fg-muted)}
+.dash-skeleton{opacity:.45}
+</style>
+
+<div class="g-page">
+
+<header class="g-head" id="overview">
+  <h1>Missed-slot sheet · install-today answer (GROW-298)</h1>
+  <p class="g-sub">CSP app 1.2.25 (version code 154), released 3 Dec 2026 · <a href="https://linear.app/wiom-reset/issue/GROW-298" target="_blank" rel="noopener">GROW-298</a> (app) + <a href="https://linear.app/wiom-reset/issue/GROW-296" target="_blank" rel="noopener">GROW-296</a> (backend) · Before = 19 Nov – 2 Dec, after = from 3 Dec · All days in IST · Data updated <span data-asof>—</span></p>
+  <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. So far TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
+  <p class="g-take" data-when="live" hidden>Since 3 Dec, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day, against <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> in the two weeks before. The goal is every missed slot day answered within a day.</p>
+</header>
+
+<section class="g-sec" id="golive">
+  <h2>Go-live checks</h2>
+  <p class="g-note">The sheet only appears when the backend offers CONFIRM_INSTALL_TODAY (GROW-296, switch <code>missed-slot-nudges-enabled</code>). The 11 AM push also needs <code>missed-slot-push-enabled</code>.</p>
+  <div class="g-grid">
+    <div class="g-card" id="card-version">
+      <h3>App users on 1.2.25</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="share_pct" data-fmt="pct">—</div>
+      <div class="g-note"><span data-draw="num" data-source="golive" data-field="on_1_2_25" data-fmt="int">—</span> of <span data-draw="num" data-source="golive" data-field="active_users" data-fmt="int">—</span> CSP app users active on <span data-draw="num" data-source="golive" data-field="latest_day" data-fmt="date">—</span> (owners, managers and technicians)</div>
+    </div>
+    <div class="g-card" id="card-confirm">
+      <h3>“Install today” answers recorded (TAS)</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="confirm_lines" data-fmt="int">—</div>
+      <span class="g-pill on" data-on="confirm_lines" data-state="on" hidden>Live</span><span class="g-pill off" data-on="confirm_lines" data-state="off">Not live yet</span>
+      <div class="g-note">INSTALL_TODAY_CONFIRMED lines in the install attention log, all days</div>
+    </div>
+    <div class="g-card" id="card-push">
+      <h3>11 AM missed-slot events (backend)</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="nudge_records" data-fmt="int">—</div>
+      <span class="g-pill on" data-on="nudge_records" data-state="on" hidden>Live</span><span class="g-pill off" data-on="nudge_records" data-state="off">Not live yet</span>
+      <div class="g-note">TAS outbox records for ES_INSTALL_MISSED_SLOT_NUDGE, one per CSP owner a day</div>
+    </div>
+    <div class="g-card" id="card-sheet">
+      <h3>Missed-slot sheet shown (app)</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="sheet_opens" data-fmt="int">—</div>
+      <span class="g-pill on" data-on="sheet_opens" data-state="on" hidden>Live</span><span class="g-pill off" data-on="sheet_opens" data-state="off">Not live yet</span>
+      <div class="g-note">CleverTap <code>sheet_opened</code> with sheet = missed_slot, all days</div>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec" id="outcome">
+  <h2>Outcome</h2>
+  <p class="g-note">A missed slot day is a day (+1, +2 or +3 after the slot day) on which an install task is still at Technician Assigned. It counts as answered if, by 9 AM the next day, the CSP said “install today”, cancelled, or started the install. “After” figures use finished days only.</p>
+  <div class="g-grid">
+    <div class="g-card" id="kpi-answered">
+      <h3>Missed slot days answered within a day</h3>
+      <div class="g-big" data-draw="num" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</div>
+      <div class="g-note">From 3 Dec · before: <span data-draw="num" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</span> of <span data-draw="num" data-source="answered_summary" data-field="before_eligible" data-where="days_pending=all" data-fmt="int">—</span> · goal: all of them</div>
+    </div>
+    <div class="g-card" id="kpi-kept">
+      <h3>“Install today” answers kept</h3>
+      <div class="g-big" data-draw="num" data-source="answered_summary" data-field="after_kept_pct" data-where="days_pending=all" data-fmt="pct">—</div>
+      <div class="g-note">Installed the same day, of <span data-draw="num" data-source="answered_summary" data-field="after_confirmed" data-where="days_pending=all" data-fmt="int">—</span> “install today” answers since 3 Dec</div>
+    </div>
+    <div class="g-card" id="kpi-removed">
+      <h3>Tasks removed after technician assigned</h3>
+      <div class="g-big" data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=after" data-fmt="pct">—</div>
+      <div class="g-note">Tasks created from 3 Dec, 8+ days old · before: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=before" data-fmt="pct">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=oct" data-fmt="pct">—</span> · target 5%</div>
+    </div>
+    <div class="g-card" id="kpi-spend">
+      <h3>Acquisition spend lost per day</h3>
+      <div class="g-big" data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=after" data-fmt="rs">—</div>
+      <div class="g-note">₹1,100 per removed task · before: <span data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=before" data-fmt="rs">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=oct" data-fmt="rs">—</span>/day</div>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec g-card" id="answers-daily">
+  <div class="g-row">
+    <h2>Missed slot days and the CSP’s answer by next 9 AM, by day</h2>
+    <select class="dash-select g-dp" aria-label="Day pending">
+      <option value="all">All missed days</option>
+      <option value="1">Day +1</option>
+      <option value="2">Day +2</option>
+      <option value="3">Day +3 (last day)</option>
+    </select>
+  </div>
+  <div class="g-legend"><span><i data-swatch="a"></i>Said “install today”</span><span><i data-swatch="b"></i>Cancelled by CSP</span><span><i data-swatch="c"></i>Install started</span><span><i data-swatch="muted"></i>No answer</span></div>
+  <div class="g-chart dash-skeleton" data-draw="answered-chart"></div>
+  <p class="g-note">Ticket-days, % answered on top. Faded bars are still counting (next 9 AM not reached). Most day +3 tickets with no answer are removed by the system that night.</p>
+  <div class="g-tw"><table class="g-table" id="dp-table">
+    <thead><tr><th>Day pending</th><th class="g-num">Before: ticket-days</th><th class="g-num">Before: answered</th><th class="g-num">After: ticket-days</th><th class="g-num">After: answered</th><th class="g-num">After: “install today”</th><th class="g-num">After: kept same day</th></tr></thead>
+    <tbody data-draw="dp-rows"></tbody>
+  </table></div>
+</section>
+
+<div class="g-two">
+  <section class="g-sec g-card" id="removed-weekly">
+    <h2>Share of tasks removed after technician assigned, by week created</h2>
+    <div class="g-chart dash-skeleton" data-draw="removal-chart"></div>
+    <p class="g-note">Baseline 7–11% a month. Faded weeks are still maturing: removal comes up to 3 days after the slot day.</p>
+    <div class="g-tw"><table class="g-table" id="removal-table">
+      <thead><tr><th>Tasks created</th><th class="g-num">Days</th><th class="g-num">With technician</th><th class="g-num">Removed</th><th class="g-num">Removed %</th><th class="g-num">Spend lost / day</th></tr></thead>
+      <tbody data-draw="removal-rows"></tbody>
+    </table></div>
+  </section>
+  <section class="g-sec g-card" id="grace">
+    <h2>What happens in the 3-day grace, by slot day</h2>
+    <div class="g-legend"><span><i data-swatch="a"></i>Installed +1</span><span><i data-swatch="c"></i>+2</span><span><i data-swatch="d"></i>+3</span><span><i data-swatch="e"></i>Later</span><span><i data-swatch="bad"></i>Removed by system</span><span><i data-swatch="b"></i>Other end</span><span><i data-swatch="muted"></i>Still open</span></div>
+    <div class="g-chart dash-skeleton" data-draw="cohort-chart"></div>
+    <p class="g-note">Share of missed-slot tasks per slot day. Faded = under 5 days old.</p>
+    <div class="g-tw"><table class="g-table" id="slot-table">
+      <thead><tr><th>Missed slots</th><th class="g-num">Slot days</th><th class="g-num">Tasks</th><th class="g-num">Installed by +3</th><th class="g-num">Removed</th></tr></thead>
+      <tbody data-draw="slot-rows"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<div class="g-two">
+  <section class="g-sec g-card" id="funnel-sec">
+    <h2>Answer funnel since 3 Dec</h2>
+    <p class="g-note" data-when="notlive">Empty until GROW-296 is on: the app sends these events only on tickets where the backend offers “install today”.</p>
+    <div class="g-tw"><table class="g-table" id="funnel-table">
+      <thead><tr><th>Step</th><th class="g-num">Task-days</th><th class="g-num">% of eligible</th></tr></thead>
+      <tbody data-draw="funnel-rows"></tbody>
+    </table></div>
+  </section>
+  <section class="g-sec g-card" id="reach">
+    <h2>Reach: active app users on 1.2.25, by day</h2>
+    <div class="g-chart short dash-skeleton" data-draw="version-chart"></div>
+    <p class="g-note">Distinct CleverTap profiles with any CSP app event that day, by the highest app version they used. Opened-from (push vs Home card) is in the breakdowns below.</p>
+  </section>
+</div>
+
+<section class="g-sec g-card" id="breakdowns-sec">
+  <h2>How CSPs reached and answered the sheet, and what failed</h2>
+  <p class="g-note">Since 3 Dec. opened_from = pn / home_card / other; entry_source = missed_slot_sheet (in the sheet) or task_drilldown (bottom bar); dismiss_source = close_button / system_back_or_swipe; failure_reason on failed sends; reason_code = cancel reason.</p>
+  <div class="g-tw"><table class="g-table" id="breakdown-table">
+    <thead><tr><th>Event</th><th>Property</th><th>Value</th><th class="g-num">Events</th><th class="g-num">Task-days</th><th class="g-num">Share of event</th></tr></thead>
+    <tbody data-draw="breakdown-rows"></tbody>
+  </table></div>
+</section>
+
+<div class="g-two">
+  <section class="g-sec g-card" id="health">
+    <h2>Health</h2>
+    <p class="g-note">App vs backend: every “install today” the app reports should have a TAS line.</p>
+    <div class="g-grid">
+      <div><div class="g-note">App <code>install_today_confirmed</code></div><div class="g-big" data-draw="num" data-source="golive" data-field="ct_confirmed" data-fmt="int">—</div></div>
+      <div><div class="g-note">TAS answer lines</div><div class="g-big" data-draw="num" data-source="golive" data-field="confirm_lines" data-fmt="int">—</div></div>
+    </div>
+    <p class="g-note">Failed sends by reason are in the breakdowns above. Not in this tracker, because they are not in Snowflake:</p>
+    <ul class="g-list g-note">
+      <li>409s by code (ACTION_NOT_ALLOWED, TERMINAL_STATE_WRITE) and the 9 AM / 11 AM run counts: TAS service logs and metrics</li>
+      <li>Crash rate on 1.2.25 vs 1.2.24: Play Console / Firebase Crashlytics</li>
+      <li>Push delivery and push-to-open: CleverTap campaign report for the missed-slot push</li>
+    </ul>
+  </section>
+  <section class="g-sec g-card" id="helpline">
+    <h2>CSP Helpline tickets about installation and leads, by week</h2>
+    <div class="g-legend"><span><i data-swatch="a"></i>Installation</span><span><i data-swatch="c"></i>Leads</span></div>
+    <div class="g-chart dash-skeleton" data-draw="helpline-chart"></div>
+    <div class="g-tw"><table class="g-table" id="helpline-table">
+      <thead><tr><th>Period</th><th class="g-num">Days</th><th class="g-num">Installation / day</th><th class="g-num">Leads / day</th><th class="g-num">All CSP / day</th></tr></thead>
+      <tbody data-draw="helpline-rows"></tbody>
+    </table></div>
+    <p class="g-note">Kapture partner tickets, disposition CSP › INSTALLATION and CSP › LEADS. Faded = week not complete.</p>
+  </section>
+</div>
+
+<details class="g-defs" id="definitions">
+  <summary>Definitions and data notes</summary>
+  <dl>
+    <dt>Missed slot day (eligible)</dt><dd>An install task, with a technician assigned on or before its slot day, that is still at Technician Assigned at the start of IST day +1, +2 or +3 after the slot day. Same as GROW-296’s eligible ticket, counted once per day. The slot day is the task’s current slot.</dd>
+    <dt>Answered within a day</dt><dd>By 9 AM IST the next day: an INSTALL_TODAY_CONFIRMED line in the TAS install attention log, a cancel or failure reported by the CSP, or the install started (arrived at site or later). Technician changes or “customer asked another day” alone do not count.</dd>
+    <dt>Kept</dt><dd>“Install today” answer, and the task reached Rating Pending / Connection Active the same IST day.</dd>
+    <dt>Removed after technician assigned</dt><dd>Task that got a technician and ended CANCELLED_BY_UPSTREAM with reason CSP_NO_SHOW straight from Technician Assigned, never installed (the P74 72-hour grace). By the day the task was created; October = 1,070 of 10,132. Target 5% (B2I problem doc, provisional).</dd>
+    <dt>Spend lost</dt><dd>Removed tasks × ₹1,100 acquisition cost.</dd>
+    <dt>Task-days</dt><dd>App events counted as distinct tasks per day, summed over days.</dd>
+    <dt>App users on 1.2.25</dt><dd>CleverTap profiles with any CSP app event that day whose highest “CT App Version” is 1.2.25 or later.</dd>
+    <dt>Sources</dt><dd>Snowflake via Metabase: TAS install state log, attention log, candidates and outbox; CleverTap CSP events; Kapture partner tickets. Refreshed with the rest of this dashboard every 3 hours.</dd>
+  </dl>
+</details>
+
+</div>
+
+<script src="calcs.js"></script>
+<script src="app.js"></script>

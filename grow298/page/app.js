@@ -1,0 +1,256 @@
+// Drawing helpers and drawings. Release marker = 3 Dec 2026.
+window.G298 = (() => {
+  const REL = '2026-12-03';
+  const pd = (s) => new Date(s + 'T00:00:00Z');
+  const dfmt = d3.utcFormat('%-d %b');
+  const nf = new Intl.NumberFormat('en-IN');
+  const fmt = (v, kind) => {
+    if (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) return '—';
+    if (kind === 'pct') return (Math.round(v * 10) / 10) + '%';
+    if (kind === 'rs') return '₹' + nf.format(Math.round(v));
+    if (kind === 'date') return dfmt(pd(v));
+    if (kind === 'dec') return String(Math.round(v * 10) / 10);
+    return nf.format(v);
+  };
+  const C = () => ({
+    a: dash.colors[0], b: dash.colors[1], c: dash.colors[2], d: dash.colors[3], e: dash.colors[4], f: dash.colors[5],
+    muted: 'var(--cds-chart-muted)', bad: 'var(--cds-chart-status-critical)',
+  });
+  const notOk = (el, id) => {
+    const st = dash.data(id).status;
+    if (st === 'ok') return false;
+    if (st === 'loading') return true;
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    const p = document.createElement('p');
+    p.className = 'g-empty';
+    p.textContent = st === 'error' ? 'This part failed to load.' : '—';
+    el.appendChild(p);
+    return true;
+  };
+
+  function bars(el, o) {
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (!o.rows.length) {
+      const p = document.createElement('p'); p.className = 'g-empty'; p.textContent = o.empty || 'No data yet.'; el.appendChild(p); return;
+    }
+    const W = Math.max(260, el.clientWidth), H = o.height || 230, m = {t: 22, r: 10, b: 26, l: 44};
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const xs = d3.scaleBand().domain(o.rows.map((r) => r[o.x])).range([m.l, W - m.r]).paddingInner(0.2).paddingOuter(0.05);
+    const tot = (r) => d3.sum(o.series, (s) => +r[s.key] || 0);
+    const y = d3.scaleLinear().domain([0, o.share ? 100 : (o.ymax || d3.max(o.rows, tot) || 1)]).nice().range([H - m.b, m.t]);
+    const yf = o.share ? ((d) => d + '%') : (o.yfmt || d3.format('~s'));
+    const ga = svg.append('g').attr('class', 'g-axis').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(yf));
+    ga.select('.domain').remove();
+    ga.selectAll('line').style('stroke', 'var(--cds-chart-grid)');
+    const per = Math.max(1, Math.ceil(o.rows.length * 52 / (W - m.l)));
+    const gx = svg.append('g').attr('class', 'g-axis').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(xs).tickValues(xs.domain().filter((d, i) => i % per === 0)).tickSize(0).tickPadding(7)
+        .tickFormat(o.xfmt || ((d) => dfmt(pd(d)))));
+    gx.select('.domain').style('stroke', 'var(--cds-chart-axis)');
+    const g = svg.append('g');
+    for (const r of o.rows) {
+      let acc = 0; const t = tot(r);
+      for (const s of o.series) {
+        const v = +r[s.key] || 0, val = o.share ? (t ? v / t * 100 : 0) : v;
+        g.append('rect').attr('x', xs(r[o.x])).attr('width', xs.bandwidth()).attr('y', y(acc + val))
+          .attr('height', Math.max(0, y(acc) - y(acc + val))).style('fill', s.color).style('opacity', o.muted && o.muted(r) ? 0.4 : 1);
+        acc += val;
+      }
+      if (o.top && xs.bandwidth() >= 26) {
+        const lbl = o.top(r);
+        if (lbl) g.append('text').attr('class', 'g-top').attr('x', xs(r[o.x]) + xs.bandwidth() / 2).attr('y', y(acc) - 4).attr('text-anchor', 'middle').text(lbl);
+      }
+    }
+    const rel = o.rows.find((r) => r[o.x] >= (o.marker || REL));
+    if (o.marker !== false && rel) {
+      const px = xs(rel[o.x]) - xs.step() * xs.paddingInner() / 2;
+      svg.append('line').attr('x1', px).attr('x2', px).attr('y1', 4).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+      const tx = svg.append('text').attr('class', 'g-mark').attr('y', 12).text('1.2.25');
+      const tw = tx.node().getComputedTextLength ? tx.node().getComputedTextLength() : 30;
+      tx.attr('x', px + 4 + tw > W ? px - 4 - tw : px + 4);
+    }
+    const tip = document.createElement('div'); tip.className = 'g-tip'; tip.hidden = true; el.appendChild(tip);
+    svg.append('g').selectAll('rect').data(o.rows).join('rect')
+      .attr('x', (r) => xs(r[o.x]) - xs.step() * xs.paddingInner() / 2).attr('width', xs.step())
+      .attr('y', m.t).attr('height', H - m.b - m.t).style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, r) => {
+        tip.replaceChildren();
+        const h = document.createElement('b'); h.textContent = o.tipTitle ? o.tipTitle(r) : dfmt(pd(r[o.x])); tip.appendChild(h);
+        for (const [k, v] of o.tip(r)) { const d = document.createElement('div'); d.textContent = k + ': ' + v; tip.appendChild(d); }
+        tip.hidden = false;
+        const [px] = d3.pointer(ev, el);
+        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, px + 12)) + 'px';
+        tip.style.top = m.t + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  }
+
+  function table(el, id, cols, keyOf) {
+    if (notOk(el, id)) return;
+    el.replaceChildren();
+    for (const r of dash.data(id).data) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(keyOf(r));
+      for (const c of cols) {
+        const td = document.createElement('td');
+        td.textContent = c.label ? c.label(r) : fmt(r[c.f], c.fmt);
+        if (c.fmt && c.fmt !== 'text') td.className = 'g-num';
+        tr.appendChild(td);
+      }
+      el.appendChild(tr);
+    }
+  }
+
+  return {REL, pd, dfmt, fmt, C, notOk, bars, table, dp: 'all'};
+})();
+
+// Every single number on the page: <span data-draw="num" data-source data-field [data-where] data-fmt>
+dash.draw('num', (el) => {
+  const id = el.dataset.source, f = el.dataset.field, w = el.dataset.where;
+  const d = dash.data(id);
+  if (d.status !== 'ok') { if (d.status !== 'loading') { el.classList.remove('dash-skeleton'); el.textContent = '—'; } return; }
+  el.classList.remove('dash-skeleton');
+  let row = d.data[0];
+  if (w) { const i = w.indexOf('='); const k = w.slice(0, i), v = decodeURIComponent(w.slice(i + 1)); row = d.data.find((r) => String(r[k]) === v); }
+  el.textContent = G298.fmt(row ? row[f] : null, el.dataset.fmt);
+});
+
+// Live / not yet states
+dash.onData(() => {
+  const g = dash.data('golive');
+  const r = g.status === 'ok' && g.data[0];
+  const live = !!r && (r.confirm_lines + r.sheet_opens + r.nudge_records + r.missed_opened) > 0;
+  document.querySelectorAll('[data-when]').forEach((e) => { e.hidden = (e.dataset.when === 'live') !== live; });
+  document.querySelectorAll('[data-on]').forEach((e) => {
+    const on = !!r && (r[e.dataset.on] || 0) > 0;
+    e.hidden = (e.dataset.state === 'on') !== on;
+  });
+});
+
+// Legend swatches take the series colours
+dash.onData(() => {
+  const c = G298.C();
+  document.querySelectorAll('[data-swatch]').forEach((s) => { s.style.background = c[s.dataset.swatch]; });
+});
+
+// Day-pending picker for the daily answers chart
+document.querySelectorAll('.g-dp').forEach((sel) => {
+  sel.addEventListener('change', () => { G298.dp = sel.value; dash.draw('answered-chart'); });
+});
+
+dash.draw('answered-chart', (el) => {
+  if (G298.notOk(el, 'answered_daily')) return;
+  const c = G298.C();
+  const rows = dash.data('answered_daily').data.filter((r) => r.days_pending === G298.dp).sort((a, b) => a.day.localeCompare(b.day));
+  G298.bars(el, {
+    rows, x: 'day', aria: 'Daily missed-slot ticket-days by first answer by next 9 AM; answered share printed on each bar',
+    series: [{key: 'confirmed', color: c.a}, {key: 'cancelled', color: c.b}, {key: 'started', color: c.c}, {key: 'unanswered', color: c.muted}],
+    top: (r) => r.answered_pct == null ? '' : Math.round(r.answered_pct) + '%',
+    muted: (r) => r.status !== 'final',
+    tip: (r) => [['Eligible ticket-days', G298.fmt(r.eligible)], ['Answered by next 9 AM', G298.fmt(r.answered) + ' (' + G298.fmt(r.answered_pct, 'pct') + ')'],
+      ['  "Install today"', G298.fmt(r.confirmed)], ['  Cancelled by CSP', G298.fmt(r.cancelled)], ['  Install started', G298.fmt(r.started)], ['No answer', G298.fmt(r.unanswered)],
+      ['Status', r.status === 'final' ? 'final' : 'still counting']],
+  });
+});
+
+dash.draw('removal-chart', (el) => {
+  if (G298.notOk(el, 'removal_weekly')) return;
+  const c = G298.C();
+  const rows = dash.data('removal_weekly').data.filter((r) => r.week >= '2026-09-01').sort((a, b) => a.week.localeCompare(b.week));
+  G298.bars(el, {
+    rows, x: 'week', aria: 'Weekly share of technician-assigned install tasks removed by the system',
+    series: [{key: 'removed_pct', color: c.bad}], yfmt: (d) => d + '%', marker: '2026-11-30',
+    xfmt: (d) => G298.dfmt(G298.pd(d)),
+    top: (r) => r.removed_pct == null ? '' : (Math.round(r.removed_pct * 10) / 10) + '%',
+    muted: (r) => r.status !== 'final',
+    tipTitle: (r) => 'Week of ' + G298.dfmt(G298.pd(r.week)),
+    tip: (r) => [['Tasks with a technician', G298.fmt(r.tech_assigned_tasks)], ['Removed by system', G298.fmt(r.removed_by_system) + ' (' + G298.fmt(r.removed_pct, 'pct') + ')'],
+      ['Spend lost', G298.fmt(r.spend_lost_rs, 'rs')], ['Status', r.status === 'final' ? 'final' : 'still maturing']],
+  });
+});
+
+dash.draw('cohort-chart', (el) => {
+  if (G298.notOk(el, 'slot_cohort')) return;
+  const c = G298.C();
+  const rows = dash.data('slot_cohort').data.slice().sort((a, b) => a.slot_day.localeCompare(b.slot_day));
+  G298.bars(el, {
+    rows, x: 'slot_day', share: true, marker: '2026-12-02', aria: 'Missed-slot tasks by slot day: share installed on day +1, +2, +3, removed, other end, still open',
+    series: [{key: 'installed_d1', color: c.a}, {key: 'installed_d2', color: c.c}, {key: 'installed_d3', color: c.d}, {key: 'installed_later', color: c.e},
+      {key: 'removed_by_system', color: c.bad}, {key: 'other_end', color: c.b}, {key: 'still_open', color: c.muted}],
+    muted: (r) => r.status !== 'final',
+    tipTitle: (r) => 'Slot day ' + G298.dfmt(G298.pd(r.slot_day)),
+    tip: (r) => {
+      const p = (k) => G298.fmt(r[k]) + ' (' + G298.fmt(r.missed_slot_tasks ? r[k] / r.missed_slot_tasks * 100 : null, 'pct') + ')';
+      return [['Missed-slot tasks', G298.fmt(r.missed_slot_tasks)], ['Installed day +1', p('installed_d1')], ['Installed day +2', p('installed_d2')], ['Installed day +3', p('installed_d3')],
+        ['Installed later', p('installed_later')], ['Removed by system', p('removed_by_system')], ['Other end', p('other_end')], ['Still open', p('still_open')]];
+    },
+  });
+});
+
+dash.draw('version-chart', (el) => {
+  if (G298.notOk(el, 'version_daily')) return;
+  const c = G298.C();
+  const rows = dash.data('version_daily').data.slice().sort((a, b) => a.day.localeCompare(b.day));
+  G298.bars(el, {
+    rows, x: 'day', height: 180, aria: 'Daily share of active CSP app users on 1.2.25 or later',
+    series: [{key: 'share_pct', color: c.a}], yfmt: (d) => d + '%', ymax: Math.max(10, d3.max(rows, (r) => r.share_pct) || 0),
+    top: (r) => r.share_pct ? (Math.round(r.share_pct * 10) / 10) + '%' : '',
+    tip: (r) => [['Active users', G298.fmt(r.active_users)], ['On 1.2.25+', G298.fmt(r.on_1_2_25) + ' (' + G298.fmt(r.share_pct, 'pct') + ')']],
+  });
+});
+
+dash.draw('helpline-chart', (el) => {
+  if (G298.notOk(el, 'helpline_weekly')) return;
+  const c = G298.C();
+  const rows = dash.data('helpline_weekly').data.slice().sort((a, b) => a.week.localeCompare(b.week));
+  G298.bars(el, {
+    rows, x: 'week', marker: '2026-11-30', aria: 'Weekly CSP Helpline tickets about installation and leads',
+    series: [{key: 'installation', color: c.a}, {key: 'leads', color: c.c}], yfmt: d3.format('~s'),
+    muted: (r) => r.days < 7,
+    tipTitle: (r) => 'Week of ' + G298.dfmt(G298.pd(r.week)) + (r.days < 7 ? ' (' + r.days + ' days so far)' : ''),
+    tip: (r) => [['Installation', G298.fmt(r.installation)], ['Leads', G298.fmt(r.leads)], ['All CSP tickets', G298.fmt(r.all_csp)]],
+  });
+});
+
+const PERIOD = {oct: 'October 2026', before: '19 Nov – 2 Dec', after: 'From 3 Dec'};
+const DPL = {all: 'All missed days', 1: 'Day +1', 2: 'Day +2', 3: 'Day +3 (last day)'};
+
+dash.draw('dp-rows', (el) => G298.table(el, 'answered_summary', [
+  {label: (r) => DPL[r.days_pending]}, {f: 'before_eligible', fmt: 'int'}, {f: 'before_answered_pct', fmt: 'pct'},
+  {f: 'after_eligible', fmt: 'int'}, {f: 'after_answered_pct', fmt: 'pct'}, {f: 'after_confirmed', fmt: 'int'}, {f: 'after_kept_pct', fmt: 'pct'},
+], (r) => r.days_pending));
+
+dash.draw('removal-rows', (el) => G298.table(el, 'removal_summary', [
+  {label: (r) => PERIOD[r.period]}, {f: 'days', fmt: 'int'}, {f: 'tech_assigned_tasks', fmt: 'int'}, {f: 'removed_by_system', fmt: 'int'},
+  {f: 'removed_pct', fmt: 'pct'}, {f: 'spend_per_day_rs', fmt: 'rs'},
+], (r) => r.period));
+
+dash.draw('slot-rows', (el) => G298.table(el, 'slot_summary', [
+  {label: (r) => r.period === 'before' ? 'Slot days 19 Nov – 1 Dec' : 'Slot days from 2 Dec'}, {f: 'slot_days', fmt: 'int'}, {f: 'missed_slot_tasks', fmt: 'int'},
+  {f: 'installed_by_d3_pct', fmt: 'pct'}, {f: 'removed_pct', fmt: 'pct'},
+], (r) => r.period));
+
+dash.draw('funnel-rows', (el) => G298.table(el, 'funnel', [
+  {label: (r) => r.step}, {f: 'count', fmt: 'int'}, {f: 'pct_of_eligible', fmt: 'pct'},
+], (r) => r.step_no));
+
+dash.draw('breakdown-rows', (el) => {
+  G298.table(el, 'breakdowns', [
+    {f: 'event', fmt: 'text', label: (r) => r.event}, {f: 'dim', fmt: 'text', label: (r) => r.dim}, {f: 'value', fmt: 'text', label: (r) => r.value},
+    {f: 'events', fmt: 'int'}, {f: 'tasks', fmt: 'int'}, {f: 'share_pct', fmt: 'pct'},
+  ], (r) => r.key);
+  const d = dash.data('breakdowns');
+  if (d.status === 'ok' && !d.data.length) {
+    el.replaceChildren();
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = 6; td.className = 'g-empty'; td.textContent = 'No missed-slot app events yet.';
+    tr.appendChild(td); el.appendChild(tr);
+  }
+});
+
+dash.draw('helpline-rows', (el) => G298.table(el, 'helpline_summary', [
+  {label: (r) => PERIOD[r.period]}, {f: 'days', fmt: 'int'}, {f: 'installation_per_day', fmt: 'dec'}, {f: 'leads_per_day', fmt: 'dec'}, {f: 'all_csp_per_day', fmt: 'dec'},
+], (r) => r.period));

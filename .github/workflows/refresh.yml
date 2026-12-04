@@ -111,6 +111,24 @@ jobs:
           curl -fsS --retry 3 -o docs/data/unanswered_tracker.json "https://vikaswiom.github.io/wiom-b2i-journey-dashboard/data/unanswered_tracker.json?t=$(date +%s)" \
             && python3 -c "import json,sys; json.load(open(sys.argv[1]))" docs/data/unanswered_tracker.json \
             || { rm -f docs/data/unanswered_tracker.json; echo "No tracker data on the site yet."; }
+      # Shipped features tab: the GROW-298 missed-slot sheet release tracker (docs/grow298/). Seven small queries
+      # (a minute or two), run on every refresh and on a push; capped at 15 minutes and can't fail the run.
+      - name: Refresh the GROW-298 release tracker data
+        id: grow298
+        if: steps.recent.outputs.skip != 'true' && (steps.fresh.outputs.ok == 'true' || github.event_name == 'push')
+        continue-on-error: true
+        timeout-minutes: 15
+        env: { METABASE_API_KEY: '${{ secrets.METABASE_API_KEY }}', TZ: Asia/Kolkata }
+        run: python3 grow298/build.py docs/grow298/data
+      # Not refreshed in this run: keep the files already on the site.
+      - name: Keep the GROW-298 tracker data already on the site
+        if: steps.recent.outputs.skip != 'true' && steps.grow298.outcome != 'success'
+        continue-on-error: true
+        run: |
+          for f in ticket_days removal_daily slot_cohort app_events app_version backend_signals helpline asof; do
+            curl -fsS --retry 3 -o "docs/grow298/data/$f.json" "https://vikaswiom.github.io/wiom-b2i-journey-dashboard/grow298/data/$f.json?t=$(date +%s)" \
+              && python3 -c "import json,sys; json.load(open(sys.argv[1]))" "docs/grow298/data/$f.json" || echo "no $f.json on the site yet"
+          done
       - uses: actions/configure-pages@v6
         if: steps.recent.outputs.skip != 'true'
       - uses: actions/upload-pages-artifact@v5

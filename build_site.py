@@ -47,7 +47,7 @@ print('docs/index.html', len(head+page), 'bytes;', len(files), 'datasets')
 
 # "Understanding issues" tab: the CSP Issue Lens page, built as its own page (docs/issues/) and shown in a frame.
 # Same head as above with its own title, datasets and runtime stand-in. Its data is static (issues/tickets.json).
-import os, shutil
+import os, shutil, glob
 os.makedirs('docs/issues/data', exist_ok=True)
 ihead = head.replace('<title>CSP Booking-to-Install Journey</title>', '<title>CSP Issue Lens</title>') \
     .replace(json.dumps(files), json.dumps({'tickets': 'data/tickets.json'})) \
@@ -74,3 +74,20 @@ open('docs/issues/calls/index.html', 'w').write('<!doctype html>\n<html lang="en
 for f in ('cvt_calls.json', 'cvt_tickets.json'): shutil.copy('issues/calls/' + f, 'docs/issues/calls/' + f)
 print('docs/issues/calls/index.html', len(cpage), 'bytes')
 
+
+# Shipped features tab: the GROW-298 missed-slot sheet release tracker, its own page (docs/grow298/) shown in a frame.
+# Same head with its own title, datasets, extra chart colours and runtime stand-in. Its data files are written into
+# docs/grow298/data/ by grow298/build.py in the refresh workflow (or kept from the live site when that fails).
+G298_SETS = ['ticket_days', 'removal_daily', 'slot_cohort', 'app_events', 'app_version', 'backend_signals', 'helpline']
+os.makedirs('docs/grow298/data', exist_ok=True)
+ghead = head.replace('<title>CSP Booking-to-Install Journey</title>', '<title>GROW-298 missed-slot sheet · release tracker</title>') \
+    .replace(json.dumps(files), json.dumps({k: 'data/' + k + '.json' for k in G298_SETS})) \
+    .replace(open('site_shim.js').read(), open('grow298/shim.js').read()) \
+    .replace('--cds-chart-muted: #b9b5ad;', '--cds-chart-muted: #b9b5ad; --cds-chart-status-critical: #c6403a; --cds-chart-reference: #8f8b83; --series-5: #d08a2e; --series-6: #5f8f3e;') \
+    .replace('--cds-chart-muted: #5d5a54;', '--cds-chart-muted: #5d5a54; --cds-chart-status-critical: #ec6d66; --cds-chart-reference: #8a867e; --series-5: #e6a95c; --series-6: #8cc06a;')
+assert ghead.count('status-critical') == 2 and 'ticket_days' in ghead
+open('docs/grow298/index.html', 'w').write(ghead + open('grow298/page/index.html').read() + '\n</div>\n</body>\n</html>\n')
+for f in ('calcs.js', 'app.js'): shutil.copy('grow298/page/' + f, 'docs/grow298/' + f)
+if os.path.isdir('grow298/data'):   # local builds: use the last local pull
+    for f in glob.glob('grow298/data/*.json'): shutil.copy(f, 'docs/grow298/data/')
+print('docs/grow298/index.html built')
