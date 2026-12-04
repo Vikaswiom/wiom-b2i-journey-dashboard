@@ -1,4 +1,4 @@
--- Who has updated the CSP app to 1.2.25+ since the release (3 Dec 2026, 19:00 IST). One row per IST day:
+-- Who has updated the CSP app to 1.2.25+ since the release (3 Dec 2026, 18:00 IST). One row per IST day:
 -- users (CleverTap profiles) and CSPs seen for the first time on 1.2.25+ that day, split into admins (owner,
 -- manager, manager plus) and technicians, plus the active base for context (distinct users / CSPs with any CSP app
 -- event in the last 7 days). CT timestamps are IST text.

@@ -1,4 +1,4 @@
--- Feature funnel since the release (3 Dec 2026, 19:00 IST), one row per IST day, at ticket-day grain.
+-- Feature funnel since the release (3 Dec 2026, 18:00 IST), one row per IST day, at ticket-day grain.
 -- A missed slot day = install task with a technician assigned on/before its slot day, still TECHNICIAN_ASSIGNED at
 -- the start of IST day d = slot day +1..+3. Updated = the task's CSP had an owner/manager on app 1.2.25+ on or before
 -- day d (CleverTap "CT App Version", PROFILE_DATA.cspid). On updated ticket-days: ticket opened (missed_install_opened),

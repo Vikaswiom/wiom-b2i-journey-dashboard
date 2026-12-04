@@ -51,7 +51,7 @@
 
 <header class="g-head" id="overview">
   <h1>Missed-slot sheet · install-today answer (GROW-298)</h1>
-  <p class="g-sub">CSP app 1.2.25 (version code 154), released 3 Dec 2026 at 7 PM IST · <a href="https://linear.app/wiom-reset/issue/GROW-298" target="_blank" rel="noopener">GROW-298</a> (app) + <a href="https://linear.app/wiom-reset/issue/GROW-296" target="_blank" rel="noopener">GROW-296</a> (backend) · Before = 19 Nov – 2 Dec, after = from 4 Dec (3 Dec, the release day, is in neither) · All days in IST · Data updated <span data-asof>—</span></p>
+  <p class="g-sub">CSP app 1.2.25 (version code 154), released 3 Dec 2026 at 6 PM IST · <a href="https://linear.app/wiom-reset/issue/GROW-298" target="_blank" rel="noopener">GROW-298</a> (app) + <a href="https://linear.app/wiom-reset/issue/GROW-296" target="_blank" rel="noopener">GROW-296</a> (backend) · Before = 19 Nov – 2 Dec, after = from 4 Dec (3 Dec, the release day, is in neither) · All days in IST · Data updated <span data-asof>—</span></p>
   <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25 so far. TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
   <p class="g-take" data-when="live" hidden><b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25. Since 4 Dec, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day, against <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> in the two weeks before. The goal is every missed slot day answered within a day.</p>
 </header>
@@ -162,7 +162,7 @@
 <div class="g-two">
   <section class="g-sec g-card" id="funnel-sec">
     <h2>Feature funnel since the release</h2>
-    <p class="g-note">Missed slot days since 3 Dec (7 PM release), summed over days. Steps 3–6 count only tickets at CSPs already on 1.2.25, because only they can see the sheet. Answered = by 9 AM the next day.</p>
+    <p class="g-note">Missed slot days since 3 Dec (6 PM release), summed over days. Steps 3–6 count only tickets at CSPs already on 1.2.25, because only they can see the sheet. Answered = by 9 AM the next day.</p>
     <p class="g-note" data-when="notlive">Steps 3–6 stay at zero until GROW-296 is on: the sheet appears only on tickets where the backend offers “install today”.</p>
     <div class="g-funnel dash-skeleton" data-draw="funnel-steps"></div>
     <div class="g-tw"><table class="g-table" id="compare-table">

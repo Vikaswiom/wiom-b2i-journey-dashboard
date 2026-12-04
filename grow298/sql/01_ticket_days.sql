@@ -4,7 +4,7 @@
 -- Answered within a day = by d+1 09:00 IST the CSP confirmed "install today" (attention log), reported a
 -- cancel/failure, or started the install (arrived at site or later). Other CSP action = a TECHNICIAN_ASSIGNED
 -- self-transition by the CSP (changed technician, customer asked other day, ...) - shown separately.
--- Release: 3 Dec 2026, 19:00 IST. 3 Dec is the release day (period release_day); after = from 4 Dec.
+-- Release: 3 Dec 2026, 18:00 IST. 3 Dec is the release day (period release_day); after = from 4 Dec.
 -- Slot day = current confirmed_slot_date (else slot_date); a later reschedule moves the task to its new slot day.
 WITH iec AS (
   SELECT execution_candidate_id ec, COALESCE(confirmed_slot_date, slot_date) sd

@@ -1,9 +1,9 @@
-// Calculations shown on the page. Release 3 Dec 2026, 7 PM IST. Before = 19 Nov - 2 Dec; after = from 4 Dec (3 Dec, the release day, is in neither).
+// Calculations shown on the page. Release 3 Dec 2026, 6 PM IST. Before = 19 Nov - 2 Dec; after = from 4 Dec (3 Dec, the release day, is in neither).
 
 dash.calc('answered_summary', {
   inputs: ['ticket_days'],
   title: 'Missed slot days answered within a day, before vs after',
-  description: 'Share of missed-slot ticket-days the CSP answered by 9 AM IST next day. Before = 19 Nov - 2 Dec; after = from 4 Dec (release 3 Dec, 7 PM IST). Only finished days (past next 9 AM) count.',
+  description: 'Share of missed-slot ticket-days the CSP answered by 9 AM IST next day. Before = 19 Nov - 2 Dec; after = from 4 Dec (release 3 Dec, 6 PM IST). Only finished days (past next 9 AM) count.',
   fn: (ticket_days) => {
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
     return ['all', '1', '2', '3'].map((dp) => {
@@ -83,7 +83,7 @@ dash.calc('removal_weekly', {
 dash.calc('slot_summary', {
   inputs: ['slot_cohort'],
   title: 'Missed slots: outcome in the 3-day grace, by period',
-  description: 'Tasks that missed their slot day with a technician assigned. Before = slot days 19 Nov - 1 Dec; after = slot days from 3 Dec (their day +1 is the first full day after the 7 PM release). Finished slot days only (5+ days old).',
+  description: 'Tasks that missed their slot day with a technician assigned. Before = slot days 19 Nov - 1 Dec; after = slot days from 3 Dec (their day +1 is the first full day after the 6 PM release). Finished slot days only (5+ days old).',
   fn: (slot_cohort) => {
     const grp = (period, f) => {
       const rows = slot_cohort.filter((r) => r.status === 'final' && f(r));
@@ -172,7 +172,7 @@ dash.calc('helpline_weekly', {
 dash.calc('updates_summary', {
   inputs: ['app_updates'],
   title: 'Updated to 1.2.25 since the release',
-  description: 'Users and CSPs seen on CSP app 1.2.25+ for the first time since 3 Dec 2026, 7 PM IST, added up to the latest day; share of users and CSPs active in the last 7 days.',
+  description: 'Users and CSPs seen on CSP app 1.2.25+ for the first time since 3 Dec 2026, 6 PM IST, added up to the latest day; share of users and CSPs active in the last 7 days.',
   fn: (app_updates) => {
     const s = (k) => app_updates.reduce((a, r) => a + (+r[k] || 0), 0);
     const last = app_updates[app_updates.length - 1] || {};
@@ -201,7 +201,7 @@ dash.calc('updates_daily', {
 dash.calc('feature_funnel_steps', {
   inputs: ['feature_funnel'],
   title: 'Feature funnel since the release',
-  description: 'Missed slot days since 3 Dec 2026 (7 PM IST release), summed over days: all, then those at CSPs already on 1.2.25, and what happened on them. Answered = by 9 AM the next day.',
+  description: 'Missed slot days since 3 Dec 2026 (6 PM IST release), summed over days: all, then those at CSPs already on 1.2.25, and what happened on them. Answered = by 9 AM the next day.',
   fn: (feature_funnel) => {
     const s = (k) => feature_funnel.reduce((a, r) => a + (+r[k] || 0), 0);
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
