@@ -21,7 +21,7 @@ x AS (
 m AS (SELECT * FROM x WHERE t_asg IS NOT NULL AND t_asg::DATE <= sd
         AND COALESCE(t_start,'2100-01-01')::DATE > sd AND COALESCE(t_end,'2100-01-01')::DATE > sd)
 SELECT TO_CHAR(sd,'YYYY-MM-DD') slot_day,
-  IFF(sd >= '2026-12-02','after','before') period,
+  IFF(sd >= '2026-12-03','after','before') period,
   COUNT(*) missed_slot_tasks,
   COUNT_IF(t_inst::DATE = DATEADD(day,1,sd)) installed_d1,
   COUNT_IF(t_inst::DATE = DATEADD(day,2,sd)) installed_d2,

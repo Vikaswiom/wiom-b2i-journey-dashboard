@@ -38,23 +38,35 @@
 .g-defs dt{font-weight:var(--cds-font-weight-medium)}
 .g-defs dd{margin:0;color:var(--color-fg-muted)}
 .dash-skeleton{opacity:.45}
+.g-funnel{display:flex;flex-direction:column;gap:6px;margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
+.g-fs{display:grid;grid-template-columns:minmax(150px,1.3fr) 2fr minmax(48px,auto) minmax(96px,auto);gap:10px;align-items:center;font-size:var(--cds-font-size-caption)}
+.g-fs.sub .g-fs-l{padding-left:14px;color:var(--color-fg-muted)}
+.g-fs-b{height:14px;background:var(--cds-chart-grid);border-radius:3px;overflow:hidden}
+.g-fs-b i{display:block;height:100%}
+.g-fs-n{text-align:right;font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.g-fs-p{color:var(--color-fg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 
 <div class="g-page">
 
 <header class="g-head" id="overview">
   <h1>Missed-slot sheet · install-today answer (GROW-298)</h1>
-  <p class="g-sub">CSP app 1.2.25 (version code 154), released 3 Dec 2026 · <a href="https://linear.app/wiom-reset/issue/GROW-298" target="_blank" rel="noopener">GROW-298</a> (app) + <a href="https://linear.app/wiom-reset/issue/GROW-296" target="_blank" rel="noopener">GROW-296</a> (backend) · Before = 19 Nov – 2 Dec, after = from 3 Dec · All days in IST · Data updated <span data-asof>—</span></p>
-  <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. So far TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
-  <p class="g-take" data-when="live" hidden>Since 3 Dec, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day, against <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> in the two weeks before. The goal is every missed slot day answered within a day.</p>
+  <p class="g-sub">CSP app 1.2.25 (version code 154), released 3 Dec 2026 at 7 PM IST · <a href="https://linear.app/wiom-reset/issue/GROW-298" target="_blank" rel="noopener">GROW-298</a> (app) + <a href="https://linear.app/wiom-reset/issue/GROW-296" target="_blank" rel="noopener">GROW-296</a> (backend) · Before = 19 Nov – 2 Dec, after = from 4 Dec (3 Dec, the release day, is in neither) · All days in IST · Data updated <span data-asof>—</span></p>
+  <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25 so far. TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
+  <p class="g-take" data-when="live" hidden><b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25. Since 4 Dec, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day, against <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> in the two weeks before. The goal is every missed slot day answered within a day.</p>
 </header>
 
 <section class="g-sec" id="golive">
   <h2>Go-live checks</h2>
   <p class="g-note">The sheet only appears when the backend offers CONFIRM_INSTALL_TODAY (GROW-296, switch <code>missed-slot-nudges-enabled</code>). The 11 AM push also needs <code>missed-slot-push-enabled</code>.</p>
   <div class="g-grid">
+    <div class="g-card" id="card-updated">
+      <h3>Updated to 1.2.25 since the release</h3>
+      <div class="g-big" data-draw="num" data-source="updates_summary" data-field="users" data-fmt="int">—</div>
+      <div class="g-note">users: <span data-draw="num" data-source="updates_summary" data-field="admins" data-fmt="int">—</span> owners/managers, <span data-draw="num" data-source="updates_summary" data-field="technicians" data-fmt="int">—</span> technicians · <span data-draw="num" data-source="updates_summary" data-field="csps" data-fmt="int">—</span> of <span data-draw="num" data-source="updates_summary" data-field="active_csps_7d" data-fmt="int">—</span> CSPs active in the last 7 days (<span data-draw="num" data-source="updates_summary" data-field="csps_pct" data-fmt="pct">—</span>)</div>
+    </div>
     <div class="g-card" id="card-version">
-      <h3>App users on 1.2.25</h3>
+      <h3>App users on 1.2.25 (latest day)</h3>
       <div class="g-big" data-draw="num" data-source="golive" data-field="share_pct" data-fmt="pct">—</div>
       <div class="g-note"><span data-draw="num" data-source="golive" data-field="on_1_2_25" data-fmt="int">—</span> of <span data-draw="num" data-source="golive" data-field="active_users" data-fmt="int">—</span> CSP app users active on <span data-draw="num" data-source="golive" data-field="latest_day" data-fmt="date">—</span> (owners, managers and technicians)</div>
     </div>
@@ -86,17 +98,17 @@
     <div class="g-card" id="kpi-answered">
       <h3>Missed slot days answered within a day</h3>
       <div class="g-big" data-draw="num" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</div>
-      <div class="g-note">From 3 Dec · before: <span data-draw="num" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</span> of <span data-draw="num" data-source="answered_summary" data-field="before_eligible" data-where="days_pending=all" data-fmt="int">—</span> · goal: all of them</div>
+      <div class="g-note">From 4 Dec · before: <span data-draw="num" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</span> of <span data-draw="num" data-source="answered_summary" data-field="before_eligible" data-where="days_pending=all" data-fmt="int">—</span> · goal: all of them</div>
     </div>
     <div class="g-card" id="kpi-kept">
       <h3>“Install today” answers kept</h3>
       <div class="g-big" data-draw="num" data-source="answered_summary" data-field="after_kept_pct" data-where="days_pending=all" data-fmt="pct">—</div>
-      <div class="g-note">Installed the same day, of <span data-draw="num" data-source="answered_summary" data-field="after_confirmed" data-where="days_pending=all" data-fmt="int">—</span> “install today” answers since 3 Dec</div>
+      <div class="g-note">Installed the same day, of <span data-draw="num" data-source="answered_summary" data-field="after_confirmed" data-where="days_pending=all" data-fmt="int">—</span> “install today” answers since 4 Dec</div>
     </div>
     <div class="g-card" id="kpi-removed">
       <h3>Tasks removed after technician assigned</h3>
       <div class="g-big" data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=after" data-fmt="pct">—</div>
-      <div class="g-note">Tasks created from 3 Dec, 8+ days old · before: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=before" data-fmt="pct">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=oct" data-fmt="pct">—</span> · target 5%</div>
+      <div class="g-note">Tasks created from 4 Dec, 8+ days old · before: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=before" data-fmt="pct">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=oct" data-fmt="pct">—</span> · target 5%</div>
     </div>
     <div class="g-card" id="kpi-spend">
       <h3>Acquisition spend lost per day</h3>
@@ -139,7 +151,7 @@
     <h2>What happens in the 3-day grace, by slot day</h2>
     <div class="g-legend"><span><i data-swatch="a"></i>Installed +1</span><span><i data-swatch="c"></i>+2</span><span><i data-swatch="d"></i>+3</span><span><i data-swatch="e"></i>Later</span><span><i data-swatch="bad"></i>Removed by system</span><span><i data-swatch="b"></i>Other end</span><span><i data-swatch="muted"></i>Still open</span></div>
     <div class="g-chart dash-skeleton" data-draw="cohort-chart"></div>
-    <p class="g-note">Share of missed-slot tasks per slot day. Faded = under 5 days old.</p>
+    <p class="g-note">Share of missed-slot tasks per slot day. Faded = under 5 days old. “After” = slot days from 3 Dec, whose first missed day is 4 Dec.</p>
     <div class="g-tw"><table class="g-table" id="slot-table">
       <thead><tr><th>Missed slots</th><th class="g-num">Slot days</th><th class="g-num">Tasks</th><th class="g-num">Installed by +3</th><th class="g-num">Removed</th></tr></thead>
       <tbody data-draw="slot-rows"></tbody>
@@ -149,13 +161,23 @@
 
 <div class="g-two">
   <section class="g-sec g-card" id="funnel-sec">
-    <h2>Answer funnel since 3 Dec</h2>
-    <p class="g-note" data-when="notlive">Empty until GROW-296 is on: the app sends these events only on tickets where the backend offers “install today”.</p>
-    <div class="g-tw"><table class="g-table" id="funnel-table">
-      <thead><tr><th>Step</th><th class="g-num">Task-days</th><th class="g-num">% of eligible</th></tr></thead>
-      <tbody data-draw="funnel-rows"></tbody>
+    <h2>Feature funnel since the release</h2>
+    <p class="g-note">Missed slot days since 3 Dec (7 PM release), summed over days. Steps 3–6 count only tickets at CSPs already on 1.2.25, because only they can see the sheet. Answered = by 9 AM the next day.</p>
+    <p class="g-note" data-when="notlive">Steps 3–6 stay at zero until GROW-296 is on: the sheet appears only on tickets where the backend offers “install today”.</p>
+    <div class="g-funnel dash-skeleton" data-draw="funnel-steps"></div>
+    <div class="g-tw"><table class="g-table" id="compare-table">
+      <thead><tr><th>Missed slot days since 3 Dec (finished days)</th><th class="g-num">Ticket-days</th><th class="g-num">Answered by next 9 AM</th><th class="g-num">Installed same day</th></tr></thead>
+      <tbody data-draw="compare-rows"></tbody>
     </table></div>
   </section>
+  <section class="g-sec g-card" id="updates">
+    <h2>Users updated to 1.2.25, running total</h2>
+    <div class="g-chart short dash-skeleton" data-draw="updates-chart"></div>
+    <p class="g-note">CleverTap profiles seen on 1.2.25 or later for the first time since 3 Dec. Only owners and managers can answer; the technicians’ app is unchanged.</p>
+  </section>
+</div>
+
+<div class="g-two">
   <section class="g-sec g-card" id="reach">
     <h2>Reach: active app users on 1.2.25, by day</h2>
     <div class="g-chart short dash-skeleton" data-draw="version-chart"></div>

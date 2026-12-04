@@ -215,7 +215,7 @@ dash.draw('helpline-chart', (el) => {
   });
 });
 
-const PERIOD = {oct: 'October 2026', before: '19 Nov – 2 Dec', after: 'From 3 Dec'};
+const PERIOD = {oct: 'October 2026', before: '19 Nov – 2 Dec', after: 'From 4 Dec'};
 const DPL = {all: 'All missed days', 1: 'Day +1', 2: 'Day +2', 3: 'Day +3 (last day)'};
 
 dash.draw('dp-rows', (el) => G298.table(el, 'answered_summary', [
@@ -229,13 +229,46 @@ dash.draw('removal-rows', (el) => G298.table(el, 'removal_summary', [
 ], (r) => r.period));
 
 dash.draw('slot-rows', (el) => G298.table(el, 'slot_summary', [
-  {label: (r) => r.period === 'before' ? 'Slot days 19 Nov – 1 Dec' : 'Slot days from 2 Dec'}, {f: 'slot_days', fmt: 'int'}, {f: 'missed_slot_tasks', fmt: 'int'},
+  {label: (r) => r.period === 'before' ? 'Slot days 19 Nov – 1 Dec' : 'Slot days from 3 Dec'}, {f: 'slot_days', fmt: 'int'}, {f: 'missed_slot_tasks', fmt: 'int'},
   {f: 'installed_by_d3_pct', fmt: 'pct'}, {f: 'removed_pct', fmt: 'pct'},
 ], (r) => r.period));
 
-dash.draw('funnel-rows', (el) => G298.table(el, 'funnel', [
-  {label: (r) => r.step}, {f: 'count', fmt: 'int'}, {f: 'pct_of_eligible', fmt: 'pct'},
-], (r) => r.step_no));
+// Feature funnel: one row per step, bar length relative to step 1
+dash.draw('funnel-steps', (el) => {
+  if (G298.notOk(el, 'feature_funnel_steps')) return;
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const rows = dash.data('feature_funnel_steps').data;
+  const top = Math.max(1, ...rows.map((r) => r.count));
+  const c = G298.C();
+  for (const r of rows) {
+    const row = document.createElement('div'); row.className = 'g-fs' + (r.step_no.length > 1 ? ' sub' : '');
+    const lab = document.createElement('div'); lab.className = 'g-fs-l'; lab.textContent = r.step;
+    const bar = document.createElement('div'); bar.className = 'g-fs-b';
+    const fill = document.createElement('i'); fill.style.width = Math.max(r.count ? 0.6 : 0, r.count / top * 100) + '%'; fill.style.background = r.step_no === '1' ? c.muted : c.a;
+    bar.appendChild(fill);
+    const n = document.createElement('div'); n.className = 'g-fs-n'; n.textContent = G298.fmt(r.count);
+    const p = document.createElement('div'); p.className = 'g-fs-p';
+    p.textContent = r.step_no === '1' ? '' : r.step_no === '2' ? G298.fmt(r.pct_of_prev, 'pct') + ' of all' : G298.fmt(r.pct_of_updated, 'pct') + ' of updated';
+    row.append(lab, bar, n, p); el.appendChild(row);
+  }
+});
+
+dash.draw('compare-rows', (el) => G298.table(el, 'feature_compare', [
+  {label: (r) => r.label}, {f: 'ticket_days', fmt: 'int'}, {f: 'answered_pct', fmt: 'pct'}, {f: 'installed_same_day_pct', fmt: 'pct'},
+], (r) => r.group));
+
+dash.draw('updates-chart', (el) => {
+  if (G298.notOk(el, 'updates_daily')) return;
+  const c = G298.C();
+  const rows = dash.data('updates_daily').data;
+  G298.bars(el, {
+    rows, x: 'day', height: 180, marker: false, aria: 'Users updated to CSP app 1.2.25 since the release, running total by day',
+    series: [{key: 'users_total', color: c.a}], yfmt: d3.format('~s'), ymax: Math.max(5, d3.max(rows, (r) => r.users_total) || 0),
+    top: (r) => G298.fmt(r.users_total),
+    tip: (r) => [['Updated so far', G298.fmt(r.users_total) + ' users, ' + G298.fmt(r.csps_total) + ' CSPs'], ['New this day', G298.fmt(r.new_users) + ' (' + G298.fmt(r.new_admins) + ' owners/managers, ' + G298.fmt(r.new_technicians) + ' technicians)']],
+  });
+});
 
 dash.draw('breakdown-rows', (el) => {
   G298.table(el, 'breakdowns', [

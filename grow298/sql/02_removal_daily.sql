@@ -14,7 +14,7 @@ s AS (
     MAX(IFF(t='CANCELLED_BY_UPSTREAM' AND rc='CSP_NO_SHOW' AND f='TECHNICIAN_ASSIGNED',1,0)) removed
   FROM tl GROUP BY 1)
 SELECT TO_CHAR(created_day,'YYYY-MM-DD') day,
-  IFF(created_day >= '2026-12-03','after','before') period,
+  CASE WHEN created_day >= '2026-12-04' THEN 'after' WHEN created_day = '2026-12-03' THEN 'release_day' ELSE 'before' END period,
   COUNT_IF(got_tech=1) tech_assigned_tasks,
   COUNT_IF(got_tech=1 AND removed=1 AND installed=0) removed_by_system,
   COUNT_IF(got_tech=1 AND removed=1 AND installed=0) * 1100 spend_lost_rs,

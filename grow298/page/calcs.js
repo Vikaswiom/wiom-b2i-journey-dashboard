@@ -1,9 +1,9 @@
-// Calculations shown on the page. Release day 3 Dec 2026; 'before' window 19 Nov - 2 Dec 2026.
+// Calculations shown on the page. Release 3 Dec 2026, 7 PM IST. Before = 19 Nov - 2 Dec; after = from 4 Dec (3 Dec, the release day, is in neither).
 
 dash.calc('answered_summary', {
   inputs: ['ticket_days'],
   title: 'Missed slot days answered within a day, before vs after',
-  description: 'Share of missed-slot ticket-days the CSP answered by 9 AM IST next day. Before = 19 Nov - 2 Dec; after = 3 Dec onwards. Only finished days (past next 9 AM) count.',
+  description: 'Share of missed-slot ticket-days the CSP answered by 9 AM IST next day. Before = 19 Nov - 2 Dec; after = from 4 Dec (release 3 Dec, 7 PM IST). Only finished days (past next 9 AM) count.',
   fn: (ticket_days) => {
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
     return ['all', '1', '2', '3'].map((dp) => {
@@ -56,7 +56,7 @@ dash.calc('removal_summary', {
     return [
       grp('oct', (r) => r.day >= '2026-10-01' && r.day <= '2026-10-31'),
       grp('before', (r) => r.day >= '2026-11-19' && r.day <= '2026-12-02' && r.status === 'final'),
-      grp('after', (r) => r.day >= '2026-12-03' && r.status === 'final'),
+      grp('after', (r) => r.day >= '2026-12-04' && r.status === 'final'),
     ];
   },
 });
@@ -83,7 +83,7 @@ dash.calc('removal_weekly', {
 dash.calc('slot_summary', {
   inputs: ['slot_cohort'],
   title: 'Missed slots: outcome in the 3-day grace, by period',
-  description: 'Tasks that missed their slot day with a technician assigned. Before = slot days 19 Nov - 1 Dec; after = slot days from 2 Dec (their day +1 is release day). Finished slot days only (5+ days old).',
+  description: 'Tasks that missed their slot day with a technician assigned. Before = slot days 19 Nov - 1 Dec; after = slot days from 3 Dec (their day +1 is the first full day after the 7 PM release). Finished slot days only (5+ days old).',
   fn: (slot_cohort) => {
     const grp = (period, f) => {
       const rows = slot_cohort.filter((r) => r.status === 'final' && f(r));
@@ -91,7 +91,7 @@ dash.calc('slot_summary', {
       const n = s('missed_slot_tasks'), inst = s('installed_d1') + s('installed_d2') + s('installed_d3');
       return {period, slot_days: rows.length, missed_slot_tasks: n, installed_by_d3: inst, installed_by_d3_pct: n ? Math.round(inst / n * 1000) / 10 : null, removed_by_system: s('removed_by_system'), removed_pct: n ? Math.round(s('removed_by_system') / n * 1000) / 10 : null};
     };
-    return [grp('before', (r) => r.slot_day >= '2026-11-19' && r.slot_day <= '2026-12-01'), grp('after', (r) => r.slot_day >= '2026-12-02')];
+    return [grp('before', (r) => r.slot_day >= '2026-11-19' && r.slot_day <= '2026-12-01'), grp('after', (r) => r.slot_day >= '2026-12-03')];
   },
 });
 
@@ -119,27 +119,6 @@ dash.calc('version_daily', {
   fn: (app_version) => app_version.map((r) => ({...r, share_pct: r.active_users ? Math.round(r.on_1_2_25 / r.active_users * 1000) / 10 : null})),
 });
 
-dash.calc('funnel', {
-  inputs: ['ticket_days', 'app_events'],
-  title: 'Answer funnel since release',
-  description: 'From 3 Dec: missed-slot ticket-days (TAS), then app events on those tickets. App counts are distinct tasks per day, summed over days (task-days); failures are events.',
-  fn: (ticket_days, app_events) => {
-    const since = (r) => r.day >= '2026-12-03';
-    const eligible = ticket_days.filter(since).reduce((a, r) => a + r.eligible, 0);
-    const ev = (e, f) => app_events.filter((r) => since(r) && r.event === e && r.dim === 'all').reduce((a, r) => a + r[f], 0);
-    const steps = [
-      ['1', 'Missed-slot ticket-days (eligible)', eligible],
-      ['2', 'Ticket opened (missed_install_opened)', ev('missed_install_opened', 'tasks')],
-      ['3', 'Sheet shown (sheet_opened, missed_slot)', ev('sheet_opened', 'tasks')],
-      ['4', 'Answered "install today" (install_today_confirmed)', ev('install_today_confirmed', 'tasks')],
-      ['5', 'Cancelled (install_declined, MISSED_SLOT)', ev('install_declined', 'tasks')],
-      ['6', 'Closed the sheet, no answer (sheet_dismissed)', ev('sheet_dismissed', 'tasks')],
-      ['7', 'Answer failed to send (booking_action_failed)', ev('booking_action_failed', 'events')],
-    ];
-    return steps.map(([step_no, step, n]) => ({step_no, step, count: n, pct_of_eligible: eligible ? Math.round(n / eligible * 1000) / 10 : null}));
-  },
-});
-
 dash.calc('breakdowns', {
   inputs: ['app_events'],
   title: 'App event breakdowns since release',
@@ -161,7 +140,7 @@ dash.calc('breakdowns', {
 dash.calc('helpline_summary', {
   inputs: ['helpline'],
   title: 'CSP Helpline tickets per day, by period',
-  description: 'Average Kapture CSP tickets per day: October, 19 Nov - 2 Dec, and from 3 Dec (whole days only).',
+  description: 'Average Kapture CSP tickets per day: October, 19 Nov - 2 Dec, and from 4 Dec (whole days only).',
   fn: (helpline) => {
     const grp = (period, f) => {
       const rows = helpline.filter(f), n = rows.length || 1;
@@ -169,7 +148,7 @@ dash.calc('helpline_summary', {
       return {period, days: rows.length, installation_per_day: avg('installation'), leads_per_day: avg('leads'), all_csp_per_day: avg('all_csp')};
     };
     const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-    return [grp('oct', (r) => r.day >= '2026-10-01' && r.day <= '2026-10-31'), grp('before', (r) => r.day >= '2026-11-19' && r.day <= '2026-12-02'), grp('after', (r) => r.day >= '2026-12-03' && r.day < today)];
+    return [grp('oct', (r) => r.day >= '2026-10-01' && r.day <= '2026-10-31'), grp('before', (r) => r.day >= '2026-11-19' && r.day <= '2026-12-02'), grp('after', (r) => r.day >= '2026-12-04' && r.day < today)];
   },
 });
 
@@ -187,5 +166,70 @@ dash.calc('helpline_weekly', {
       o.installation += r.installation; o.leads += r.leads; o.all_csp += r.all_csp; o.days += 1; m.set(week, o);
     }
     return [...m.values()];
+  },
+});
+
+dash.calc('updates_summary', {
+  inputs: ['app_updates'],
+  title: 'Updated to 1.2.25 since the release',
+  description: 'Users and CSPs seen on CSP app 1.2.25+ for the first time since 3 Dec 2026, 7 PM IST, added up to the latest day; share of users and CSPs active in the last 7 days.',
+  fn: (app_updates) => {
+    const s = (k) => app_updates.reduce((a, r) => a + (+r[k] || 0), 0);
+    const last = app_updates[app_updates.length - 1] || {};
+    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+    return [{
+      latest_day: last.day || null, users: s('new_users'), admins: s('new_admins'), technicians: s('new_technicians'), csps: s('new_csps'),
+      active_users_7d: last.active_users_7d || 0, active_admins_7d: last.active_admins_7d || 0, active_csps_7d: last.active_csps_7d || 0,
+      users_pct: pct(s('new_users'), last.active_users_7d), admins_pct: pct(s('new_admins'), last.active_admins_7d), csps_pct: pct(s('new_csps'), last.active_csps_7d),
+    }];
+  },
+});
+
+dash.calc('updates_daily', {
+  inputs: ['app_updates'],
+  title: 'Updated to 1.2.25, by day',
+  description: 'Per IST day since the release: users seen on 1.2.25+ for the first time, and the running total.',
+  fn: (app_updates) => {
+    let users = 0, csps = 0;
+    return app_updates.slice().sort((a, b) => a.day.localeCompare(b.day)).map((r) => {
+      users += r.new_users; csps += r.new_csps;
+      return {day: r.day, new_users: r.new_users, new_admins: r.new_admins, new_technicians: r.new_technicians, new_csps: r.new_csps, users_total: users, csps_total: csps};
+    });
+  },
+});
+
+dash.calc('feature_funnel_steps', {
+  inputs: ['feature_funnel'],
+  title: 'Feature funnel since the release',
+  description: 'Missed slot days since 3 Dec 2026 (7 PM IST release), summed over days: all, then those at CSPs already on 1.2.25, and what happened on them. Answered = by 9 AM the next day.',
+  fn: (feature_funnel) => {
+    const s = (k) => feature_funnel.reduce((a, r) => a + (+r[k] || 0), 0);
+    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+    const upd = s('upd_eligible');
+    const steps = [
+      ['1', 'Missed slot days (all CSPs)', s('eligible'), null],
+      ['2', 'At CSPs on app 1.2.25', upd, s('eligible')],
+      ['3', 'Ticket opened', s('upd_opened'), upd],
+      ['4', 'Missed-slot sheet shown', s('upd_sheet'), s('upd_opened')],
+      ['5', 'Answered by next 9 AM', s('upd_answered'), upd],
+      ['5a', '\u2026 said \u201cinstall today\u201d', s('upd_said_today'), upd],
+      ['5b', '\u2026 cancelled from the sheet or bottom bar', s('upd_cancelled'), upd],
+      ['6', 'Installed the same day', s('upd_installed_same_day'), upd],
+    ];
+    return steps.map(([step_no, step, n, prev]) => ({step_no, step, count: n, pct_of_prev: prev == null ? null : pct(n, prev), pct_of_updated: step_no === '1' ? null : pct(n, upd)}));
+  },
+});
+
+dash.calc('feature_compare', {
+  inputs: ['feature_funnel'],
+  title: 'Updated vs not-updated CSPs since the release',
+  description: 'Missed slot days since 3 Dec 2026, finished days only (next 9 AM passed): share answered by 9 AM next day and share installed the same day, at CSPs on 1.2.25 vs CSPs not updated yet.',
+  fn: (feature_funnel) => {
+    const s = (k) => feature_funnel.filter((r) => r.status === 'final').reduce((a, r) => a + (+r[k] || 0), 0);
+    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+    return [
+      {group: 'updated', label: 'CSPs on 1.2.25', ticket_days: s('upd_eligible'), answered_pct: pct(s('upd_answered'), s('upd_eligible')), installed_same_day_pct: pct(s('upd_installed_same_day'), s('upd_eligible'))},
+      {group: 'not_updated', label: 'CSPs not updated yet', ticket_days: s('old_eligible'), answered_pct: pct(s('old_answered'), s('old_eligible')), installed_same_day_pct: pct(s('old_installed_same_day'), s('old_eligible'))},
+    ];
   },
 });
