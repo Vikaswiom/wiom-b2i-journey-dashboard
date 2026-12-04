@@ -111,7 +111,7 @@ jobs:
           curl -fsS --retry 3 -o docs/data/unanswered_tracker.json "https://vikaswiom.github.io/wiom-b2i-journey-dashboard/data/unanswered_tracker.json?t=$(date +%s)" \
             && python3 -c "import json,sys; json.load(open(sys.argv[1]))" docs/data/unanswered_tracker.json \
             || { rm -f docs/data/unanswered_tracker.json; echo "No tracker data on the site yet."; }
-      # Shipped features tab: the GROW-298 missed-slot sheet release tracker (docs/grow298/). Ten small queries
+      # Shipped features tab: the GROW-298 missed-slot sheet release tracker (docs/grow298/). Eleven small queries
       # (a minute or two), run on every refresh and on a push; capped at 15 minutes and can't fail the run.
       - name: Refresh the GROW-298 release tracker data
         id: grow298
@@ -125,7 +125,7 @@ jobs:
         if: steps.recent.outputs.skip != 'true' && steps.grow298.outcome != 'success'
         continue-on-error: true
         run: |
-          for f in ticket_days removal_daily slot_cohort app_events app_version backend_signals helpline app_updates feature_funnel updated_csps asof; do
+          for f in ticket_days removal_daily slot_cohort app_events app_version backend_signals helpline app_updates feature_funnel updated_csps ticket_funnel asof; do
             curl -fsS --retry 3 -o "docs/grow298/data/$f.json" "https://vikaswiom.github.io/wiom-b2i-journey-dashboard/grow298/data/$f.json?t=$(date +%s)" \
               && python3 -c "import json,sys; json.load(open(sys.argv[1]))" "docs/grow298/data/$f.json" || echo "no $f.json on the site yet"
           done

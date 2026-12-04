@@ -266,3 +266,41 @@ dash.calc('updated_funnel', {
     return rows.map(([step_no, level, step, count, base]) => ({step_no, level, step, count, pct_of_base: (step_no === 'c1' || step_no === 't1') ? null : pct(count, base)}));
   },
 });
+
+dash.calc('ticket_funnel_steps', {
+  inputs: ['ticket_funnel'],
+  title: 'Delayed install tickets: step-by-step funnel, all CSPs',
+  description: 'Ticket-days since the release (3 Dec 2026, ~6 PM IST), per IST day and in total, all CSPs on any app version. Answered = install today, CSP cancel or install started by 9 AM next day; the latest day is still counting.',
+  fn: (ticket_funnel) => {
+    const steps = [
+      ['1', 'Delayed tickets (technician assigned, slot passed, no work started)', 'ticket_days'],
+      ['2', 'CSP owner or manager used the app that day', 'app_open'],
+      ['3', '11 AM missed-slot nudge sent', 'nudge'],
+      ['4', 'Push about this ticket delivered', 'pn_delivered'],
+      ['5', '… push tapped', 'pn_clicked'],
+      ['6', 'Ticket opened in the app', 'ticket_opened_any'],
+      ['7', 'Called the customer from the ticket', 'called_customer'],
+      ['8', 'Missed-slot ticket view (1.2.25)', 'opened'],
+      ['9', 'Missed-slot sheet shown (1.2.25)', 'sheet'],
+      ['10', '… tapped “install today”', 'said_today'],
+      ['11', '… cancelled from the missed-slot flow', 'ms_cancel'],
+      ['12', 'Answered by 9 AM next day (any way)', 'answered'],
+      ['12a', '… cancelled by the CSP', 'csp_cancel'],
+      ['12b', '… install started', 'started'],
+      ['12c', '… “install today” recorded in TAS', 'tas_conf'],
+      ['13', 'Installed the same day', 'inst_today'],
+    ];
+    const days = [...new Set(ticket_funnel.map((r) => r.day))].sort();
+    const out = [];
+    const tot = ticket_funnel.reduce((a, r) => a + (+r.ticket_days || 0), 0);
+    for (const [step_no, step, k] of steps) {
+      const row = {step_no, step};
+      for (const d of days) row['d_' + d] = ticket_funnel.filter((r) => r.day === d).reduce((a, r) => a + (+r[k] || 0), 0);
+      row.total = ticket_funnel.reduce((a, r) => a + (+r[k] || 0), 0);
+      row.updated = ticket_funnel.filter((r) => String(r.upd) === 'true').reduce((a, r) => a + (+r[k] || 0), 0);
+      row.pct = step_no === '1' ? null : (tot ? Math.round(row.total / tot * 1000) / 10 : null);
+      out.push(row);
+    }
+    return out;
+  },
+});

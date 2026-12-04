@@ -42,6 +42,9 @@
 .g-fs{display:grid;grid-template-columns:minmax(150px,1.3fr) 2fr minmax(48px,auto) minmax(96px,auto);gap:10px;align-items:center;font-size:var(--cds-font-size-caption)}
 .g-fs.sub .g-fs-l{padding-left:14px;color:var(--color-fg-muted)}
 .g-fs-h{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm);text-transform:uppercase;letter-spacing:.04em}
+.g-tf tr.sub td:first-child{padding-left:22px;color:var(--color-fg-muted)}
+.g-tf tr.key td{font-weight:var(--cds-font-weight-medium)}
+.g-tf-bar{width:22%;min-width:90px}
 .g-fs-b{height:14px;background:var(--cds-chart-grid);border-radius:3px;overflow:hidden}
 .g-fs-b i{display:block;height:100%}
 .g-fs-n{text-align:right;font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
@@ -117,6 +120,12 @@
       <div class="g-note">₹1,100 per removed task · before: <span data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=before" data-fmt="rs">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=oct" data-fmt="rs">—</span>/day</div>
     </div>
   </div>
+</section>
+
+<section class="g-sec g-card" id="ticket-funnel">
+  <h2>Delayed install tickets: step-by-step funnel, all CSPs</h2>
+  <p class="g-note">Every delayed install ticket since the release (3 Dec, ~6 PM IST), once per day it stays delayed, at all CSPs on any app version. Steps 8–11 can only happen at CSPs on 1.2.25 and only once GROW-296 is on; step 3 (the 11 AM nudge) needs GROW-296 too. Answered = by 9 AM the next day, so the latest day is still counting.</p>
+  <div class="g-tw dash-skeleton" data-draw="ticket-funnel"></div>
 </section>
 
 <section class="g-sec g-card" id="updated-funnel">

@@ -254,6 +254,41 @@ dash.draw('funnel-steps', (el) => {
   }
 });
 
+// Step-by-step funnel table, one column per day since release
+dash.draw('ticket-funnel', (el) => {
+  if (G298.notOk(el, 'ticket_funnel_steps')) return;
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const rows = dash.data('ticket_funnel_steps').data;
+  if (!rows.length) return;
+  const days = Object.keys(rows[0]).filter((k) => k.startsWith('d_')).map((k) => k.slice(2));
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const top = Math.max(1, rows[0].total);
+  const c = G298.C();
+  const t = document.createElement('table'); t.className = 'g-table g-tf';
+  const hr = document.createElement('tr');
+  const th = (txt, num) => { const e = document.createElement('th'); e.textContent = txt; if (num) e.className = 'g-num'; hr.appendChild(e); };
+  th('Step'); days.forEach((d) => th(G298.fmt(d, 'date') + (d === today ? ' (so far)' : ''), true)); th('Total', true); th('% of delayed', true); th('', false); th('At 1.2.25 CSPs', true);
+  const thead = document.createElement('thead'); thead.appendChild(hr); t.appendChild(thead);
+  const tb = document.createElement('tbody');
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.step_no;
+    if (r.step.charAt(0) === '…') tr.className = 'sub';
+    if (['1', '3', '12', '13'].includes(r.step_no)) tr.classList.add('key');
+    const td = (txt, num) => { const e = document.createElement('td'); e.textContent = txt; if (num) e.className = 'g-num'; tr.appendChild(e); return e; };
+    td(r.step_no + '. ' + r.step);
+    days.forEach((d) => td(G298.fmt(r['d_' + d]), true));
+    td(G298.fmt(r.total), true); td(r.pct == null ? '' : G298.fmt(r.pct, 'pct'), true);
+    const b = td(''); b.className = 'g-tf-bar';
+    const bar = document.createElement('div'); bar.className = 'g-fs-b'; const i = document.createElement('i');
+    i.style.width = Math.min(100, Math.max(r.total ? 0.8 : 0, r.total / top * 100)) + '%'; i.style.background = r.step_no === '1' ? c.muted : (r.step_no === '3' && !r.total ? c.bad : c.a);
+    bar.appendChild(i); b.appendChild(bar);
+    td(G298.fmt(r.updated), true);
+    tb.appendChild(tr);
+  }
+  t.appendChild(tb); el.appendChild(t);
+});
+
 dash.draw('upd-funnel', (el) => {
   if (G298.notOk(el, 'updated_funnel')) return;
   el.classList.remove('dash-skeleton');
