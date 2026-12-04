@@ -8,7 +8,7 @@ WITH vu AS (
          MIN_BY(INITCAP(p.role), TRY_TO_TIMESTAMP(e.timestamp)) updated_by, MAX(TRY_TO_TIMESTAMP(e.timestamp)) last_seen, COUNT(DISTINCT TO_DATE(TRY_TO_TIMESTAMP(e.timestamp))) active_days
   FROM PROD_DB.CLEVERTAP_CSP_API.EVENTS_DATA e
   JOIN PROD_DB.CLEVERTAP_CSP_API.PROFILE_DATA p ON p.clevertap_id = e.clevertap_id
-  WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03' AND p.cspid IS NOT NULL AND UPPER(COALESCE(p.role,'')) <> 'TECHNICIAN'
+  WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03' AND NULLIF(TRIM(p.cspid::STRING),'') IS NOT NULL AND UPPER(COALESCE(p.role,'')) <> 'TECHNICIAN'
     AND TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',1))*1000000
       + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',2))*1000
       + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',3)) >= 1002025

@@ -7,7 +7,7 @@ WITH ver AS (
   SELECT p.cspid::STRING csp_id, MIN(TO_DATE(TRY_TO_TIMESTAMP(e.timestamp))) v_from
   FROM PROD_DB.CLEVERTAP_CSP_API.EVENTS_DATA e
   JOIN PROD_DB.CLEVERTAP_CSP_API.PROFILE_DATA p ON p.clevertap_id = e.clevertap_id
-  WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03' AND p.cspid IS NOT NULL AND UPPER(COALESCE(p.role,'')) <> 'TECHNICIAN'
+  WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03' AND NULLIF(TRIM(p.cspid::STRING),'') IS NOT NULL AND UPPER(COALESCE(p.role,'')) <> 'TECHNICIAN'
     AND TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',1))*1000000
       + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',2))*1000
       + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',3)) >= 1002025
@@ -40,7 +40,7 @@ td AS (
   WHERE days.d <= CURRENT_DATE() AND x.t_asg IS NOT NULL AND x.t_asg::DATE <= x.sd
     AND COALESCE(x.t_start, '2100-01-01') >= days.d::TIMESTAMP_NTZ
     AND COALESCE(x.t_end,   '2100-01-01') >= days.d::TIMESTAMP_NTZ),
-prof AS (SELECT clevertap_id u, ANY_VALUE(cspid::STRING) csp_id, ANY_VALUE(UPPER(COALESCE(role,''))) role FROM PROD_DB.CLEVERTAP_CSP_API.PROFILE_DATA GROUP BY 1),
+prof AS (SELECT clevertap_id u, ANY_VALUE(NULLIF(TRIM(cspid::STRING),'')) csp_id, ANY_VALUE(UPPER(COALESCE(role,''))) role FROM PROD_DB.CLEVERTAP_CSP_API.PROFILE_DATA GROUP BY 1),
 ev AS (SELECT e.clevertap_id u, TO_DATE(TRY_TO_TIMESTAMP(e.timestamp)) d, e.event_name en, TRY_PARSE_JSON(e.properties) p
   FROM PROD_DB.CLEVERTAP_CSP_API.EVENTS_DATA e WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03'),
 act AS (SELECT prof.csp_id, ev.d FROM ev JOIN prof USING (u) WHERE prof.role <> 'TECHNICIAN' GROUP BY 1,2),

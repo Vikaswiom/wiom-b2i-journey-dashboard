@@ -10,7 +10,7 @@ WITH ev AS (
   FROM PROD_DB.CLEVERTAP_CSP_API.EVENTS_DATA
   WHERE TRY_TO_TIMESTAMP(timestamp) >= DATEADD(day, -7, CURRENT_DATE())
      OR TRY_TO_TIMESTAMP(timestamp) >= '2026-12-03'),
-p AS (SELECT clevertap_id u, ANY_VALUE(cspid::STRING) csp_id, ANY_VALUE(UPPER(COALESCE(role,''))) role
+p AS (SELECT clevertap_id u, ANY_VALUE(NULLIF(TRIM(cspid::STRING),'')) csp_id, ANY_VALUE(UPPER(COALESCE(role,''))) role
       FROM PROD_DB.CLEVERTAP_CSP_API.PROFILE_DATA GROUP BY 1),
 f AS (SELECT u, MIN(ts) first_ts FROM ev WHERE vn >= 1002025 AND ts >= '2026-12-03' GROUP BY 1),
 fc AS (SELECT p.csp_id, MIN(f.first_ts) first_ts FROM f JOIN p USING (u) WHERE p.csp_id IS NOT NULL GROUP BY 1),
