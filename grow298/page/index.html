@@ -41,6 +41,7 @@
 .g-funnel{display:flex;flex-direction:column;gap:6px;margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
 .g-fs{display:grid;grid-template-columns:minmax(150px,1.3fr) 2fr minmax(48px,auto) minmax(96px,auto);gap:10px;align-items:center;font-size:var(--cds-font-size-caption)}
 .g-fs.sub .g-fs-l{padding-left:14px;color:var(--color-fg-muted)}
+.g-fs-h{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm);text-transform:uppercase;letter-spacing:.04em}
 .g-fs-b{height:14px;background:var(--cds-chart-grid);border-radius:3px;overflow:hidden}
 .g-fs-b i{display:block;height:100%}
 .g-fs-n{text-align:right;font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
@@ -118,6 +119,18 @@
   </div>
 </section>
 
+<section class="g-sec g-card" id="updated-funnel">
+  <h2>Funnel for CSPs on app 1.2.25</h2>
+  <p class="g-note">Only CSPs whose owner or manager has updated, counted from the moment each one updated. The first part counts CSPs; the second counts their delayed install tickets (technician assigned, slot day passed, no work started), once per day. The missed-slot sheet can appear only here, and only once GROW-296 is on.</p>
+  <div class="g-two">
+    <div class="g-funnel dash-skeleton" data-draw="upd-funnel"></div>
+    <div class="g-tw"><table class="g-table" id="upd-csp-table">
+      <thead><tr><th>CSP</th><th>Updated by</th><th>Updated at (IST)</th><th class="g-num">Install tasks</th><th class="g-num">With technician</th><th class="g-num">Delayed ticket-days</th><th class="g-num">11 AM nudge</th><th class="g-num">Ticket opened</th><th class="g-num">Sheet shown</th><th class="g-num">Answered</th><th class="g-num">Installed same day</th></tr></thead>
+      <tbody data-draw="upd-csp-rows"></tbody>
+    </table></div>
+  </div>
+</section>
+
 <section class="g-sec g-card" id="answers-daily">
   <div class="g-row">
     <h2>Missed slot days and the CSP’s answer by next 9 AM, by day</h2>
@@ -161,7 +174,7 @@
 
 <div class="g-two">
   <section class="g-sec g-card" id="funnel-sec">
-    <h2>Feature funnel since the release</h2>
+    <h2>All CSPs: delayed tickets since the release</h2>
     <p class="g-note">Missed slot days since 3 Dec (6 PM release), summed over days. Steps 3–6 count only tickets at CSPs already on 1.2.25, because only they can see the sheet. Answered = by 9 AM the next day.</p>
     <p class="g-note" data-when="notlive">Steps 3–6 stay at zero until GROW-296 is on: the sheet appears only on tickets where the backend offers “install today”.</p>
     <div class="g-funnel dash-skeleton" data-draw="funnel-steps"></div>

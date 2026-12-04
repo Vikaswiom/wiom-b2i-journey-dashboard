@@ -233,3 +233,36 @@ dash.calc('feature_compare', {
     ];
   },
 });
+
+dash.calc('updated_funnel', {
+  inputs: ['updated_csps'],
+  title: 'Funnel for CSPs on app 1.2.25',
+  description: 'CSPs whose owner or manager is on CSP app 1.2.25+, counted from the moment each updated. CSP steps count CSPs; ticket steps count delayed ticket-days (task with technician assigned, slot passed, no work started) on or after the update day. Answered = install today, cancel or install started by 9 AM next day.',
+  fn: (updated_csps) => {
+    const n = (f) => updated_csps.filter(f).length;
+    const s = (k) => updated_csps.reduce((a, r) => a + (+r[k] || 0), 0);
+    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+    const csps = updated_csps.length, td = s('delayed_ticket_days');
+    const rows = [
+      ['c1', 'csp', 'CSPs with an owner or manager on 1.2.25', csps, csps],
+      ['c2', 'csp', 'Used the app after updating', n((r) => r.active_days > 0), csps],
+      ['c3', 'csp', 'Had install tasks moving after updating', n((r) => r.install_tasks > 0), csps],
+      ['c4', 'csp', 'Had a task with a technician assigned', n((r) => r.tech_assigned_tasks > 0), csps],
+      ['c5', 'csp', 'Had a delayed install ticket', n((r) => r.delayed_ticket_days > 0), csps],
+      ['t1', 'ticket', 'Delayed ticket-days', td, td],
+      ['t2', 'ticket', '11 AM missed-slot nudge sent', s('nudge'), td],
+      ['t3', 'ticket', 'Push delivered', s('pn_delivered'), td],
+      ['t4', 'ticket', 'Push tapped', s('pn_clicked'), td],
+      ['t5', 'ticket', 'Ticket opened', s('ticket_opened'), td],
+      ['t6', 'ticket', 'Called the customer', s('called'), td],
+      ['t7', 'ticket', 'Missed-slot sheet shown', s('sheet_shown'), td],
+      ['t8', 'ticket', '… tapped “install today”', s('said_today'), td],
+      ['t9', 'ticket', '… cancelled (“connection not possible”)', s('ms_cancel'), td],
+      ['t10', 'ticket', '… closed the sheet, no answer', s('dismissed'), td],
+      ['t11', 'ticket', '… answer failed to send', s('send_failed'), td],
+      ['t12', 'ticket', 'Answered by 9 AM next day (any way)', s('answered'), td],
+      ['t13', 'ticket', 'Installed the same day', s('installed_same_day'), td],
+    ];
+    return rows.map(([step_no, level, step, count, base]) => ({step_no, level, step, count, pct_of_base: (step_no === 'c1' || step_no === 't1') ? null : pct(count, base)}));
+  },
+});

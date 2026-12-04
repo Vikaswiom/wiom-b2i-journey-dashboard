@@ -254,6 +254,46 @@ dash.draw('funnel-steps', (el) => {
   }
 });
 
+dash.draw('upd-funnel', (el) => {
+  if (G298.notOk(el, 'updated_funnel')) return;
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const c = G298.C();
+  const rows = dash.data('updated_funnel').data;
+  for (const level of ['csp', 'ticket']) {
+    const part = rows.filter((r) => r.level === level);
+    const h = document.createElement('div'); h.className = 'g-fs-h';
+    h.textContent = level === 'csp' ? 'CSPs on 1.2.25' : 'Their delayed install tickets (ticket-days)';
+    el.appendChild(h);
+    const top = Math.max(1, part[0].count);
+    for (const r of part) {
+      const row = document.createElement('div'); row.className = 'g-fs' + (r.step.charAt(0) === '…' ? ' sub' : '');
+      const lab = document.createElement('div'); lab.className = 'g-fs-l'; lab.textContent = r.step;
+      const bar = document.createElement('div'); bar.className = 'g-fs-b';
+      const fill = document.createElement('i'); fill.style.width = Math.min(100, Math.max(r.count ? 0.6 : 0, r.count / top * 100)) + '%';
+      fill.style.background = (r.step_no === 'c1' || r.step_no === 't1') ? c.muted : c.a; bar.appendChild(fill);
+      const n = document.createElement('div'); n.className = 'g-fs-n'; n.textContent = G298.fmt(r.count);
+      const p = document.createElement('div'); p.className = 'g-fs-p';
+      p.textContent = r.pct_of_base == null ? '' : G298.fmt(r.pct_of_base, 'pct') + (level === 'csp' ? ' of CSPs' : ' of tickets');
+      row.append(lab, bar, n, p); el.appendChild(row);
+    }
+    if (level === 'ticket' && !part[0].count) {
+      const e = document.createElement('p'); e.className = 'g-empty';
+      e.textContent = 'No delayed install ticket at these CSPs since they updated, so nothing to show yet.';
+      el.appendChild(e);
+    }
+  }
+});
+
+dash.draw('upd-csp-rows', (el) => {
+  const dt = (v) => v ? d3.utcFormat('%-d %b, %-I:%M %p')(new Date(v.replace(' ', 'T') + ':00Z')) : '—';
+  G298.table(el, 'updated_csps', [
+    {label: (r) => (r.csp_name || '—').trim() + ' · ' + r.csp_id}, {label: (r) => r.updated_by || '—'}, {label: (r) => dt(r.updated_at)},
+    {f: 'install_tasks', fmt: 'int'}, {f: 'tech_assigned_tasks', fmt: 'int'}, {f: 'delayed_ticket_days', fmt: 'int'}, {f: 'nudge', fmt: 'int'},
+    {f: 'ticket_opened', fmt: 'int'}, {f: 'sheet_shown', fmt: 'int'}, {f: 'answered', fmt: 'int'}, {f: 'installed_same_day', fmt: 'int'},
+  ], (r) => r.csp_id);
+});
+
 dash.draw('compare-rows', (el) => G298.table(el, 'feature_compare', [
   {label: (r) => r.label}, {f: 'ticket_days', fmt: 'int'}, {f: 'answered_pct', fmt: 'pct'}, {f: 'installed_same_day_pct', fmt: 'pct'},
 ], (r) => r.group));
