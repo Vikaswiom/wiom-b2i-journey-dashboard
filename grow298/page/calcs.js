@@ -256,7 +256,7 @@ dash.calc('updated_funnel', {
       ['t5', 'ticket', 'Ticket opened', s('ticket_opened'), td],
       ['t6', 'ticket', 'Called the customer', s('called'), td],
       ['t7', 'ticket', 'Missed-slot sheet shown', s('sheet_shown'), td],
-      ['t8', 'ticket', '… tapped “install today”', s('said_today'), td],
+      ['t8', 'ticket', '… said “install today” (app or TAS)', s('said_today'), td],
       ['t9', 'ticket', '… cancelled (“connection not possible”)', s('ms_cancel'), td],
       ['t10', 'ticket', '… closed the sheet, no answer', s('dismissed'), td],
       ['t11', 'ticket', '… answer failed to send', s('send_failed'), td],
