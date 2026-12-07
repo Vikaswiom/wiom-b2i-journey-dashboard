@@ -362,3 +362,34 @@ dash.draw('breakdown-rows', (el) => {
 dash.draw('helpline-rows', (el) => G298.table(el, 'helpline_summary', [
   {label: (r) => PERIOD[r.period]}, {f: 'days', fmt: 'int'}, {f: 'installation_per_day', fmt: 'dec'}, {f: 'leads_per_day', fmt: 'dec'}, {f: 'all_csp_per_day', fmt: 'dec'},
 ], (r) => r.period));
+
+// Before vs after, CSPs on app 1.2.25+: one table, two groups (missed slot days, tasks by slot day)
+dash.draw('prepost-rows', (el) => {
+  if (G298.notOk(el, 'pre_post_rows')) return;
+  const rows = dash.data('pre_post_rows').data;
+  el.replaceChildren();
+  const span = (r, p) => r[p + '_first'] ? G298.fmt(r[p + '_first'], 'date') + (r[p + '_last'] !== r[p + '_first'] ? ' – ' + G298.fmt(r[p + '_last'], 'date') : '') : 'no finished day yet';
+  const GROUP = {ticket_days: 'Per missed slot day', tasks: 'Per task with a technician, by slot day'};
+  let last = null;
+  for (const r of rows) {
+    if (r.block !== last) {
+      last = r.block;
+      const h = document.createElement('tr'); h.className = 'g-pp-h';
+      const c = (t, cls) => { const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls; h.appendChild(td); };
+      c(GROUP[r.block]); c(span(r, 'before'), 'g-num'); c(span(r, 'after'), 'g-num'); c(''); c('');
+      el.appendChild(h);
+    }
+    const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
+    if (r.key === 'answered' || r.key === 'removed') tr.className = 'key';
+    const cell = (t, cls) => { const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls; tr.appendChild(td); return td; };
+    cell(r.label);
+    if (r.kind === 'count') { cell(G298.fmt(r.before_count), 'g-num'); cell(G298.fmt(r.after_count), 'g-num'); cell(''); cell(''); }
+    else {
+      cell(r.kind === 'new' ? '—' : G298.fmt(r.before_pct, 'pct'), 'g-num');
+      cell(G298.fmt(r.after_pct, 'pct'), 'g-num');
+      cell(r.change_pts == null ? '' : (r.change_pts > 0 ? '+' : r.change_pts < 0 ? '−' : '') + Math.abs(r.change_pts).toFixed(1) + ' pts', 'g-num');
+      cell(r.read || '', r.read === 'Clear change' ? 'g-pp-clear' : 'g-pp-muted');
+    }
+    el.appendChild(tr);
+  }
+});

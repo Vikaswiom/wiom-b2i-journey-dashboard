@@ -312,3 +312,47 @@ dash.calc('updated_csps_top', {
   fn: (updated_csps) => updated_csps.filter((r) => r.delayed_ticket_days > 0)
     .sort((a, b) => b.delayed_ticket_days - a.delayed_ticket_days || b.sheet_shown - a.sheet_shown || a.csp_id.localeCompare(b.csp_id)).slice(0, 25),
 });
+
+dash.calc('pre_post_rows', {
+  inputs: ['pre_post'],
+  title: 'Before vs after, CSPs on app 1.2.25 or newer',
+  description: 'Only CSPs whose owner or manager is on CSP app 1.2.25+. Missed slot days: before = 19 Nov - 2 Dec at the same CSPs, after = from 4 Dec at CSPs already updated that day, finished days only. Tasks with a technician, by slot day: before = slot days 19 Nov - 1 Dec, after = slot days from 3 Dec that are final (slot day + 4). Read = two-proportion test at 95%.',
+  fn: (pre_post) => {
+    const get = (block, period) => pre_post.find((r) => r.block === block && r.period === period) || {};
+    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+    const defs = [
+      ['ticket_days', 'n', 'Missed slot days', 'count'],
+      ['ticket_days', 'opened', 'Ticket opened that day'],
+      ['ticket_days', 'called', 'Customer called from the app'],
+      ['ticket_days', 'sheet', 'Missed-slot sheet shown', 'new'],
+      ['ticket_days', 'answered', 'Answered by next 9 AM'],
+      ['ticket_days', 'said_today', 'Said “install today”', 'new'],
+      ['ticket_days', 'csp_closed', 'Closed by the CSP'],
+      ['ticket_days', 'installed_same_day', 'Installed the same day'],
+      ['tasks', 'n', 'Tasks with a technician', 'count'],
+      ['tasks', 'installed', 'Installed'],
+      ['tasks', 'csp_closed', 'Closed by the CSP'],
+      ['tasks', 'cust_ops', 'Cancelled by customer or ops'],
+      ['tasks', 'removed', 'Removed by the system'],
+    ];
+    return defs.map(([block, key, label, kind]) => {
+      const b = get(block, 'before'), a = get(block, 'after');
+      const row = {id: block + '.' + key, block, key, label, kind: kind || 'pct',
+        before_n: +b.n || 0, after_n: +a.n || 0, before_days: +b.days || 0, after_days: +a.days || 0,
+        before_first: b.first_day || null, before_last: b.last_day || null, after_first: a.first_day || null, after_last: a.last_day || null,
+        before_csps: +b.csps || 0, after_csps: +a.csps || 0};
+      if (kind === 'count') return Object.assign(row, {before_count: row.before_n, after_count: row.after_n});
+      const bx = +b[key] || 0, ax = +a[key] || 0;
+      row.before_count = bx; row.after_count = ax;
+      row.before_pct = kind === 'new' ? null : pct(bx, row.before_n);
+      row.after_pct = pct(ax, row.after_n);
+      if (kind !== 'new' && row.before_pct != null && row.after_pct != null) {
+        row.change_pts = Math.round((row.after_pct - row.before_pct) * 10) / 10;
+        const n1 = row.before_n, n2 = row.after_n, p = (bx + ax) / (n1 + n2), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2));
+        row.z = se ? Math.round(((ax / n2) - (bx / n1)) / se * 100) / 100 : 0;
+        row.read = Math.abs(row.z) >= 1.96 ? 'Clear change' : 'No clear change yet';
+      } else if (kind === 'new') row.read = 'New with the sheet';
+      return row;
+    });
+  },
+});
