@@ -131,10 +131,10 @@
 <section class="g-sec g-card" id="updated-funnel">
   <h2>Funnel for CSPs on app 1.2.25</h2>
   <p class="g-note">Only CSPs whose owner or manager has updated, counted from the moment each one updated. The first part counts CSPs; the second counts their delayed install tickets (technician assigned, slot day passed, no work started), once per day. The missed-slot sheet can appear only here, and only once GROW-296 is on.</p>
-  <div class="g-two">
+  <div>
     <div class="g-funnel dash-skeleton" data-draw="upd-funnel"></div>
-    <div class="g-tw"><table class="g-table" id="upd-csp-table">
-      <thead><tr><th>CSP</th><th>Updated by</th><th>Updated at (IST)</th><th class="g-num">Install tasks</th><th class="g-num">With technician</th><th class="g-num">Delayed ticket-days</th><th class="g-num">11 AM nudge</th><th class="g-num">Ticket opened</th><th class="g-num">Sheet shown</th><th class="g-num">Answered</th><th class="g-num">Installed same day</th></tr></thead>
+    <div class="g-tw"><p class="g-note">The 25 updated CSPs with the most delayed ticket-days since they updated (ticket-days, “install today” and cancel taps from the app).</p><table class="g-table" id="upd-csp-table">
+      <thead><tr><th>CSP</th><th>Updated by</th><th>Updated at (IST)</th><th class="g-num">Install tasks</th><th class="g-num">With technician</th><th class="g-num">Delayed ticket-days</th><th class="g-num">11 AM nudge</th><th class="g-num">Ticket opened</th><th class="g-num">Sheet shown</th><th class="g-num">“Install today”</th><th class="g-num">Cancelled</th><th class="g-num">Answered</th><th class="g-num">Installed same day</th></tr></thead>
       <tbody data-draw="upd-csp-rows"></tbody>
     </table></div>
   </div>

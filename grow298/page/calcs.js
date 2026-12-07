@@ -304,3 +304,11 @@ dash.calc('ticket_funnel_steps', {
     return out;
   },
 });
+
+dash.calc('updated_csps_top', {
+  inputs: ['updated_csps'],
+  title: 'Updated CSPs with the most delayed tickets',
+  description: 'CSPs on 1.2.25 that had at least one delayed install ticket since updating, most delayed ticket-days first; top 25.',
+  fn: (updated_csps) => updated_csps.filter((r) => r.delayed_ticket_days > 0)
+    .sort((a, b) => b.delayed_ticket_days - a.delayed_ticket_days || b.sheet_shown - a.sheet_shown || a.csp_id.localeCompare(b.csp_id)).slice(0, 25),
+});

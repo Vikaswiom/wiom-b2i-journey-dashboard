@@ -322,10 +322,10 @@ dash.draw('upd-funnel', (el) => {
 
 dash.draw('upd-csp-rows', (el) => {
   const dt = (v) => v ? d3.utcFormat('%-d %b, %-I:%M %p')(new Date(v.replace(' ', 'T') + ':00Z')) : '—';
-  G298.table(el, 'updated_csps', [
+  G298.table(el, 'updated_csps_top', [
     {label: (r) => (r.csp_name || '—').trim() + ' · ' + r.csp_id}, {label: (r) => r.updated_by || '—'}, {label: (r) => dt(r.updated_at)},
     {f: 'install_tasks', fmt: 'int'}, {f: 'tech_assigned_tasks', fmt: 'int'}, {f: 'delayed_ticket_days', fmt: 'int'}, {f: 'nudge', fmt: 'int'},
-    {f: 'ticket_opened', fmt: 'int'}, {f: 'sheet_shown', fmt: 'int'}, {f: 'answered', fmt: 'int'}, {f: 'installed_same_day', fmt: 'int'},
+    {f: 'ticket_opened', fmt: 'int'}, {f: 'sheet_shown', fmt: 'int'}, {f: 'said_today', fmt: 'int'}, {f: 'ms_cancel', fmt: 'int'}, {f: 'answered', fmt: 'int'}, {f: 'installed_same_day', fmt: 'int'},
   ], (r) => r.csp_id);
 });
 
