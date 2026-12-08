@@ -54,6 +54,10 @@
 .g-pp tr.key td{font-weight:var(--cds-font-weight-medium)}
 .g-pp-clear{color:var(--color-fg);white-space:nowrap}
 .g-pp-muted{color:var(--color-fg-muted);white-space:nowrap}
+.g-pill.mut{color:var(--color-fg-muted)}
+.g-imp{display:grid;grid-template-columns:max-content 1fr;gap:10px 14px;align-items:start;line-height:1.5;margin-top:var(--cds-gap-sm)}
+.g-imp .g-pill{margin-top:2px;white-space:nowrap}
+@media (max-width:520px){.g-imp{grid-template-columns:1fr;gap:4px}.g-imp .g-pill{margin-top:10px}}
 </style>
 
 <div class="g-page">
@@ -64,6 +68,12 @@
   <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25 so far. TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
   <p class="g-take" data-when="live" hidden><b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25. Since 4 Dec, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day, against <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> in the two weeks before. The goal is every missed slot day answered within a day.</p>
 </header>
+
+<section class="g-sec g-card" id="impact">
+  <h2>Impact so far</h2>
+  <div class="dash-skeleton" data-draw="impact-rows"><p class="g-note">Loading…</p></div>
+  <p class="g-note">Written from the live numbers in “Before vs after” below, so it changes as days are added. “Still within chance” means the gap is not yet larger than normal day-to-day variation.</p>
+</section>
 
 <section class="g-sec" id="golive">
   <h2>Go-live checks</h2>

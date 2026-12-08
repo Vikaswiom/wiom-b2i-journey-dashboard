@@ -393,3 +393,60 @@ dash.draw('prepost-rows', (el) => {
     el.appendChild(tr);
   }
 });
+
+// Impact so far: a short stakeholder summary, written from the same numbers as the sections below
+dash.draw('impact-rows', (el) => {
+  for (const id of ['pre_post_rows', 'pre_post', 'golive', 'removal_summary', 'updates_summary']) if (G298.notOk(el, id)) return;
+  const rows = dash.data('pre_post_rows').data, raw = dash.data('pre_post').data;
+  const row = (k) => rows.find((r) => r.id === 'ticket_days.' + k) || {};
+  const after = raw.find((r) => r.period === 'after') || {};
+  const go = dash.data('golive').data[0] || {}, upd = dash.data('updates_summary').data[0] || {};
+  const rem = (p) => dash.data('removal_summary').data.find((r) => r.period === p) || {};
+  const P = (v) => G298.fmt(v, 'pct'), N = (v) => G298.fmt(v);
+  const clear = (r) => r.read === 'Clear change';
+  const items = [];
+  const ans = row('answered'), clo = row('csp_closed'), ins = row('installed_same_day'), n = row('n');
+  if (!n.after_count) {
+    items.push(['mut', 'Too early', 'No finished day after the release yet', 'The first numbers appear the morning after CSPs on the new app have a missed install day.']);
+  } else {
+    const up = clear(ans) && ans.change_pts > 0;
+    const twice = ans.before_pct && ans.after_pct / ans.before_pct >= 1.8;
+    items.push([up ? 'on' : 'off', up ? 'Working' : 'Not yet',
+      up ? (twice ? 'CSPs answer about twice as many missed install days' : 'CSPs answer more missed install days') : 'No clear change in answers yet',
+      `On tickets whose install day has passed, CSPs on the new app answered ${P(ans.after_pct)} within a day, against ${P(ans.before_pct)} before the release. The goal is every one.`]);
+    const said = +after.said_today || 0, kept = said ? Math.round((+after.said_today_kept || 0) / said * 100) : null;
+    items.push(['off', 'Watch', 'More tickets are closed by the CSP, and “install today” is often not kept',
+      `CSPs closed ${P(clo.after_pct)} of these tickets themselves, against ${P(clo.before_pct)} before.` + (said ? ` They said “install today” ${N(said)} times, and ${kept}% of those were installed that day.` : '')]);
+    const iu = clear(ins) && ins.change_pts > 0, idn = clear(ins) && ins.change_pts < 0;
+    items.push([iu ? 'on' : 'off', iu ? 'Working' : idn ? 'Watch' : 'Not yet',
+      iu ? 'More installs on the missed day' : idn ? 'Fewer installs on the missed day' : 'Installs have not clearly moved',
+      `${P(ins.after_pct)} of these tickets were installed the same day, against ${P(ins.before_pct)} before.` + (clear(ins) ? '' : ' The gap is still within chance.')]);
+  }
+  const ra = rem('after'), rb = rem('before');
+  if (ra.days && ra.removed_pct != null) {
+    const down = ra.removed_pct < rb.removed_pct;
+    items.push([down ? 'on' : 'off', down ? 'Working' : 'Not yet', 'Tasks removed by the system after a technician was assigned',
+      `${P(ra.removed_pct)} of tasks created since the release, against ${P(rb.removed_pct)} before. The target is 5%.`]);
+  } else {
+    items.push(['mut', 'Too early', 'System removals cannot be read yet',
+      `A task is removed 3 days after its install day, so this needs tasks that are at least 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%.`]);
+  }
+  if (!(go.nudge_records > 0)) items.push(['off', 'Not live', 'The 11 AM push has not fired',
+    'No missed-slot push has gone out since the release (backend, GROW-296). Everything above comes from the 9 AM line on the ticket and the sheet alone.']);
+  else items.push(['on', 'Live', 'The 11 AM push is going out', `${N(go.nudge_records)} push events sent since it went live.`]);
+
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  const sub = document.createElement('p'); sub.className = 'g-note';
+  sub.textContent = `CSPs on app 1.2.25 or newer (${N(upd.csps)} CSPs have updated)` + (n.after_first ? ` · after = ${G298.fmt(n.after_first, 'date')} to ${G298.fmt(n.after_last, 'date')}, ${N(n.after_count)} tickets × missed days` : '') + ' · before = 19 Nov to 2 Dec, the same CSPs';
+  el.appendChild(sub);
+  const ul = document.createElement('div'); ul.className = 'g-imp';
+  for (const [cls, tag, head, text] of items) {
+    const pill = document.createElement('span'); pill.className = 'g-pill ' + cls; pill.textContent = tag;
+    const body = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = head + '. ';
+    body.append(b, document.createTextNode(text));
+    ul.append(pill, body);
+  }
+  el.appendChild(ul);
+});
