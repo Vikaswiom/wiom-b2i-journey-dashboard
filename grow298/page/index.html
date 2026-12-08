@@ -55,6 +55,9 @@
 .g-pp-clear{color:var(--color-fg);white-space:nowrap}
 .g-pp-muted{color:var(--color-fg-muted);white-space:nowrap}
 .g-pill.mut{color:var(--color-fg-muted)}
+.g-grid3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g-means{font-size:var(--cds-font-size-caption);line-height:1.5;border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-sm);margin-top:var(--cds-gap-xs)}
+#golive>.g-note{margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
 .g-imp{display:grid;grid-template-columns:max-content 1fr;gap:10px 14px;align-items:start;line-height:1.5;margin-top:var(--cds-gap-sm)}
 .g-imp .g-pill{margin-top:2px;white-space:nowrap}
 @media (max-width:520px){.g-imp{grid-template-columns:1fr;gap:4px}.g-imp .g-pill{margin-top:10px}}
@@ -75,39 +78,10 @@
   <p class="g-note">Written from the live numbers in “Before vs after” below, so it changes as days are added. “Still within chance” means the gap is not yet larger than normal day-to-day variation.</p>
 </section>
 
-<section class="g-sec" id="golive">
-  <h2>Go-live checks</h2>
-  <p class="g-note">The sheet only appears when the backend offers CONFIRM_INSTALL_TODAY (GROW-296, switch <code>missed-slot-nudges-enabled</code>). The 11 AM push also needs <code>missed-slot-push-enabled</code>.</p>
-  <div class="g-grid">
-    <div class="g-card" id="card-updated">
-      <h3>Updated to 1.2.25 since the release</h3>
-      <div class="g-big" data-draw="num" data-source="updates_summary" data-field="users" data-fmt="int">—</div>
-      <div class="g-note">users: <span data-draw="num" data-source="updates_summary" data-field="admins" data-fmt="int">—</span> owners/managers, <span data-draw="num" data-source="updates_summary" data-field="technicians" data-fmt="int">—</span> technicians · <span data-draw="num" data-source="updates_summary" data-field="csps" data-fmt="int">—</span> of <span data-draw="num" data-source="updates_summary" data-field="active_csps_7d" data-fmt="int">—</span> CSPs active in the last 7 days (<span data-draw="num" data-source="updates_summary" data-field="csps_pct" data-fmt="pct">—</span>)</div>
-    </div>
-    <div class="g-card" id="card-version">
-      <h3>App users on 1.2.25 (latest day)</h3>
-      <div class="g-big" data-draw="num" data-source="golive" data-field="share_pct" data-fmt="pct">—</div>
-      <div class="g-note"><span data-draw="num" data-source="golive" data-field="on_1_2_25" data-fmt="int">—</span> of <span data-draw="num" data-source="golive" data-field="active_users" data-fmt="int">—</span> CSP app users active on <span data-draw="num" data-source="golive" data-field="latest_day" data-fmt="date">—</span> (owners, managers and technicians)</div>
-    </div>
-    <div class="g-card" id="card-confirm">
-      <h3>“Install today” answers recorded (TAS)</h3>
-      <div class="g-big" data-draw="num" data-source="golive" data-field="confirm_lines" data-fmt="int">—</div>
-      <span class="g-pill on" data-on="confirm_lines" data-state="on" hidden>Live</span><span class="g-pill off" data-on="confirm_lines" data-state="off">Not live yet</span>
-      <div class="g-note">INSTALL_TODAY_CONFIRMED lines in the install attention log, all days</div>
-    </div>
-    <div class="g-card" id="card-push">
-      <h3>11 AM missed-slot events (backend)</h3>
-      <div class="g-big" data-draw="num" data-source="golive" data-field="nudge_records" data-fmt="int">—</div>
-      <span class="g-pill on" data-on="nudge_records" data-state="on" hidden>Live</span><span class="g-pill off" data-on="nudge_records" data-state="off">Not live yet</span>
-      <div class="g-note">TAS outbox records for ES_INSTALL_MISSED_SLOT_NUDGE, one per CSP owner a day</div>
-    </div>
-    <div class="g-card" id="card-sheet">
-      <h3>Missed-slot sheet shown (app)</h3>
-      <div class="g-big" data-draw="num" data-source="golive" data-field="sheet_opens" data-fmt="int">—</div>
-      <span class="g-pill on" data-on="sheet_opens" data-state="on" hidden>Live</span><span class="g-pill off" data-on="sheet_opens" data-state="off">Not live yet</span>
-      <div class="g-note">CleverTap <code>sheet_opened</code> with sheet = missed_slot, all days</div>
-    </div>
-  </div>
+<section class="g-sec" id="rollout">
+  <h2>Is it reaching CSPs?</h2>
+  <p class="g-note">Three things have to be true before a CSP can answer: they have the new app, the sheet shows on the ticket, and the push reminds them. Each card gives the number now, what it was before, and what it means.</p>
+  <div class="g-grid g-grid3 dash-skeleton" data-draw="rollout-cards"></div>
 </section>
 
 <section class="g-sec g-card" id="pre-post">
@@ -273,6 +247,41 @@
     <p class="g-note">Kapture partner tickets, disposition CSP › INSTALLATION and CSP › LEADS. Faded = week not complete.</p>
   </section>
 </div>
+
+<details class="g-defs" id="golive">
+  <summary>Technical go-live checks (for the team)</summary>
+  <p class="g-note">The sheet only appears when the backend offers CONFIRM_INSTALL_TODAY (GROW-296, switch <code>missed-slot-nudges-enabled</code>). The 11 AM push also needs <code>missed-slot-push-enabled</code>.</p>
+  <div class="g-grid">
+    <div class="g-card" id="card-updated">
+      <h3>Updated to 1.2.25 since the release</h3>
+      <div class="g-big" data-draw="num" data-source="updates_summary" data-field="users" data-fmt="int">—</div>
+      <div class="g-note">users: <span data-draw="num" data-source="updates_summary" data-field="admins" data-fmt="int">—</span> owners/managers, <span data-draw="num" data-source="updates_summary" data-field="technicians" data-fmt="int">—</span> technicians · <span data-draw="num" data-source="updates_summary" data-field="csps" data-fmt="int">—</span> of <span data-draw="num" data-source="updates_summary" data-field="active_csps_7d" data-fmt="int">—</span> CSPs active in the last 7 days (<span data-draw="num" data-source="updates_summary" data-field="csps_pct" data-fmt="pct">—</span>)</div>
+    </div>
+    <div class="g-card" id="card-version">
+      <h3>App users on 1.2.25 (latest day)</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="share_pct" data-fmt="pct">—</div>
+      <div class="g-note"><span data-draw="num" data-source="golive" data-field="on_1_2_25" data-fmt="int">—</span> of <span data-draw="num" data-source="golive" data-field="active_users" data-fmt="int">—</span> CSP app users active on <span data-draw="num" data-source="golive" data-field="latest_day" data-fmt="date">—</span> (owners, managers and technicians)</div>
+    </div>
+    <div class="g-card" id="card-confirm">
+      <h3>“Install today” answers recorded (TAS)</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="confirm_lines" data-fmt="int">—</div>
+      <span class="g-pill on" data-on="confirm_lines" data-state="on" hidden>Live</span><span class="g-pill off" data-on="confirm_lines" data-state="off">Not live yet</span>
+      <div class="g-note">INSTALL_TODAY_CONFIRMED lines in the install attention log, all days</div>
+    </div>
+    <div class="g-card" id="card-push">
+      <h3>11 AM missed-slot events (backend)</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="nudge_records" data-fmt="int">—</div>
+      <span class="g-pill on" data-on="nudge_records" data-state="on" hidden>Live</span><span class="g-pill off" data-on="nudge_records" data-state="off">Not live yet</span>
+      <div class="g-note">TAS outbox records for ES_INSTALL_MISSED_SLOT_NUDGE, one per CSP owner a day</div>
+    </div>
+    <div class="g-card" id="card-sheet">
+      <h3>Missed-slot sheet shown (app)</h3>
+      <div class="g-big" data-draw="num" data-source="golive" data-field="sheet_opens" data-fmt="int">—</div>
+      <span class="g-pill on" data-on="sheet_opens" data-state="on" hidden>Live</span><span class="g-pill off" data-on="sheet_opens" data-state="off">Not live yet</span>
+      <div class="g-note">CleverTap <code>sheet_opened</code> with sheet = missed_slot, all days</div>
+    </div>
+  </div>
+</details>
 
 <details class="g-defs" id="definitions">
   <summary>Definitions and data notes</summary>

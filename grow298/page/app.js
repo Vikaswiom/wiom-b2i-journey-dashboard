@@ -450,3 +450,44 @@ dash.draw('impact-rows', (el) => {
   }
   el.appendChild(ul);
 });
+
+// Is it reaching CSPs: three cards, each with the number, what it was before, and what it means
+dash.draw('rollout-cards', (el) => {
+  if (G298.notOk(el, 'rollout')) return;
+  const r = dash.data('rollout').data[0] || {};
+  const P = (v) => G298.fmt(v, 'pct'), N = (v) => G298.fmt(v), D = (v) => (v ? G298.fmt(v, 'date') : '');
+  const cards = [];
+  cards.push({
+    h: 'CSPs that have the new app', big: P(r.csps_pct),
+    was: `${N(r.csps_updated)} of ${N(r.csps_active)} CSPs active in the last 7 days · before the release: none`,
+    means: (r.csps_left ? `${N(r.csps_left)} active CSPs are still on an older app, so their missed installs get no sheet.` : 'Every active CSP has it.')
+      + (r.cover_pct != null ? ` On ${D(r.cover_day)}, ${P(r.cover_pct)} of missed install days were at CSPs on the new app.` : ''),
+  });
+  cards.push(r.total_n ? {
+    h: 'Missed install days where the sheet was shown', big: P(r.sheet_pct),
+    was: `${N(r.sheet_n)} of ${N(r.total_n)} tickets × missed days, ${D(r.after_first)} to ${D(r.after_last)} · before: there was no sheet`,
+    means: `The sheet is where the CSP answers. ${N(r.not_opened)} were never opened that day, and ${N(r.opened_no_sheet)} were opened without the sheet showing.`,
+  } : {h: 'Missed install days where the sheet was shown', big: '—', was: 'No finished day after the release yet', means: 'The sheet is where the CSP answers.'});
+  cards.push(r.push_days ? {
+    h: '11 AM reminder push', big: N(r.push_latest_n), pill: ['on', 'Live'],
+    was: `CSP owners sent it on ${D(r.push_latest_day)} · live since ${D(r.push_first_day)}` + (r.push_days > 1 ? `, ${N(r.push_total)} sent over ${N(r.push_days)} days` : '') + ' · before: no push went out after the install day',
+    means: 'It goes to the owner of every CSP with a missed install not yet answered. Its effect shows in “answered within a day” from the days after it went live.',
+  } : {
+    h: '11 AM reminder push', big: '0', pill: ['off', 'Not live yet'],
+    was: 'No push has gone out since the release · before: no push after the install day either',
+    means: 'Without it, a CSP only sees the ask if they open the app. The backend team has to switch it on (GROW-296).',
+  });
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  for (const c of cards) {
+    const card = document.createElement('div'); card.className = 'g-card';
+    const h = document.createElement('h3'); h.textContent = c.h;
+    const big = document.createElement('div'); big.className = 'g-big'; big.textContent = c.big;
+    card.append(h, big);
+    if (c.pill) { const p = document.createElement('span'); p.className = 'g-pill ' + c.pill[0]; p.textContent = c.pill[1]; card.appendChild(p); }
+    const was = document.createElement('div'); was.className = 'g-note'; was.textContent = c.was;
+    const m = document.createElement('div'); m.className = 'g-means'; m.textContent = c.means;
+    card.append(was, m);
+    el.appendChild(card);
+  }
+});
