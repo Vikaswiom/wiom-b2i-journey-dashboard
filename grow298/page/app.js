@@ -363,13 +363,13 @@ dash.draw('helpline-rows', (el) => G298.table(el, 'helpline_summary', [
   {label: (r) => PERIOD[r.period]}, {f: 'days', fmt: 'int'}, {f: 'installation_per_day', fmt: 'dec'}, {f: 'leads_per_day', fmt: 'dec'}, {f: 'all_csp_per_day', fmt: 'dec'},
 ], (r) => r.period));
 
-// Before vs after, CSPs on app 1.2.25+: one table, two groups (missed slot days, tasks by slot day)
+// Before vs after, CSPs on app 1.2.25+: one table, counted per ticket per missed day
 dash.draw('prepost-rows', (el) => {
   if (G298.notOk(el, 'pre_post_rows')) return;
   const rows = dash.data('pre_post_rows').data;
   el.replaceChildren();
   const span = (r, p) => r[p + '_first'] ? G298.fmt(r[p + '_first'], 'date') + (r[p + '_last'] !== r[p + '_first'] ? ' – ' + G298.fmt(r[p + '_last'], 'date') : '') : 'no finished day yet';
-  const GROUP = {ticket_days: 'Per missed slot day', tasks: 'Per task with a technician, by slot day'};
+  const GROUP = {ticket_days: 'One ticket on one missed day'};
   let last = null;
   for (const r of rows) {
     if (r.block !== last) {
@@ -380,7 +380,7 @@ dash.draw('prepost-rows', (el) => {
       el.appendChild(h);
     }
     const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
-    if (r.key === 'answered' || r.key === 'removed') tr.className = 'key';
+    if (r.key === 'answered') tr.className = 'key';
     const cell = (t, cls) => { const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls; tr.appendChild(td); return td; };
     cell(r.label);
     if (r.kind === 'count') { cell(G298.fmt(r.before_count), 'g-num'); cell(G298.fmt(r.after_count), 'g-num'); cell(''); cell(''); }
