@@ -220,6 +220,10 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
 .bj-ctable td .pill { white-space: normal; }
 .bj-status { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: var(--cds-font-size-caption); padding: 8px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); }
 .bj-status b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.bj-words { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.55; margin: 0; }
+.bj-words b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.bj-short { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; line-height: 1.55; max-width: 90ch; }
+.bj-short b { font-weight: var(--cds-font-weight-medium); }
 .bj-status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--color-ok); margin-right: 6px; vertical-align: middle; }
 .bj-why-row.is-click { cursor: pointer; border-radius: 6px; padding: 3px 4px; margin: 0 -4px; }
 .bj-why-row.is-click:hover { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
@@ -299,6 +303,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <span>Yesterday = <b data-draw="num" data-source="y_summary" data-field="date" data-row="0" data-fmt="dayname">—</b></span>
     <span class="muted">Refreshes every 3 hours</span>
   </div>
+  <p class="bj-words"><b>Words used on every tab.</b> <b>Booking</b>: one customer's request for a connection. <b>FPN</b>: the full-screen booking alert a CSP gets on the phone. <b>Task</b>: one booking sent to one CSP, so a booking sent to three CSPs is three tasks. <b>Slot day</b>: the install day the customer picked. <b>Typical time</b>: the middle value, so half were faster and half slower.</p>
 
   <section class="bj-page" id="overview">
   <header class="bj-head" id="top" data-ou="0" data-od="0">
@@ -313,8 +318,13 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <div class="bj-kpi" id="kpi-accept"><span class="v" data-draw="num" data-source="summary" data-field="accept_pct" data-row="0" data-fmt="pct">—</span><span class="l">FPNs the CSP accepted</span></div>
     <div class="bj-kpi" id="kpi-task-install"><span class="v" data-draw="num" data-source="summary" data-field="install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Tasks that became an install</span></div>
     <div class="bj-kpi" id="kpi-booking-install"><span class="v" data-draw="num" data-source="summary" data-field="booking_install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Bookings installed, after any reassignment</span></div>
-    <div class="bj-kpi" id="kpi-time"><span class="v" data-draw="num" data-source="summary" data-field="median_e2e_hours" data-row="0" data-fmt="h">—</span><span class="l">Median time from FPN to install</span></div>
+    <div class="bj-kpi" id="kpi-time"><span class="v" data-draw="num" data-source="summary" data-field="median_e2e_hours" data-row="0" data-fmt="h">—</span><span class="l">Typical time from FPN to install</span></div>
   </div>
+
+  <section class="bj-sec" id="short" data-ou="1" data-od="1">
+    <header><h2>In short: out of every 100 Booking FPNs</h2></header>
+    <ol class="bj-short" data-draw="inshort" data-source="steps offer summary"><li>—</li></ol>
+  </section>
 
   <section class="bj-sec" id="journey" data-ou="2" data-od="2">
     <header>
@@ -438,8 +448,13 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <div class="bj-kpi" id="n-kpi-accept"><span class="v" data-draw="num" data-source="n_summary" data-field="accept_pct" data-row="0" data-fmt="pct">—</span><span class="l">FPNs the CSP took (accepted, or assigned a technician)</span></div>
     <div class="bj-kpi" id="n-kpi-task-install"><span class="v" data-draw="num" data-source="n_summary" data-field="install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Tasks that became an install</span></div>
     <div class="bj-kpi" id="n-kpi-booking-install"><span class="v" data-draw="num" data-source="n_summary" data-field="booking_install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Bookings installed, after any reassignment</span></div>
-    <div class="bj-kpi" id="n-kpi-time"><span class="v" data-draw="num" data-source="n_summary" data-field="median_e2e_hours" data-row="0" data-fmt="h">—</span><span class="l">Median time from FPN to install</span></div>
+    <div class="bj-kpi" id="n-kpi-time"><span class="v" data-draw="num" data-source="n_summary" data-field="median_e2e_hours" data-row="0" data-fmt="h">—</span><span class="l">Typical time from FPN to install</span></div>
   </div>
+
+  <section class="bj-sec" id="n-short" data-ou="1" data-od="1">
+    <header><h2>In short: out of every 100 Booking FPNs</h2></header>
+    <ol class="bj-short" data-draw="inshort" data-source="n_steps n_offer n_summary"><li>—</li></ol>
+  </section>
 
   <section class="bj-sec" id="n-journey" data-ou="2" data-od="2">
     <header>
@@ -559,8 +574,13 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <div class="bj-kpi" id="o-kpi-accept"><span class="v" data-draw="num" data-source="o_summary" data-field="accept_pct" data-row="0" data-fmt="pct">—</span><span class="l">FPNs the CSP took (accepted, or assigned a technician)</span></div>
     <div class="bj-kpi" id="o-kpi-task-install"><span class="v" data-draw="num" data-source="o_summary" data-field="install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Tasks that became an install</span></div>
     <div class="bj-kpi" id="o-kpi-booking-install"><span class="v" data-draw="num" data-source="o_summary" data-field="booking_install_pct" data-row="0" data-fmt="pct">—</span><span class="l">Bookings installed, after any reassignment</span></div>
-    <div class="bj-kpi" id="o-kpi-time"><span class="v" data-draw="num" data-source="o_summary" data-field="median_e2e_hours" data-row="0" data-fmt="h">—</span><span class="l">Median time from FPN to install</span></div>
+    <div class="bj-kpi" id="o-kpi-time"><span class="v" data-draw="num" data-source="o_summary" data-field="median_e2e_hours" data-row="0" data-fmt="h">—</span><span class="l">Typical time from FPN to install</span></div>
   </div>
+
+  <section class="bj-sec" id="o-short" data-ou="1" data-od="1">
+    <header><h2>In short: out of every 100 Booking FPNs</h2></header>
+    <ol class="bj-short" data-draw="inshort" data-source="o_steps o_offer o_summary"><li>—</li></ol>
+  </section>
 
   <section class="bj-sec" id="o-journey" data-ou="2" data-od="2">
     <header>
@@ -675,14 +695,14 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <div class="bj-kpi"><span class="v" data-draw="num" data-source="d_summary" data-field="installed" data-row="0" data-fmt="int">—</span><span class="l">Installed</span></div>
       <div class="bj-kpi"><span class="v" data-draw="num" data-source="d_summary" data-field="on_or_before_pct" data-row="0" data-fmt="pct">—</span><span class="l">Installs on or before the slot day</span></div>
       <div class="bj-kpi"><span class="v" data-draw="num" data-source="d_summary" data-field="after_slot" data-row="0" data-fmt="int">—</span><span class="l">Installs after the slot day (late)</span></div>
-      <div class="bj-kpi"><span class="v" data-draw="num" data-source="d_summary" data-field="median_assign_to_install_hours" data-row="0" data-fmt="h">—</span><span class="l">Median time from technician assigned to install</span></div>
+      <div class="bj-kpi"><span class="v" data-draw="num" data-source="d_summary" data-field="median_assign_to_install_hours" data-row="0" data-fmt="h">—</span><span class="l">Typical time from technician assigned to install</span></div>
     </div>
 
     <section class="bj-sec" id="aa-funnel">
       <header>
         <h2 data-dir-only="up">The small funnel, from install back to technician assigned</h2>
         <h2 data-dir-only="down" hidden>The small funnel, from technician assigned to install</h2>
-        <p class="muted cap">Read from the top. Times are medians from the step below. Once the technician is at the home, the on-site steps take about <span data-draw="num" data-source="d_summary" data-field="onsite_median_min" data-row="0">—</span> minutes in total; the wait is getting there.</p>
+        <p class="muted cap">Read from the top. Each time is the typical time from the step below (half were faster). Once the technician is at the home, the on-site steps take about <span data-draw="num" data-source="d_summary" data-field="onsite_median_min" data-row="0">—</span> minutes in total; the wait is getting there.</p>
       </header>
       <div class="bj-dir" data-dirpage="after-assign"><span class="lab">Read this funnel</span><span class="bj-toggle" role="group" aria-label="Funnel direction"><button type="button" class="bj-tbtn" data-dir="up" aria-pressed="true">Install → back to FPN</button><button type="button" class="bj-tbtn" data-dir="down" aria-pressed="false">FPN → forward to install</button></span><span class="cap muted">Flips the steps below. Install at the top, or technician assigned at the top.</span></div>
       <div class="bj-journey" data-draw="minifunnel" data-source="d_steps d_summary">—</div>
@@ -743,7 +763,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <section class="bj-sec" id="aa-live">
       <header>
         <h2>Right now: open tasks after technician assignment</h2>
-        <p class="muted cap">Every task currently between “technician assigned” and “installed”, whatever day it was created, at snapshot time (<span data-draw="num" data-source="d_summary" data-field="snapshot" data-row="0" data-fmt="ts">—</span>). <span data-draw="num" data-source="d_summary" data-field="live_open" data-row="0" data-fmt="int">—</span> open; <span data-draw="num" data-source="d_summary" data-field="live_past_slot" data-row="0" data-fmt="int">—</span> are already past their slot day.</p>
+        <p class="muted cap">Every task currently between “technician assigned” and “installed”, whatever day it was created, at snapshot time (<span data-draw="num" data-source="d_summary" data-field="snapshot" data-row="0" data-fmt="stamp">—</span>). <span data-draw="num" data-source="d_summary" data-field="live_open" data-row="0" data-fmt="int">—</span> open; <span data-draw="num" data-source="d_summary" data-field="live_past_slot" data-row="0" data-fmt="int">—</span> are already past their slot day.</p>
       </header>
       <div class="bj-card">
         <div class="bj-tablewrap" data-draw="liveheat" data-source="d_live"></div>
@@ -774,13 +794,13 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <div class="bj-flaghead" data-draw="yflaghead" data-source="y_flags"></div>
       <div class="bj-flagcards" data-draw="yflagcards" data-source="y_flags"></div>
       <div class="bj-card" id="y-checks">
-        <div class="bj-cardhead"><b>Top 5 checks, yesterday against the usual range</b> <span class="muted cap">Shaded band = the middle 80% of the previous days (10th–90th percentile). Line = average. Dot = yesterday.</span></div>
+        <div class="bj-cardhead"><b>Top 5 checks, yesterday against the usual range</b> <span class="muted cap">Shaded band = where 8 in 10 of the previous days fell. Line = the average. Dot = yesterday.</span></div>
         <div class="bj-checks" data-draw="ychecks" data-source="y_flags"></div>
         <details class="bj-more" id="y-more-checks">
           <summary data-draw="ychecksmorelabel" data-source="y_flags">—</summary>
           <div class="bj-checks" data-draw="ychecksmore" data-source="y_flags"></div>
         </details>
-        <p class="bj-note">A check is <b>off</b> when yesterday is 2 or more standard deviations worse than the average of the previous 28 days, and <b>watch</b> at 1.5 to 2. Checks that use the CSP-acceptance step compare only against days since 3 Nov 2026.</p>
+        <p class="bj-note">A check is <b>off</b> when yesterday was much worse than the previous 28 days usually are, and <b>watch</b> when it was somewhat worse. (The exact rule: 2 or more standard deviations below the average is off, 1.5 to 2 is watch.) Checks that use the CSP-acceptance step compare only against days since 3 Nov 2026.</p>
       </div>
     </section>
 
@@ -855,7 +875,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <section class="bj-sec" id="y-compare">
       <header>
         <h2>Yesterday compared</h2>
-        <p class="muted cap">Yesterday against the day before, the same weekday last week, and the averages of the 7 and 28 days before it. Shares are pooled over the days, not averaged. Green means better, red means worse.</p>
+        <p class="muted cap">Yesterday against the day before, the same weekday last week, and the 7 and 28 days before it. For those longer periods a percentage is worked out over all the days together. Green means better, red means worse.</p>
       </header>
       <div class="bj-card">
         <div class="bj-tablewrap">
@@ -951,7 +971,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     <details id="y-definitions">
       <summary>Definitions and data sources for this page</summary>
       <ul class="bj-defs">
-        <li><b>Yesterday</b>: the IST calendar day before the snapshot (<span data-draw="num" data-source="y_summary" data-field="snapshot" data-row="0" data-fmt="ts">—</span>).</li>
+        <li><b>Yesterday</b>: the IST calendar day before the snapshot (<span data-draw="num" data-source="y_summary" data-field="snapshot" data-row="0" data-fmt="stamp">—</span>).</li>
         <li><b>Installs yesterday</b>: tasks that first reached <code>CONNECTION_ACTIVE</code> during the day. The slot day is <code>slot_day</code> from the backend's <code>TAS_INSTALL_TERMINAL</code> event (the date on the task at install). <b>Rescheduled</b>: at least one <code>ES_INSTALL_SLOT_AUTO_REDATED</code> with source <code>CSP_RESCHEDULE</code> before the install.</li>
         <li><b>Due yesterday</b>: tasks that were open at 00:00 IST yesterday (or created during the day) and whose slot day at that moment was yesterday. It is rebuilt from the reschedule events, so a task moved to a later date during the day still counts as due. Each step counts what happened by midnight.</li>
         <li>Because “due” uses the slot as it stood when the day began, and the split above uses the slot at install time, a task rescheduled during the day can be “installed on the day” in the funnel but “before the slot day” in the split.</li>
@@ -973,7 +993,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
         <p class="muted cap">Every CSP with at least one install in the window. “Used reschedule” means at least one CSP reschedule since 18 Sep 2026, when the backend started recording them. Press a card to list those CSPs below.</p>
       </header>
       <div class="bj-segcards" data-draw="csegcards" data-source="c_segments"></div>
-      <p class="bj-note">The app version is not what stops them: <span data-draw="num" data-source="c_summary" data-field="resched_on_1_2_18" data-row="0" data-fmt="int">—</span> CSPs on the older 1.2.18 app rescheduled in the last 30 days, so the feature is there on both versions in use.</p>
+      <p class="bj-note" data-draw="cversionnote" data-source="c_summary"></p>
     </section>
 
     <section class="bj-sec" id="c-scatter">
@@ -1052,7 +1072,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
         <tr><td><b>FPN tapped / dismissed</b></td><td>The CSP tapped the alert's button, or closed it.</td><td>—</td><td><code>fpn_action_taken</code> (<code>action</code>)</td></tr>
         <tr><td><b>Accepted by the CSP</b></td><td>The CSP accepted the FPN. Before 3 Nov there was no accept step, so this is nearly the same as FPNs sent for earlier dates.</td><td><code>AWAITING_CSP_ACCEPTANCE → AWAITING_TECHNICIAN_ASSIGNMENT</code></td><td><code>install_accepted</code></td></tr>
         <tr><td><b>Declined</b></td><td>The CSP turned the FPN down, with a reason (no coverage, no Netbox, other).</td><td><code>→ DECLINED</code></td><td><code>install_declined</code></td></tr>
-        <tr><td><b>No response</b></td><td>The FPN reached its deadline (about 16 h median) without accept or decline, and the system took it back.</td><td><code>→ CANCELLED_BY_UPSTREAM</code>, reason <code>TIMEOUT_P41</code></td><td>—</td></tr>
+        <tr><td><b>No response</b></td><td>The FPN reached its deadline without accept or decline, and the system took it back. How long that takes has changed: half of these FPNs expired within about 16 hours in October, 14 hours in November and 3 hours in early December.</td><td><code>→ CANCELLED_BY_UPSTREAM</code>, reason <code>TIMEOUT_P41</code></td><td>—</td></tr>
         <tr><td><b>Technician assigned</b></td><td>The CSP picked the technician (Rohit) who will do the install.</td><td><code>→ TECHNICIAN_ASSIGNED</code></td><td><code>install_task_assigned</code></td></tr>
         <tr><td><b>Technician reached customer home</b></td><td>The technician marked arrival at the customer's home.</td><td><code>→ ARRIVED_AT_SITE</code></td><td>—</td></tr>
         <tr><td><b>Selfie + Aadhaar</b></td><td>Proof of presence and customer KYC.</td><td><code>→ INSTALLATION_IN_PROGRESS_PRE_FEE → FEE_COLLECTION_PENDING</code></td><td>—</td></tr>
@@ -1075,7 +1095,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
         <tr><td><b>On time, never rescheduled</b> / <b>Late, never rescheduled</b></td><td>Installs with no reschedule, on or before the slot day / after it.</td></tr>
         <tr><td><b>Delayed, not installed yet</b></td><td>A booking that was due but has not been installed by the snapshot and is still open: rescheduled to a later day, overdue and still open, or still waiting for a CSP to accept.</td></tr>
         <tr><td><b>Not going ahead</b></td><td>A booking that was due and is now closed without an install: no CSP accepted in time (every FPN expired), a CSP declined, a CSP reported failure, the customer cancelled, or the system dropped it. A new CSP may still be tried later.</td></tr>
-        <tr><td><b>System timeout, task not moved</b></td><td>After accepting, the CSP did not move the task forward before its deadline, so the system closed it (<code>CSP_NO_SHOW</code>). Most of these sat for 3+ days first.</td></tr>
+        <tr><td><b>System timeout, task not moved</b></td><td>After accepting, the CSP did not move the task forward before its deadline, so the system closed it on the fourth day after the slot day (<code>CSP_NO_SHOW</code>). The Shipped features tab calls this “left untouched, cancelled by the system”. Most of these sat for 3+ days first.</td></tr>
       </tbody></table></div>
     </section>
 
@@ -1086,10 +1106,23 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
         <tr><td><b>Tasks due yesterday</b></td><td>The same idea counted per task, used for the step-by-step funnel of yesterday's due tasks. A booking sent to two CSPs counts twice here.</td></tr>
         <tr><td><b>The day's funnel</b></td><td>How many reached each step during the day: sent a Booking FPN, accepted, technician assigned, customer home reached, installed (happy code submitted). It is shown two ways. <b>Per booking</b> counts each booking once, however many CSPs it was sent to. <b>Per task</b> counts one for every CSP a booking was sent to, so the first step is the number of FPNs sent. Weeks and months count each booking once in the period. These are the day's volumes, not one group of tasks followed through.</td></tr>
         <tr><td><b>Where yesterday's installs came from</b></td><td>For each install done yesterday, how many days before it each earlier step happened.</td></tr>
-        <tr><td><b>Off / Watch / Better than usual / Unusual / Normal</b></td><td>Yesterday compared with the average of the previous 28 days (acceptance-step checks only since 3 Nov). Off = 2 or more standard deviations worse. Watch = 1.5 to 2 worse. Better than usual = 2 or more better. Unusual = a volume with no good direction, 2 or more away. The usual range shown is the middle 80% of those days.</td></tr>
-        <tr><td><b>Compared to</b></td><td>The day before, the same weekday last week, and the previous 7 and 28 days. Shares are pooled over the days.</td></tr>
+        <tr><td><b>Off / Watch / Better than usual / Unusual / Normal</b></td><td>Yesterday compared with the average of the previous 28 days (acceptance-step checks only since 3 Nov). Off = much worse than those days usually are (2 or more standard deviations). Watch = somewhat worse (1.5 to 2). Better than usual = much better (2 or more). Unusual = a volume, where neither direction is good, that is far from normal (2 or more). The usual range shown is where 8 in 10 of those days fell.</td></tr>
+        <tr><td><b>Compared to</b></td><td>The day before, the same weekday last week, and the previous 7 and 28 days. For those longer periods a percentage is worked out over all the days together.</td></tr>
         <tr><td><b>Daily / weekly / monthly</b></td><td>Weeks start on Monday. Partial weeks and months are marked. Daily shows the last 35 days.</td></tr>
       </tbody></table></div>
+    </section>
+
+    <section class="bj-sec" id="def-shipped">
+      <h2>Shipped features terms</h2>
+      <div class="bj-tablewrap"><table class="bj-defs-table"><thead><tr><th>Term</th><th>What it means</th></tr></thead><tbody>
+        <tr><td><b>Install day</b></td><td>The same as the slot day: the day the customer picked for the install.</td></tr>
+        <tr><td><b>Late install</b></td><td>An install whose install day has passed with a technician assigned and no work started. It is counted once for each day it stays late, up to 3 days. The lower sections of that tab call it a missed slot day.</td></tr>
+        <tr><td><b>The sheet</b></td><td>The pop-up the new CSP app (1.2.25 or newer) shows on a late install. It asks the CSP to choose: “install today”, or drop the install.</td></tr>
+        <tr><td><b>Answer</b></td><td>By 9 AM the next morning the CSP promised “install today”, dropped the install, or started it.</td></tr>
+        <tr><td><b>Dropped</b></td><td>The CSP cancelled the install or reported that it failed.</td></tr>
+        <tr><td><b>Left untouched, cancelled by the system</b></td><td>Nobody acted on the late install, so the system closed it on the fourth day after the install day. Other tabs call this “system timeout, task not moved” or “removed by the system”.</td></tr>
+        </tbody>
+      </table></div>
     </section>
 
     <section class="bj-sec" id="def-csp">
@@ -1238,7 +1271,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
             <tr><td>October (1–31 Oct)</td><td class="num">11.5%<small>892 of 7,757</small></td><td class="num">7.5%<small>178 of 2,375</small></td></tr>
             <tr><td>November (6–18 Nov)</td><td class="num">7.1%<small>201 of 2,850</small></td><td class="num">9.7%<small>89 of 913</small></td></tr>
           </tbody></table></div>
-          <p class="bj-sub">Both gaps are statistically significant, but they point in opposite directions.</p>
+          <p class="bj-sub">Both gaps are too large to be chance, but they point in opposite directions.</p>
         </div>
 
         <details>
@@ -1375,7 +1408,19 @@ window.BJ = (function () {
   const outcomeColor = (o) => ({ 'Accepted': 'var(--color-ok)', 'No response': 'var(--color-bad)', 'Declined': 'var(--color-warn)', 'System cancelled': 'var(--color-bad)', 'CSP declined': 'var(--color-warn)', 'CSP reported failure': 'var(--color-warn)', 'Customer cancelled': 'var(--cds-chart-muted)' })[o] || 'var(--cds-chart-muted)';
   const failed = (el, st) => { const p = document.createElement('div'); p.className = 'bj-fail'; p.textContent = st === 'error' ? 'Failed to load' : '—'; el.replaceChildren(p); };
   const P = (el) => (el && el.closest && el.closest('[data-ds-prefix]') && el.closest('[data-ds-prefix]').getAttribute('data-ds-prefix')) || '';
-  return { fmt, dur, mark, tipper, tipFor, enc, numEl, outcomeColor, failed, P };
+  const DETAIL = {
+    'Booking FPN fires': 'The booking alert goes to the CSP\'s phone',
+    'Accept on FPN / task card': 'The CSP taps Accept',
+    'Accepted the FPN (new flow) or assigned a technician (old flow)': 'The CSP accepted the FPN (today\'s flow) or assigned a technician (older flow)',
+    'Rohit picked': 'The CSP picks who will do the install',
+    'Arrival marked': 'The technician marks arrival in the app',
+    'KYC steps': 'Technician\'s selfie at the home and the customer\'s Aadhaar',
+    'Customer pays': 'The customer pays the router security fee',
+    'Install steps': 'Router set up and speed tested',
+    'Happy code submitted: customer OTP verified, internet live': 'The customer gives the happy code (OTP) and the internet is switched on',
+  };
+  const plainDetail = (t) => DETAIL[t] || t;
+  return { fmt, dur, mark, tipper, tipFor, enc, numEl, outcomeColor, failed, P, plainDetail };
 })();
 
 // Single figures anywhere on the page.
@@ -1384,6 +1429,24 @@ dash.draw('num', (el) => {
   if (d.status !== 'ok') { el.textContent = '—'; return; }
   const row = d.data[+(el.dataset.row || 0)];
   el.textContent = BJ.fmt(row ? row[el.dataset.field] : null, el.dataset.fmt);
+});
+
+// In short: the whole journey as "out of every 100 FPNs", in four plain lines.
+dash.draw('inshort', (el) => {
+  const pre = BJ.P(el), S = dash.data(pre + 'steps'), O = dash.data(pre + 'offer'), U = dash.data(pre + 'summary');
+  if (S.status !== 'ok' || O.status !== 'ok' || U.status !== 'ok') { el.replaceChildren(); return; }
+  const steps = S.data, u = U.data[0], T = +steps[0].tasks;
+  const st = (no) => steps.find((r) => +r.step_no === no) || {}, off = (k) => (O.data.find((r) => r.outcome === k) || {}).tasks || 0;
+  const per = (n) => { const v = 100 * n / T; return v > 0 && v < 1 ? 'fewer than 1' : String(Math.round(v)); };
+  const acc = st(2), tech = st(3), home = st(4), inst = st(steps.length);
+  const took = /took/.test(acc.step || '') ? 'were taken up by the CSP' : 'were accepted';
+  const items = [
+    ['Most FPNs are lost at the very first step', `${per(off('No response'))} got no response from the CSP and ${per(off('Declined'))} were declined. ${per(acc.tasks)} ${took}.`],
+    ['After that, most of the loss is before the technician reaches the home', `${per(tech.tasks)} got a technician assigned and ${per(home.tasks)} had the technician reach the customer's home.`],
+    ['Once the technician is at the home, the install almost always happens', `${per(inst.tasks)} were installed, which is ${Math.round(100 * inst.tasks / home.tasks)} of every 100 home visits.`],
+    ['A booking gets more than one try', `A booking that one CSP does not take is sent to another CSP as a new FPN. Counting each booking once, ${Math.round(u.booking_install_pct)} of every 100 bookings were installed in the end.`],
+  ];
+  el.replaceChildren(...items.map(([h, t]) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = h + '. '; li.append(b, document.createTextNode(t)); return li; }));
 });
 
 // The journey funnel with leak branches.
@@ -1406,7 +1469,7 @@ dash.draw('journey', {
       const nm = document.createElement('div'); nm.className = 'bj-sname'; nm.textContent = s.step;
       const sub = document.createElement('div'); sub.className = 'bj-sub';
       const chip = document.createElement('span'); chip.className = 'bj-chip'; chip.textContent = s.actor; chip.style.borderColor = actorColor[s.actor]; chip.style.color = 'var(--color-fg)';
-      const det = document.createElement('span'); det.textContent = s.detail;
+      const det = document.createElement('span'); det.textContent = BJ.plainDetail(s.detail);
       sub.append(chip, det); txt.append(nm, sub); st.append(dot, txt);
 
       const tr = document.createElement('div'); tr.className = 'bj-track';
@@ -1423,7 +1486,7 @@ dash.draw('journey', {
       const a = BJ.numEl('div', BJ.P(el) + 'steps', 'pct_of_offered', 'step_no=' + s.step_no, s.pct_of_offered, 'pct', ' of FPNs sent', 'big');
       stats.append(a);
       if (s.pct_of_prev !== null) stats.append(BJ.numEl('div', BJ.P(el) + 'steps', 'pct_of_prev', 'step_no=' + s.step_no, s.pct_of_prev, 'pct', ' of the previous step', 'muted'));
-      if (s.median_min_from_prev !== null) { const c = document.createElement('div'); c.className = 'muted'; c.textContent = BJ.dur(s.median_min_from_prev) + ' after the previous step (median)' + (s.p90_min_from_prev !== null ? ' · p90 ' + BJ.dur(s.p90_min_from_prev) : ''); stats.append(c); }
+      if (s.median_min_from_prev !== null) { const c = document.createElement('div'); c.className = 'muted'; c.textContent = 'Typically ' + BJ.dur(s.median_min_from_prev) + ' after the previous step' + (s.p90_min_from_prev !== null ? ' · 9 in 10 within ' + BJ.dur(s.p90_min_from_prev) : ''); stats.append(c); }
       row.append(st, tr, stats);
       return row;
     };
@@ -1513,7 +1576,7 @@ dash.draw('offerlegend', (el) => {
     const t = document.createElement('span'); t.textContent = r.outcome + ' ';
     const b = BJ.mark(document.createElement('b'), BJ.P(el) + 'offer', 'tasks', 'outcome=' + r.outcome); b.textContent = BJ.fmt(r.tasks, 'int');
     s.append(i, t, b);
-    if (r.median_min !== null) { const m = document.createElement('span'); m.className = 'muted'; m.textContent = ' · median ' + BJ.dur(r.median_min); s.append(m); }
+    if (r.median_min !== null) { const m = document.createElement('span'); m.className = 'muted'; m.textContent = ' · typically after ' + BJ.dur(r.median_min); s.append(m); }
     return s;
   }));
 });
@@ -1523,7 +1586,7 @@ dash.draw('reach', (el) => {
   const d = dash.data(BJ.P(el) + 'fpn_reach');
   if (d.status !== 'ok') { el.replaceChildren(); return; }
   const r = d.data[0];
-  const items = [['fpn_pushed', 'Push sent', 'var(--cds-chart-muted)'], ['fpn_rendered', 'Full-page popup shown', dash.colors[0]], ['fpn_tapped', 'CSP tapped the popup', 'var(--color-ok)'], ['fpn_dismissed', 'CSP dismissed it', 'var(--color-warn)'], ['task_opened', 'Task opened in app (any route)', dash.colors[1] || dash.colors[0]]];
+  const items = [['fpn_pushed', 'FPN sent to the phone', 'var(--cds-chart-muted)'], ['fpn_rendered', 'FPN shown on the screen', dash.colors[0]], ['fpn_tapped', 'CSP tapped the FPN', 'var(--color-ok)'], ['fpn_dismissed', 'CSP closed it without tapping', 'var(--color-warn)'], ['task_opened', 'CSP opened the task in the app (any way)', dash.colors[1] || dash.colors[0]]];
   el.replaceChildren(...items.map(([k, lab, c]) => {
     const box = document.createElement('div');
     const v = BJ.mark(document.createElement('div'), BJ.P(el) + 'fpn_reach', k + '_pct', null); v.setAttribute('data-row', '0'); v.className = 'rv'; v.textContent = BJ.fmt(r[k + '_pct'], 'pct');
@@ -1633,7 +1696,7 @@ dash.draw('daily', (el) => {
   const y = d3.scaleLinear().domain([0, 60]).range([H - m.b, m.t]);
   const svg = d3.create('svg').attr('width', '100%').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Daily accepted, no-response and installed share');
   svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(v => v + '%')).call(g => { g.select('.domain').remove(); g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'); });
-  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 7).tickSize(0).tickPadding(8).tickFormat(d3.utcFormat('%-d %b'))).call(g => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call((rows.length <= (W < 500 ? 4 : 8) ? d3.axisBottom(x).tickValues(rows.map(r => r.dt)) : d3.axisBottom(x).ticks(W < 500 ? 4 : 7)).tickSize(0).tickPadding(8).tickFormat(d3.utcFormat('%-d %b'))).call(g => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
   const series = [['accept_pct', 'var(--color-ok)', 'Accepted'], ['no_response_pct', 'var(--color-bad)', 'No response'], ['install_pct', 'var(--color-fg)', 'Installed']];
   series.forEach(([k, c, lab]) => {
     svg.append('path').datum(rows).attr('d', d3.line().x(r => x(r.dt)).y(r => y(r[k]))).style('fill', 'none').style('stroke', c).style('stroke-width', 2);
@@ -1762,7 +1825,7 @@ dash.draw('minifunnel', (el) => {
     const stats = document.createElement('div'); stats.className = 'bj-stats';
     stats.append(BJ.numEl('div', 'd_steps', 'pct_of_assigned', 'step_no=' + s.step_no, s.pct_of_assigned, 'pct', ' of assigned', 'big'));
     if (s.pct_of_prev !== null) stats.append(BJ.numEl('div', 'd_steps', 'pct_of_prev', 'step_no=' + s.step_no, s.pct_of_prev, 'pct', ' of the previous step', 'muted'));
-    if (s.median_min !== null) { const c = document.createElement('div'); c.className = 'muted'; c.textContent = BJ.dur(s.median_min) + ' after the previous step (median)' + (s.p90_min !== null ? ' · p90 ' + BJ.dur(s.p90_min) : ''); stats.append(c); }
+    if (s.median_min !== null) { const c = document.createElement('div'); c.className = 'muted'; c.textContent = 'Typically ' + BJ.dur(s.median_min) + ' after the previous step' + (s.p90_min !== null ? ' · 9 in 10 within ' + BJ.dur(s.p90_min) : ''); stats.append(c); }
     r.append(st, tr, stats);
     return r;
   };
@@ -2222,7 +2285,7 @@ dash.draw('ycompare', (el) => {
       const delta = document.createElement('div'); delta.className = 'cap';
       if (dv !== null && dv !== undefined) {
         const good = String(r.higher_is_better) === 'true' ? dv > 0 : dv < 0;
-        delta.textContent = (dv > 0 ? '▲ +' : (dv < 0 ? '▼ ' : '')) + (r.kind === 'pct' ? (+dv).toFixed(1) + ' pts' : fmtv(dv, 'int'));
+        delta.textContent = (dv > 0 ? '▲ +' : (dv < 0 ? '▼ ' : '')) + (r.kind === 'pct' ? (+dv).toFixed(1) + ' points' : fmtv(dv, 'int'));
         delta.style.color = dv === 0 ? 'var(--color-fg-muted)' : (good ? 'var(--color-ok)' : 'var(--color-bad)');
       }
       td.append(base, delta); tr.append(td);
@@ -2273,7 +2336,7 @@ dash.draw('yflagcards', (el) => {
     v.append(vy, vu, vm);
     const s = document.createElement('div'); s.className = 'cap muted';
     const ch = +r.change;
-    s.textContent = (ch > 0 ? '+' : '') + (r.unit === 'pct' ? ch.toFixed(1) + ' pts' : Math.round(ch)) + ' against the ' + r.baseline_days + '-day average · usual range ' + window.YF_VAL(r.usual_low, r.unit) + '–' + window.YF_VAL(r.usual_high, r.unit) + (r.same_day_last_week !== null && r.same_day_last_week !== undefined ? ' · same day last week ' + window.YF_VAL(r.same_day_last_week, r.unit) : '');
+    s.textContent = (ch > 0 ? '+' : '') + (r.unit === 'pct' ? ch.toFixed(1) + ' points' : Math.round(ch)) + ' against the ' + r.baseline_days + '-day average · usual range ' + window.YF_VAL(r.usual_low, r.unit) + '–' + window.YF_VAL(r.usual_high, r.unit) + (r.same_day_last_week !== null && r.same_day_last_week !== undefined ? ' · same day last week ' + window.YF_VAL(r.same_day_last_week, r.unit) : '');
     const mean = document.createElement('div'); mean.className = 'cap'; mean.textContent = 'What it measures: ' + r.meaning + ' (' + r.direction + ').';
     c.append(pill, m, v, s, mean);
     return c;
@@ -2616,6 +2679,15 @@ dash.draw('csegcards', (el) => {
   }));
 });
 
+// Whether the reschedule option depends on the app version: say it only when there is something to say.
+dash.draw('cversionnote', (el) => {
+  const d = dash.data('c_summary');
+  if (d.status !== 'ok') { el.textContent = ''; return; }
+  const n = +d.data[0].resched_on_1_2_18 || 0;
+  el.hidden = n === 0;
+  el.textContent = n === 0 ? '' : 'The app version is not what stops them: ' + BJ.fmt(n, 'int') + ' CSPs on the older 1.2.18 app also rescheduled in the last 30 days, so the option is there on both versions in use.';
+});
+
 dash.draw('cseglegend', (el) => {
   const d = dash.data('c_segments');
   if (d.status !== 'ok') { el.replaceChildren(); return; }
@@ -2688,7 +2760,7 @@ dash.loader('y_notes', { description: 'What CSPs typed for tasks due yesterday t
 // Clickable reason rows: a click opens what the reason means and, where CSPs typed a note, what they wrote.
 window.BJ_OPEN = window.BJ_OPEN || new Set();
 window.BJ_REASON_HELP = {
-  'No response before deadline': 'The CSP neither accepted nor declined the Booking FPN before its deadline (about 16 hours), so the system took it back (TIMEOUT_P41). The booking then goes to another CSP.',
+  'No response before deadline': 'The CSP neither accepted nor declined the Booking FPN before its deadline, so the system took it back (TIMEOUT_P41). The booking then goes to another CSP.',
   'FPN deadline passed': 'The CSP neither accepted nor declined the Booking FPN before its deadline, so the system took it back (TIMEOUT_P41).',
   'Timed out, task not moved': 'After accepting, the CSP did not move the task forward before its deadline, so the system closed it (CSP_NO_SHOW). Most of these sat for 3+ days first.',
   'System timeout, task not moved': 'After accepting, the CSP did not move the task forward before its deadline, so the system closed it (CSP_NO_SHOW). Most of these sat for 3+ days first.',
@@ -2803,7 +2875,7 @@ window.BJ_INFO_EXTRA = {
   'CSP took the task': 'The CSP took the task up: accepted the Booking FPN, or, in the older flow with no accept step, assigned a technician.',
   'Tasks that became an install': 'Installs as a share of all Booking FPNs sent. It is per task, so a booking that was sent to three CSPs and installed by the third counts as one install out of three tasks.',
   'Bookings installed, after any reassignment': 'The share of bookings (customers) that were installed by any CSP, counting each booking once however many CSPs it was sent to.',
-  'Median time from FPN to install': 'For installed tasks, the middle value of the time from the Booking FPN being sent to the install. Half took less, half took more.',
+  'Typical time from FPN to install': 'For installed tasks, the middle value (median) of the time from the Booking FPN being sent to the install. Half took less, half took more.',
   'Installed': 'The technician entered the customer\'s happy code (OTP) and it was verified. This is when the customer\'s internet is switched on, and it is the moment every install on this dashboard is counted.',
   'Selfie + Aadhaar done': 'The technician took the selfie that proves presence and completed the customer\'s Aadhaar KYC.',
   'Who acts': 'Who has to do something at this step: the system, the CSP, the technician or the customer.',
@@ -2852,7 +2924,7 @@ window.BJ_INFO_EXTRA = {
   'Metric': 'The number being compared in this row.',
   'Day before': 'The same number for the day before yesterday.',
   'Same day last week': 'The same number for the same weekday one week earlier.',
-  'Prev days': 'The average over the days before yesterday. Shares are pooled over the days, not averaged day by day.',
+  'Prev days': 'The average over the days before yesterday. A percentage is worked out over all those days together, not day by day.',
   'Period': 'The day, week (starting Monday) or month the row covers.',
   // Daily tracker: supposed to be installed yesterday
   'Installed early': 'Installed before the slot day.',
@@ -2870,7 +2942,7 @@ window.BJ_INFO_EXTRA = {
   'Tasks with a technician assigned': 'Tasks in this period that reached the "technician assigned" step.',
   'Installs on or before the slot day': 'Installs done on the day the customer picked, or earlier.',
   'Installs after the slot day (late)': 'Installs done after the day the customer picked.',
-  'Median time from technician assigned to install': 'For installed tasks, the middle value of the time from the technician being assigned to the install.',
+  'Typical time from technician assigned to install': 'For installed tasks, the middle value (median) of the time from the technician being assigned to the install. Half took less, half took more.',
   'Stopped at': 'The last step a task reached before it ended without an install.',
   'Total': 'All tasks in the row, across the time columns.',
   'Technician assigned, not at home': 'A technician was assigned, but arrival at the customer\'s home was never marked.',

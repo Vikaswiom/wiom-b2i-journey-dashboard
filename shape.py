@@ -47,6 +47,8 @@ rest_b=c['a']-sum(b['bookings'] for b in bookings); rest_i=c['b']-sum(b['install
 bookings.append(dict(csps_tried='5+',bookings=rest_b,installed=rest_i))
 for b in bookings:b['install_pct']=r1(100*b['installed']/b['bookings'])
 fpnresp=[]
+# shown = tapped, dismissed or seen (an FPN that was tapped was on the screen, even when the app sent no fpn_delivered event)
+_shown=sum(r['n'] for r in S['fpn']['rows'] if r['grp'][0]!='d'); fpn['fpn_rendered']=_shown; fpn['fpn_rendered_pct']=r1(100*_shown/T); summary['fpn_rendered_pct']=fpn['fpn_rendered_pct']
 lab={'a':'Tapped the FPN','b':'Dismissed the FPN','c':'Saw FPN, no tap','d':'FPN never shown'}
 for r in S['fpn']['rows']:
     fpnresp.append(dict(fpn_response=lab[r['grp'][0]],tasks=r['n'],accepted=r['acc'],declined=r['dec'],no_response=r['noact'],installed=r['act'],

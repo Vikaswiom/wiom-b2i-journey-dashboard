@@ -444,7 +444,7 @@ dash.draw('impact-rows', (el) => {
       `${P(ra.removed_pct)} of installs that had a technician were cancelled by the system since the release, against ${P(rb.removed_pct)} before. The target is 5%.`]);
   } else {
     items.push(['mut', 'Too early', 'Installs cancelled by the system: too early to count',
-      `The system cancels an install 3 days after its install day if nobody acts, so the first full count needs installs that are 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%. For an early sign on late installs only, see question 5 in the CSP behaviour part below.`]);
+      `The system cancels an install on the fourth day after its install day if nobody acts, so the first full count needs installs that are 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%. For an early sign on late installs only, see question 5 in the CSP behaviour part below.`]);
   }
   if (!(go.nudge_records > 0)) items.push(['off', 'Not live', 'The 11 AM reminder is not going out yet',
     'No reminder has gone out since the release; the backend team has to switch it on (GROW-296). Everything above comes from the sheet alone.']);
@@ -699,7 +699,7 @@ dash.draw('beh-final', (el) => {
   const B = G298.beh(el); if (!B) return;
   const c = G298.C(), P0 = G298.P0;
   const fb = B.get('final.before'), fa = B.get('final.after_all');
-  if (!fa.n) { G298.say(el, 'No late install since the release has reached its end yet (3 days after the install day).', 'g-empty'); return; }
+  if (!fa.n) { G298.say(el, 'No late install since the release has reached its end yet (the fourth day after the install day).', 'g-empty'); return; }
   const zr = G298.z(fb.removed, fb.n, fa.removed, fa.n), zi = G298.z(fb.installed, fb.n, fa.installed, fa.n), good = Math.abs(zr) >= 1.96 && zr < 0;
   G298.answer(el, good ? 'More end by the CSP’s own decision, fewer are left untouched.' : 'They end much as they did before.',
     `Before, ${P0(fb.removed_pct)} of late installs sat with no action until the system cancelled them; now ${P0(fa.removed_pct)} do. CSPs drop more of them themselves (${P0(fb.dropped_pct)} before, ${P0(fa.dropped_pct)} now). The share that gets installed is ${Math.abs(zi) >= 1.96 ? (zi > 0 ? 'higher' : 'lower') : 'about the same'}: ${P0(fa.installed_pct)} now, ${P0(fb.installed_pct)} before.`);
