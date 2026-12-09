@@ -324,11 +324,11 @@ dash.calc('pre_post_rows', {
       ['ticket_days', 'n', 'Late installs the CSP had to answer', 'count', 'An install is late when its day has passed, a technician is assigned and the work has not started. Each one is counted once for every day it stays late, up to 3 days.'],
       ['ticket_days', 'csps', 'CSPs who had these late installs', 'csps', ''],
       ['ticket_days', 'opened', 'CSP opened the ticket that day', null, 'Someone at the CSP looked at the late install in the app.'],
-      ['ticket_days', 'called', 'CSP called the customer from the app', null, 'Someone at the CSP called the customer through the app that day.'],
-      ['ticket_days', 'sheet', 'The new sheet appeared on the ticket', 'new', 'The sheet asks the CSP to say “install today” or close the ticket. Only the new app has it.'],
-      ['ticket_days', 'answered', 'CSP gave an answer by 9 AM the next morning', null, 'Said “install today”, closed the ticket, or started the install. This is the number the release is meant to raise.'],
+      ['ticket_days', 'called', 'CSP called the customer from the app', null, 'After the install became late: someone at the CSP called this customer through the app on that late day. Calls made on or before the install day are not counted.'],
+      ['ticket_days', 'sheet', 'The new sheet appeared on the ticket', 'new', 'The sheet asks the CSP to say “install today” or drop the ticket. Only the new app has it.'],
+      ['ticket_days', 'answered', 'CSP gave an answer by 9 AM the next morning', null, 'Said “install today”, dropped the ticket, or started the install. This is the number the release is meant to raise.'],
       ['ticket_days', 'said_today', 'CSP said “install today”', 'new', 'Tapped “install today” on the new sheet.'],
-      ['ticket_days', 'csp_closed', 'CSP closed the ticket', null, 'The CSP cancelled it or reported that the install failed, instead of leaving it open.'],
+      ['ticket_days', 'csp_closed', 'CSP dropped from the drilldown', null, 'From the ticket’s drilldown, the CSP cancelled it or reported that the install failed, instead of leaving it open.'],
       ['ticket_days', 'installed_same_day', 'Install finished that same day', null, 'The late install was completed on the day it was counted.'],
     ];
     return defs.map(([block, key, label, kind, help]) => {

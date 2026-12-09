@@ -428,8 +428,8 @@ dash.draw('impact-rows', (el) => {
       up ? (twice ? 'CSPs answer about twice as many late installs' : 'CSPs answer more late installs') : 'No clear change in answers yet',
       `When an install ran late, CSPs on the new app gave an answer by the next morning on ${P(ans.after_pct)} of them, against ${P(ans.before_pct)} before the release. The goal is every one.`]);
     const said = +after.said_today || 0, kept = said ? Math.round((+after.said_today_kept || 0) / said * 100) : null;
-    items.push(['off', 'Watch', 'More late installs are closed by the CSP, and “install today” is often not kept',
-      `CSPs closed ${P(clo.after_pct)} of late installs themselves, against ${P(clo.before_pct)} before.` + (said ? ` They said “install today” ${N(said)} times, and ${kept}% of those were installed that day.` : '')]);
+    items.push(['off', 'Watch', 'More late installs are dropped by the CSP, and “install today” is often not kept',
+      `CSPs dropped ${P(clo.after_pct)} of late installs from the drilldown, against ${P(clo.before_pct)} before.` + (said ? ` They said “install today” ${N(said)} times, and ${kept}% of those were installed that day.` : '')]);
     const iu = clear(ins) && ins.change_pts > 0, idn = clear(ins) && ins.change_pts < 0;
     items.push([iu ? 'on' : 'off', iu ? 'Working' : idn ? 'Watch' : 'Not yet',
       iu ? 'More late installs are finished the same day' : idn ? 'Fewer late installs are finished the same day' : 'Installs have not clearly moved',
