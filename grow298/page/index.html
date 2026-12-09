@@ -54,6 +54,15 @@
 .g-pp tr.key td{font-weight:var(--cds-font-weight-medium)}
 .g-pp-clear{color:var(--color-fg);white-space:nowrap}
 .g-pp-muted{color:var(--color-fg-muted);white-space:nowrap}
+.g-pp td{vertical-align:top}
+.g-pp td.g-pp-m{min-width:16em;max-width:34em}
+.g-pp-sub{color:var(--color-fg-muted);font-weight:400;font-size:12px;line-height:1.4;white-space:normal;margin-top:1px}
+.g-pp td.g-num .g-pp-sub{white-space:nowrap}
+.g-pp tr.g-pp-h td:first-child{text-transform:none;letter-spacing:0;font-size:var(--cds-font-size-caption);color:var(--color-fg)}
+.g-pp-rules{margin:0 0 var(--cds-gap-md);font-size:var(--cds-font-size-caption)}
+.g-pp-rules summary{font-weight:400;color:var(--color-fg-muted)}
+.g-pp-rules ul{margin-top:var(--cds-gap-sm)}
+@media (max-width:520px){.g-pp td.g-pp-m{min-width:11em}}
 .g-pill.mut{color:var(--color-fg-muted)}
 .g-grid3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .g-means{font-size:var(--cds-font-size-caption);line-height:1.5;border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-sm);margin-top:var(--cds-gap-xs)}
@@ -69,13 +78,13 @@
   <h1>Missed-slot sheet · install-today answer (GROW-298)</h1>
   <p class="g-sub">CSP app 1.2.25 (version code 154), released 3 Dec 2026 at 6 PM IST · <a href="https://linear.app/wiom-reset/issue/GROW-298" target="_blank" rel="noopener">GROW-298</a> (app) + <a href="https://linear.app/wiom-reset/issue/GROW-296" target="_blank" rel="noopener">GROW-296</a> (backend) · Before = 19 Nov – 2 Dec, after = from 4 Dec (3 Dec, the release day, is in neither) · All days in IST · Data updated <span data-asof>—</span></p>
   <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25 so far. TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
-  <p class="g-take" data-when="live" hidden><b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25. Since 4 Dec, CSPs on the new app answered <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of missed slot days within a day, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs in the two weeks before. The goal is every missed slot day answered within a day.</p>
+  <p class="g-take" data-when="live" hidden><b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25. Since 4 Dec, when an install ran late, CSPs on the new app gave an answer by the next morning on <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of them, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs in the two weeks before. The goal is an answer on every late install.</p>
 </header>
 
 <section class="g-sec g-card" id="impact">
   <h2>Impact so far</h2>
   <div class="dash-skeleton" data-draw="impact-rows"><p class="g-note">Loading…</p></div>
-  <p class="g-note">Written from the live numbers in “Before vs after” below, so it changes as days are added. “Still within chance” means the gap is not yet larger than normal day-to-day variation.</p>
+  <p class="g-note">A late install is one whose install day has passed with a technician assigned and no work started; it is counted once for each day it stays late. Written from the live numbers in “Before vs after” below, so it changes as days are added. “Still within chance” means the gap is not yet larger than normal day-to-day variation.</p>
 </section>
 
 <section class="g-sec" id="rollout">
@@ -85,24 +94,27 @@
 </section>
 
 <section class="g-sec g-card" id="pre-post">
-  <h2>Before vs after, for CSPs on app 1.2.25 or newer</h2>
-  <p class="g-take">CSPs on the new app answered <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of missed slot days within a day, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs before the release. <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> were installed the same day, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> before.</p>
+  <h2>Before vs after, for CSPs on the new app (1.2.25 or newer)</h2>
+  <p class="g-take">When an install ran late, CSPs on the new app gave an answer by the next morning on <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of them, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs before the release. <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> were finished that same day, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> before.</p>
+  <p class="g-note">A <b>late install</b> is one whose install day has passed with a technician assigned and no work started. The table compares the same CSPs before and after they got the new app, and counts each late install once for every day it stays late.</p>
+  <details class="g-defs g-pp-rules"><summary>Exact counting rules</summary>
   <ul class="g-list g-note">
     <li><b>Who:</b> only CSPs whose owner or manager is on 1.2.25 or newer. “Before” is the same CSPs before they updated.</li>
-    <li><b>What one row counts:</b> one ticket on one missed day, not one CSP. If the slot day is T, the missed days are T+1, T+2 and T+3, as long as the ticket still has only a technician assigned. A ticket that stays unanswered for all three days is counted three times. A CSP with four such tickets on one day is counted four times.</li>
-    <li><b>Answered by next 9 AM:</b> the CSP said “install today”, closed the task, or started the install before 9 AM on the following day. For the first missed day (T+1) the cut-off is 9 AM on T+2; for T+2 it is 9 AM on T+3. 9 AM is when the next missed-slot line is written on the ticket.</li>
+    <li><b>What one late install is:</b> one ticket on one missed day, not one CSP. If the slot day is T, the missed days are T+1, T+2 and T+3, as long as the ticket still has only a technician assigned. A ticket that stays unanswered for all three days is counted three times. A CSP with four such tickets on one day is counted four times.</li>
+    <li><b>Gave an answer by 9 AM the next morning:</b> the CSP said “install today”, closed the task, or started the install before 9 AM on the following day. For the first missed day (T+1) the cut-off is 9 AM on T+2; for T+2 it is 9 AM on T+3. 9 AM is when the next missed-slot line is written on the ticket.</li>
     <li><b>Periods:</b> before = 19 Nov – 2 Dec, after = from 4 Dec on days the CSP was already on the new app, finished days only. 3 Dec, the release day, is in neither.</li>
   </ul>
+  </details>
   <div class="g-tw"><table class="g-table g-pp" id="pre-post-table">
-    <thead><tr><th>Metric</th><th class="g-num">Before</th><th class="g-num">After</th><th class="g-num">Change</th><th>Read</th></tr></thead>
+    <thead><tr><th>What we measure</th><th class="g-num">Before the release</th><th class="g-num">After the release</th><th class="g-num">Change</th><th>Is the change real?</th></tr></thead>
     <tbody data-draw="prepost-rows"></tbody>
   </table></div>
-  <p class="g-note">Shares are of the first row. “Clear change” means the gap is larger than chance alone would explain (95% level); “No clear change yet” means it could still be noise. Closed by the CSP = the CSP reported the install failed or cancelled it. Ticket opened and customer called count anyone at the CSP.</p>
+  <p class="g-note">Each percentage is a share of the late installs in the first row; the small line under it gives the count. “Clearly higher” means the gap is too large to be chance (95% level). “Too early to say” means it could still be normal day-to-day variation.</p>
 </section>
 
 <section class="g-sec" id="outcome">
   <h2>Outcome</h2>
-  <p class="g-note">A missed slot day is a day (+1, +2 or +3 after the slot day) on which an install task is still at Technician Assigned. It counts as answered if, by 9 AM the next day, the CSP said “install today”, cancelled, or started the install. “After” figures use finished days only.</p>
+  <p class="g-note">The sections from here down use the team’s term “missed slot day” for what is called a late install above. A missed slot day is a day (+1, +2 or +3 after the slot day) on which an install task is still at Technician Assigned. It counts as answered if, by 9 AM the next day, the CSP said “install today”, cancelled, or started the install. “After” figures use finished days only.</p>
   <div class="g-grid">
     <div class="g-card" id="kpi-answered">
       <h3>Missed slot days answered within a day, all CSPs</h3>
@@ -286,6 +298,7 @@
 <details class="g-defs" id="definitions">
   <summary>Definitions and data notes</summary>
   <dl>
+    <dt>Late install</dt><dd>The plain name used in the top sections for one missed slot day of one ticket (below). A ticket that stays late for three days counts as three.</dd>
     <dt>Missed slot day (eligible)</dt><dd>An install task, with a technician assigned on or before its slot day, that is still at Technician Assigned at the start of IST day +1, +2 or +3 after the slot day. Same as GROW-296’s eligible ticket, counted once per day. The slot day is the task’s current slot.</dd>
     <dt>Answered within a day</dt><dd>By 9 AM IST the next day: an INSTALL_TODAY_CONFIRMED line in the TAS install attention log, a cancel or failure reported by the CSP, or the install started (arrived at site or later). Technician changes or “customer asked another day” alone do not count.</dd>
     <dt>Kept</dt><dd>“Install today” answer, and the task reached Rating Pending / Connection Active the same IST day.</dd>

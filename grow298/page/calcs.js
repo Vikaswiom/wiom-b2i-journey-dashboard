@@ -316,24 +316,24 @@ dash.calc('updated_csps_top', {
 dash.calc('pre_post_rows', {
   inputs: ['pre_post'],
   title: 'Before vs after, CSPs on app 1.2.25 or newer',
-  description: 'Only CSPs whose owner or manager is on CSP app 1.2.25+. Counted per ticket per missed day (day +1, +2, +3 after the slot day), not per CSP. Before = 19 Nov - 2 Dec at the same CSPs, after = from 4 Dec at CSPs already updated that day, finished days only. Answered by next 9 AM = by 09:00 on the day after the missed day. Read = two-proportion test at 95%.',
+  description: 'Only CSPs whose owner or manager is on CSP app 1.2.25+. A late install = one ticket on one missed day. Counted per ticket per missed day (day +1, +2, +3 after the slot day), not per CSP. Before = 19 Nov - 2 Dec at the same CSPs, after = from 4 Dec at CSPs already updated that day, finished days only. Answered by next 9 AM = by 09:00 on the day after the missed day. Read = two-proportion test at 95%.',
   fn: (pre_post) => {
     const get = (block, period) => pre_post.find((r) => r.block === block && r.period === period) || {};
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
     const defs = [
-      ['ticket_days', 'n', 'Tickets × missed days', 'count'],
-      ['ticket_days', 'csps', 'CSPs these tickets belong to', 'csps'],
-      ['ticket_days', 'opened', 'Ticket opened that day'],
-      ['ticket_days', 'called', 'Customer called from the app'],
-      ['ticket_days', 'sheet', 'Missed-slot sheet shown', 'new'],
-      ['ticket_days', 'answered', 'Answered by next 9 AM'],
-      ['ticket_days', 'said_today', 'Said “install today”', 'new'],
-      ['ticket_days', 'csp_closed', 'Closed by the CSP'],
-      ['ticket_days', 'installed_same_day', 'Installed the same day'],
+      ['ticket_days', 'n', 'Late installs the CSP had to answer', 'count', 'An install is late when its day has passed, a technician is assigned and the work has not started. Each one is counted once for every day it stays late, up to 3 days.'],
+      ['ticket_days', 'csps', 'CSPs who had these late installs', 'csps', ''],
+      ['ticket_days', 'opened', 'CSP opened the ticket that day', null, 'Someone at the CSP looked at the late install in the app.'],
+      ['ticket_days', 'called', 'CSP called the customer from the app', null, 'Someone at the CSP called the customer through the app that day.'],
+      ['ticket_days', 'sheet', 'The new sheet appeared on the ticket', 'new', 'The sheet asks the CSP to say “install today” or close the ticket. Only the new app has it.'],
+      ['ticket_days', 'answered', 'CSP gave an answer by 9 AM the next morning', null, 'Said “install today”, closed the ticket, or started the install. This is the number the release is meant to raise.'],
+      ['ticket_days', 'said_today', 'CSP said “install today”', 'new', 'Tapped “install today” on the new sheet.'],
+      ['ticket_days', 'csp_closed', 'CSP closed the ticket', null, 'The CSP cancelled it or reported that the install failed, instead of leaving it open.'],
+      ['ticket_days', 'installed_same_day', 'Install finished that same day', null, 'The late install was completed on the day it was counted.'],
     ];
-    return defs.map(([block, key, label, kind]) => {
+    return defs.map(([block, key, label, kind, help]) => {
       const b = get(block, 'before'), a = get(block, 'after');
-      const row = {id: block + '.' + key, block, key, label, kind: kind || 'pct',
+      const row = {id: block + '.' + key, block, key, label, help: help || '', kind: kind || 'pct',
         before_n: +b.n || 0, after_n: +a.n || 0, before_days: +b.days || 0, after_days: +a.days || 0,
         before_first: b.first_day || null, before_last: b.last_day || null, after_first: a.first_day || null, after_last: a.last_day || null,
         before_csps: +b.csps || 0, after_csps: +a.csps || 0};
