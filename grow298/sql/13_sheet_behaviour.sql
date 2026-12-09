@@ -9,8 +9,10 @@
 --   exposure_ticket  tickets by how many days the sheet showed on them (grp 1 / 2 / 3); n = tickets.
 --   practice      CSPs that saw the sheet on 2+ different days: their first sheet day vs their later days.
 --   promise       every "install today" answer, by what then happened to the ticket; n = answers.
---   final         late tickets by how they ended. Before = tickets with slot day <= 29 Nov. After = tickets with a late day
---                 after the release whose removal time (slot day + 4) has passed; split by what the CSP did.
+--   final         late tickets by how they ended. Only tickets that were late on their first late day (T+1) inside the window,
+--                 so both groups see all three late days: before = slot day 18 - 29 Nov, after = slot day from 3 Dec whose
+--                 removal time (slot day + 4) has passed; split by what the CSP did. (Counting tickets that enter only on
+--                 day +2 or +3 would over-count the ones that end removed.)
 --   ontime, ontime_day  install tasks with a technician assigned on or before the slot day and still alive that morning:
 --                 installed on or before the slot day (on_time), still not started the next morning (late), ended that day
 --                 (ended_day), started but not finished (started). before = slot days 19 Nov - 2 Dec, after = from 5 Dec.
@@ -78,7 +80,7 @@ s0 AS (SELECT r.*, DENSE_RANK() OVER (PARTITION BY csp_id ORDER BY d) nth FROM r
 s AS (SELECT s0.*, MAX(nth) OVER (PARTITION BY csp_id) ndays FROM s0),
 tk AS (
   SELECT ec, MAX(IFF(period='after',1,0)) has_after, MAX(IFF(period='after' AND resp='said_today',1,0)) said,
-    MAX(IFF(period='after' AND sheet,1,0)) saw, COUNT_IF(period='after' AND sheet) sheet_days,
+    MAX(IFF(period='after' AND sheet,1,0)) saw, COUNT_IF(period='after' AND sheet) sheet_days, MAX(IFF(d = DATEADD(day,1,sd),1,0)) late_d1,
     ANY_VALUE(sd) sd, ANY_VALUE(t_inst) t_inst, ANY_VALUE(t_end) t_end, ANY_VALUE(end_actor) end_actor
   FROM r GROUP BY 1),
 fin AS (
@@ -86,7 +88,8 @@ fin AS (
     CASE WHEN t_inst IS NOT NULL THEN 'installed' WHEN t_end IS NULL THEN 'open' WHEN end_actor='CSP' THEN 'dropped'
          WHEN end_actor='CUSTOMER' THEN 'customer' ELSE 'removed' END o
   FROM tk CROSS JOIN now_ist
-  WHERE (has_after=0 AND sd <= '2026-11-29') OR (has_after=1 AND DATEADD(day,4,sd) <= now_ist.n::DATE)),
+  WHERE late_d1 = 1 AND ((has_after=0 AND sd BETWEEN '2026-11-18' AND '2026-11-29')
+      OR (has_after=1 AND sd >= '2026-12-03' AND DATEADD(day,4,sd) <= now_ist.n::DATE))),
 due AS (
   SELECT x.csp_id, x.sd,
     CASE WHEN x.t_inst::DATE <= x.sd THEN 'on_time'

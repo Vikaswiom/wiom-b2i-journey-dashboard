@@ -223,9 +223,9 @@ dash.calc('feature_funnel_steps', {
 dash.calc('feature_compare', {
   inputs: ['feature_funnel'],
   title: 'Updated vs not-updated CSPs since the release',
-  description: 'Missed slot days since 3 Dec 2026, finished days only (next 9 AM passed): share answered by 9 AM next day and share installed the same day, at CSPs on 1.2.25 vs CSPs not updated yet.',
+  description: 'Missed slot days from 4 Dec 2026 (3 Dec, the release day, is left out as everywhere on the page), finished days only (next 9 AM passed): share answered by 9 AM next day and share installed the same day, at CSPs on 1.2.25 vs CSPs not updated yet.',
   fn: (feature_funnel) => {
-    const s = (k) => feature_funnel.filter((r) => r.status === 'final').reduce((a, r) => a + (+r[k] || 0), 0);
+    const s = (k) => feature_funnel.filter((r) => r.status === 'final' && r.day >= '2026-12-04').reduce((a, r) => a + (+r[k] || 0), 0);
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
     return [
       {group: 'updated', label: 'CSPs on 1.2.25', ticket_days: s('upd_eligible'), answered_pct: pct(s('upd_answered'), s('upd_eligible')), installed_same_day_pct: pct(s('upd_installed_same_day'), s('upd_eligible'))},
@@ -383,15 +383,15 @@ dash.calc('rollout', {
 dash.calc('behaviour', {
   inputs: ['sheet_behaviour'],
   title: 'How CSPs behave with the missed-slot sheet',
-  description: 'CSPs on app 1.2.25+. One row per block and group, with counts and shares of n. response / response_day / practice: first thing the CSP did on a late install by 9 AM next day (said "install today", dropped the ticket, started the install, no answer); answered = the first three. exposure_csp: CSPs by number of late installs that showed them the sheet. exposure_ticket: tickets by number of days the sheet showed. promise: every "install today" answer by what then happened. final: late tickets by how they ended (before = slot day up to 29 Nov; after = removal time passed). ontime / ontime_day: installs due on a slot day with a technician assigned, by whether they were finished that day.',
+  description: 'CSPs on app 1.2.25+. One row per block and group, with counts and shares of n. response / response_day / practice: first thing the CSP did on a late install by 9 AM next day (said "install today", dropped the ticket, started the install, no answer); answered = the first three. exposure_csp: CSPs by number of late installs that showed them the sheet. exposure_ticket: tickets by number of days the sheet showed. promise: every "install today" answer by what then happened. final: late tickets by how they ended, only tickets late on the morning after their install day (before = install day 18 - 29 Nov; after = install day from 3 Dec, removal time passed). ontime / ontime_day: installs due on a slot day with a technician assigned, by whether they were finished that day.',
   fn: (rows) => rows.map((r) => {
-    const n = +r.n || 0, pct = (a) => (n ? Math.round((+a || 0) / n * 1000) / 10 : null);
+    const n = +r.n || 0, pct = (a) => (n ? (+a || 0) / n * 100 : null);   // not rounded here, so a whole-percent label never rounds twice
     const o = {id: r.block + '.' + r.grp, block: r.block, grp: String(r.grp), n, csps: r.csps == null ? null : +r.csps};
     for (const k of ['said', 'dropped', 'started', 'no_answer', 'closed_sheet', 'inst_today', 'installed', 'removed', 'customer', 'still_open', 'on_time', 'late', 'ended_day']) {
       if (r[k] == null) continue;
       o[k] = +r[k]; o[k + '_pct'] = pct(r[k]);
     }
-    if (r.kept != null) { o.kept = +r.kept; o.kept_pct = o.said ? Math.round(o.kept / o.said * 1000) / 10 : null; }
+    if (r.kept != null) { o.kept = +r.kept; o.kept_pct = o.said ? o.kept / o.said * 100 : null; }
     if (r.views != null) o.views = +r.views;
     if (o.said != null && o.started != null && o.dropped != null) { o.answered = o.said + o.dropped + o.started; o.answered_pct = pct(o.answered); }
     return o;

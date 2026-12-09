@@ -59,7 +59,7 @@ window.G298 = (() => {
           .attr('height', Math.max(0, y(acc) - y(acc + val))).style('fill', s.color).style('opacity', o.muted && o.muted(r) ? 0.4 : 1);
         acc += val;
       }
-      if (o.top && xs.bandwidth() >= 26) {
+      if (o.top && xs.bandwidth() >= (o.topMin || 26)) {
         const lbl = o.top(r);
         if (lbl) g.append('text').attr('class', 'g-top').attr('x', xs(r[o.x]) + xs.bandwidth() / 2).attr('y', y(acc) - 4).attr('text-anchor', 'middle').text(lbl);
       }
@@ -417,6 +417,8 @@ dash.draw('impact-rows', (el) => {
   const rem = (p) => dash.data('removal_summary').data.find((r) => r.period === p) || {};
   const P = (v) => G298.fmt(v, 'pct'), P0 = G298.P0, N = (v) => G298.fmt(v);
   const clear = (r) => r.read === 'Clear change';
+  // whole percents straight from the counts, so they are rounded once
+  const pa = (r) => (r.after_n ? r.after_count / r.after_n * 100 : null), pb = (r) => (r.before_n ? r.before_count / r.before_n * 100 : null);
   const items = [];
   const ans = row('answered'), clo = row('csp_closed'), ins = row('installed_same_day'), n = row('n');
   if (!n.after_count) {
@@ -426,14 +428,14 @@ dash.draw('impact-rows', (el) => {
     const twice = ans.before_pct && ans.after_pct / ans.before_pct >= 1.8;
     items.push([up ? 'on' : 'off', up ? 'Working' : 'Not yet',
       up ? (twice ? 'CSPs now answer about twice as many late installs' : 'CSPs now answer more late installs') : 'CSPs are not answering more late installs yet',
-      `${P0(ans.after_pct)} of late installs get an answer by the next morning, against ${P0(ans.before_pct)} before the release. The goal is an answer on every one.`]);
+      `${P0(pa(ans))} of late installs get an answer by the next morning, against ${P0(pb(ans))} before the release. The goal is an answer on every one.`]);
     const said = +after.said_today || 0, kept = +after.said_today_kept || 0;
     items.push(['off', 'Watch', 'More late installs are dropped, and many promises are not kept',
-      `CSPs now drop ${P0(clo.after_pct)} of late installs, against ${P0(clo.before_pct)} before.` + (said ? ` They promised “install today” ${N(said)} times and installed ${N(kept)} of those the same day.` : '')]);
+      `CSPs now drop ${P0(pa(clo))} of late installs, against ${P0(pb(clo))} before.` + (said ? ` They promised “install today” ${N(said)} times and installed ${N(kept)} of those the same day.` : '')]);
     const iu = clear(ins) && ins.change_pts > 0, idn = clear(ins) && ins.change_pts < 0;
     items.push([iu ? 'on' : 'off', iu ? 'Working' : idn ? 'Watch' : 'Not yet',
       iu ? 'More late installs get installed the same day' : idn ? 'Fewer late installs get installed the same day' : 'Late installs are not getting installed more often yet',
-      `${P0(ins.after_pct)} of late installs were installed that same day, against ${P0(ins.before_pct)} before.` + (clear(ins) ? '' : ' That gap is small enough to be chance.')]);
+      `${P0(pa(ins))} of late installs were installed that same day, against ${P0(pb(ins))} before.` + (clear(ins) ? '' : ' That gap is small enough to be chance.')]);
   }
   const ra = rem('after'), rb = rem('before');
   if (ra.days && ra.removed_pct != null) {
@@ -442,7 +444,7 @@ dash.draw('impact-rows', (el) => {
       `${P(ra.removed_pct)} of installs that had a technician were cancelled by the system since the release, against ${P(rb.removed_pct)} before. The target is 5%.`]);
   } else {
     items.push(['mut', 'Too early', 'Installs cancelled by the system: too early to count',
-      `The system cancels an install 3 days after its install day if nobody acts, so the first full count needs installs that are 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%.`]);
+      `The system cancels an install 3 days after its install day if nobody acts, so the first full count needs installs that are 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%. For an early sign on late installs only, see question 5 in the CSP behaviour part below.`]);
   }
   if (!(go.nudge_records > 0)) items.push(['off', 'Not live', 'The 11 AM reminder is not going out yet',
     'No reminder has gone out since the release; the backend team has to switch it on (GROW-296). Everything above comes from the sheet alone.']);
@@ -616,7 +618,10 @@ dash.draw('beh-response', (el) => {
     Object.assign({label: 'The sheet did not pop up', unit: 'late installs'}, ns),
     Object.assign({label: 'Before the release, when there was no sheet', unit: 'late installs'}, bf),
   ], G298.RESP(c));
-  G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day.', 'g-note');
+  const ppc = dash.data('pre_post_rows'), cl = ppc.status === 'ok' ? (ppc.data.find((r) => r.id === 'ticket_days.csp_closed') || {}).after_count : null;
+  const both = cl == null ? 0 : cl - (sh.dropped || 0) - (ns.dropped || 0);
+  G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day.'
+    + (both > 0 ? ` Each late install is counted once, under the first of these. ${G298.fmt(both)} were promised and then dropped by the next morning; they count as a promise here and as dropped in the table above, which is why that table shows more drops.` : ''), 'g-note');
 });
 
 // 2. Day by day, when the sheet popped up
@@ -700,7 +705,7 @@ dash.draw('beh-final', (el) => {
     `Before, ${P0(fb.removed_pct)} of late installs sat with no action until the system cancelled them; now ${P0(fa.removed_pct)} do. CSPs drop more of them themselves (${P0(fb.dropped_pct)} before, ${P0(fa.dropped_pct)} now). The share that gets installed is ${Math.abs(zi) >= 1.96 ? (zi > 0 ? 'higher' : 'lower') : 'about the same'}: ${P0(fa.installed_pct)} now, ${P0(fb.installed_pct)} before.`);
   const bar = (id, label) => Object.assign({label, unit: 'late installs'}, B.get('final.' + id));
   G298.split(el, [bar('before', 'Before the release'), bar('after_all', 'After the release')], G298.ENDS(c));
-  G298.say(el, 'Counted once per install, after it has ended or its 3 late days are over. The system cancels a late install on the 4th day if nobody has acted.', 'g-note');
+  G298.say(el, 'Counted once per install that was still late the morning after its install day, after it has ended or its 3 late days are over. The system cancels a late install on the 4th day if nobody has acted. Before = install days 18 – 29 Nov; after = install days from 3 Dec.', 'g-note');
 });
 
 // 6. Does the CSP's response change how it ends?
@@ -765,11 +770,11 @@ dash.draw('beh-ontime', (el) => {
   const box = document.createElement('div'); box.className = 'g-chart'; el.appendChild(box);
   const rows = B.of('ontime_day').slice().sort((a, b) => a.grp.localeCompare(b.grp));
   G298.bars(box, {
-    rows, x: 'grp', share: true, mt: 38, height: 250, aria: 'Per install day: installs planned for that day at CSPs on the new app, by whether they were done that day; the share done on the day is printed on each bar',
+    rows, x: 'grp', share: true, mt: 38, height: 250, topMin: 15, aria: 'Per install day: installs planned for that day at CSPs on the new app, by whether they were done that day; the share done on the day is printed on each bar',
     series: [{key: 'on_time', color: c.c}, {key: 'started', color: c.d}, {key: 'ended_day', color: c.b}, {key: 'late', color: c.e}],
-    top: (r) => Math.round(r.on_time_pct) + '%',
+    top: (r) => String(Math.round(r.on_time_pct)),
     tip: (r) => [['Installs planned for that day', G298.fmt(r.n)], ['Done that day', G298.fmt(r.on_time) + ' (' + P0(r.on_time_pct) + ')'], ['Started, not finished', G298.fmt(r.started)],
       ['Dropped or cancelled that day', G298.fmt(r.ended_day) + ' (' + P0(r.ended_day_pct) + ')'], ['Went late', G298.fmt(r.late) + ' (' + P0(r.late_pct) + ')']],
   });
-  G298.say(el, `The number on top of each bar is the share done on the install day. The dotted line is the release. Counted for installs that had a technician assigned for that day (${G298.fmt(ob.n)} before, ${G298.fmt(oa.n)} after). Almost every CSP is on the new app now, so there is no other group to compare with; this dip cannot be blamed on the sheet.`, 'g-note');
+  G298.say(el, `The number on top of each bar is the percentage done on the install day (shown when the screen is wide enough). The dotted line is the release. Counted for installs that had a technician assigned for that day (${G298.fmt(ob.n)} before, ${G298.fmt(oa.n)} after). Almost every CSP is on the new app now, so there is no other group to compare with; this dip cannot be blamed on the sheet.`, 'g-note');
 });

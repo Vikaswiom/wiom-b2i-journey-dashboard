@@ -188,9 +188,9 @@
       <div class="g-note">All CSPs on any app version, so a little lower than the figure for CSPs on the new app · from 4 Dec · before: <span data-draw="num" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</span> of <span data-draw="num" data-source="answered_summary" data-field="before_eligible" data-where="days_pending=all" data-fmt="int">—</span> · goal: all of them</div>
     </div>
     <div class="g-card" id="kpi-kept">
-      <h3>“Install today” answers kept</h3>
+      <h3>“Install today” answers kept, all CSPs</h3>
       <div class="g-big" data-draw="num" data-source="answered_summary" data-field="after_kept_pct" data-where="days_pending=all" data-fmt="pct">—</div>
-      <div class="g-note">Installed the same day, of <span data-draw="num" data-source="answered_summary" data-field="after_confirmed" data-where="days_pending=all" data-fmt="int">—</span> “install today” answers since 4 Dec</div>
+      <div class="g-note">Installed the same day, of <span data-draw="num" data-source="answered_summary" data-field="after_confirmed" data-where="days_pending=all" data-fmt="int">—</span> “install today” answers since 4 Dec at all CSPs. The parts above count only CSPs whose owner or manager is on the new app, so they show a few fewer.</div>
     </div>
     <div class="g-card" id="kpi-removed">
       <h3>Tasks removed after technician assigned</h3>
@@ -271,7 +271,7 @@
     <p class="g-note" data-when="notlive">Steps 3–6 stay at zero until GROW-296 is on: the sheet appears only on tickets where the backend offers “install today”.</p>
     <div class="g-funnel dash-skeleton" data-draw="funnel-steps"></div>
     <div class="g-tw"><table class="g-table" id="compare-table">
-      <thead><tr><th>Missed slot days since 3 Dec (finished days)</th><th class="g-num">Ticket-days</th><th class="g-num">Answered by next 9 AM</th><th class="g-num">Installed same day</th></tr></thead>
+      <thead><tr><th>Missed slot days from 4 Dec (finished days)</th><th class="g-num">Ticket-days</th><th class="g-num">Answered by next 9 AM</th><th class="g-num">Installed same day</th></tr></thead>
       <tbody data-draw="compare-rows"></tbody>
     </table></div>
   </section>
@@ -364,7 +364,7 @@
 <details class="g-defs" id="definitions">
   <summary>Definitions and data notes</summary>
   <dl>
-    <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, dropped the ticket (cancelled or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket once it has ended or its 3 late days are over (before = install day up to 29 Nov). Due on a day = technician assigned by the install day and the task still alive that morning; finished that day = installed on or before the install day; went late = not started by the next morning.</dd>
+    <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, dropped the ticket (cancelled or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket that was still late the morning after its install day, once it has ended or its 3 late days are over (before = install days 18 – 29 Nov, after = from 3 Dec). Due on a day = technician assigned by the install day and the task still alive that morning; finished that day = installed on or before the install day; went late = not started by the next morning.</dd>
     <dt>Late install</dt><dd>The plain name used in the top sections for one missed slot day of one ticket (below). A ticket that stays late for three days counts as three.</dd>
     <dt>Missed slot day (eligible)</dt><dd>An install task, with a technician assigned on or before its slot day, that is still at Technician Assigned at the start of IST day +1, +2 or +3 after the slot day. Same as GROW-296’s eligible ticket, counted once per day. The slot day is the task’s current slot.</dd>
     <dt>Answered within a day</dt><dd>By 9 AM IST the next day: an INSTALL_TODAY_CONFIRMED line in the TAS install attention log, a cancel or failure reported by the CSP, or the install started (arrived at site or later). Technician changes or “customer asked another day” alone do not count.</dd>
