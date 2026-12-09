@@ -415,43 +415,43 @@ dash.draw('impact-rows', (el) => {
   const after = raw.find((r) => r.period === 'after') || {};
   const go = dash.data('golive').data[0] || {}, upd = dash.data('updates_summary').data[0] || {};
   const rem = (p) => dash.data('removal_summary').data.find((r) => r.period === p) || {};
-  const P = (v) => G298.fmt(v, 'pct'), N = (v) => G298.fmt(v);
+  const P = (v) => G298.fmt(v, 'pct'), P0 = G298.P0, N = (v) => G298.fmt(v);
   const clear = (r) => r.read === 'Clear change';
   const items = [];
   const ans = row('answered'), clo = row('csp_closed'), ins = row('installed_same_day'), n = row('n');
   if (!n.after_count) {
-    items.push(['mut', 'Too early', 'No finished day after the release yet', 'The first numbers appear the morning after CSPs on the new app have a late install.']);
+    items.push(['mut', 'Too early', 'No finished day after the release yet', 'The first numbers appear the morning after a CSP on the new app has a late install.']);
   } else {
     const up = clear(ans) && ans.change_pts > 0;
     const twice = ans.before_pct && ans.after_pct / ans.before_pct >= 1.8;
     items.push([up ? 'on' : 'off', up ? 'Working' : 'Not yet',
-      up ? (twice ? 'CSPs answer about twice as many late installs' : 'CSPs answer more late installs') : 'No clear change in answers yet',
-      `When an install ran late, CSPs on the new app gave an answer by the next morning on ${P(ans.after_pct)} of them, against ${P(ans.before_pct)} before the release. The goal is every one.`]);
-    const said = +after.said_today || 0, kept = said ? Math.round((+after.said_today_kept || 0) / said * 100) : null;
-    items.push(['off', 'Watch', 'More late installs are dropped by the CSP, and “install today” is often not kept',
-      `CSPs dropped ${P(clo.after_pct)} of late installs from the drilldown, against ${P(clo.before_pct)} before.` + (said ? ` They said “install today” ${N(said)} times, and ${kept}% of those were installed that day.` : '')]);
+      up ? (twice ? 'CSPs now answer about twice as many late installs' : 'CSPs now answer more late installs') : 'CSPs are not answering more late installs yet',
+      `${P0(ans.after_pct)} of late installs get an answer by the next morning, against ${P0(ans.before_pct)} before the release. The goal is an answer on every one.`]);
+    const said = +after.said_today || 0, kept = +after.said_today_kept || 0;
+    items.push(['off', 'Watch', 'More late installs are dropped, and many promises are not kept',
+      `CSPs now drop ${P0(clo.after_pct)} of late installs, against ${P0(clo.before_pct)} before.` + (said ? ` They promised “install today” ${N(said)} times and installed ${N(kept)} of those the same day.` : '')]);
     const iu = clear(ins) && ins.change_pts > 0, idn = clear(ins) && ins.change_pts < 0;
     items.push([iu ? 'on' : 'off', iu ? 'Working' : idn ? 'Watch' : 'Not yet',
-      iu ? 'More late installs are finished the same day' : idn ? 'Fewer late installs are finished the same day' : 'Installs have not clearly moved',
-      `${P(ins.after_pct)} of late installs were finished that same day, against ${P(ins.before_pct)} before.` + (clear(ins) ? '' : ' The gap is still within chance.')]);
+      iu ? 'More late installs get installed the same day' : idn ? 'Fewer late installs get installed the same day' : 'Late installs are not getting installed more often yet',
+      `${P0(ins.after_pct)} of late installs were installed that same day, against ${P0(ins.before_pct)} before.` + (clear(ins) ? '' : ' That gap is small enough to be chance.')]);
   }
   const ra = rem('after'), rb = rem('before');
   if (ra.days && ra.removed_pct != null) {
     const down = ra.removed_pct < rb.removed_pct;
-    items.push([down ? 'on' : 'off', down ? 'Working' : 'Not yet', 'Tasks removed by the system after a technician was assigned',
-      `${P(ra.removed_pct)} of tasks created since the release, against ${P(rb.removed_pct)} before. The target is 5%.`]);
+    items.push([down ? 'on' : 'off', down ? 'Working' : 'Not yet', down ? 'Fewer installs are cancelled by the system' : 'As many installs are cancelled by the system as before',
+      `${P(ra.removed_pct)} of installs that had a technician were cancelled by the system since the release, against ${P(rb.removed_pct)} before. The target is 5%.`]);
   } else {
-    items.push(['mut', 'Too early', 'System removals cannot be read yet',
-      `A task is removed 3 days after its install day, so this needs tasks that are at least 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%.`]);
+    items.push(['mut', 'Too early', 'Installs cancelled by the system: too early to count',
+      `The system cancels an install 3 days after its install day if nobody acts, so the first full count needs installs that are 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%.`]);
   }
-  if (!(go.nudge_records > 0)) items.push(['off', 'Not live', 'The 11 AM push has not fired',
-    'No missed-slot push has gone out since the release (backend, GROW-296). Everything above comes from the 9 AM line on the ticket and the sheet alone.']);
-  else items.push(['on', 'Live', 'The 11 AM push is going out', `${N(go.nudge_records)} push events sent since it went live.`]);
+  if (!(go.nudge_records > 0)) items.push(['off', 'Not live', 'The 11 AM reminder is not going out yet',
+    'No reminder has gone out since the release; the backend team has to switch it on (GROW-296). Everything above comes from the sheet alone.']);
+  else items.push(['on', 'Live', 'The 11 AM reminder is going out', `${N(go.nudge_records)} reminders have been sent to CSP owners with a late install since it started.`]);
 
   el.classList.remove('dash-skeleton');
   el.replaceChildren();
   const sub = document.createElement('p'); sub.className = 'g-note';
-  sub.textContent = `CSPs on app 1.2.25 or newer (${N(upd.csps)} CSPs have updated)` + (n.after_first ? ` · after = ${G298.fmt(n.after_first, 'date')} to ${G298.fmt(n.after_last, 'date')}, ${N(n.after_count)} late installs` : '') + ' · before = 19 Nov to 2 Dec, the same CSPs';
+  sub.textContent = `For the ${N(upd.csps)} CSPs on the new app.` + (n.after_first ? ` After = ${G298.fmt(n.after_first, 'date')} to ${G298.fmt(n.after_last, 'date')}, ${N(n.after_count)} late installs.` : '') + ' Before = 19 Nov to 2 Dec, the same CSPs.';
   el.appendChild(sub);
   const ul = document.createElement('div'); ul.className = 'g-imp';
   for (const [cls, tag, head, text] of items) {
@@ -578,7 +578,7 @@ dash.draw('beh-summary', (el) => {
   const p1 = B.get('practice.first_day'), p2 = B.get('practice.later_days');
   const ob = B.get('ontime.before'), oa = B.get('ontime.after');
   const items = [];
-  items.push(['on', 'Working', `When the sheet pops up, ${inN(sh.answered_pct)} CSPs respond`, `${P0(sh.answered_pct)} respond by the next morning. Without the sheet, only ${P0(ns.answered_pct)} do.`]);
+  items.push(['on', 'Working', `When the sheet pops up, ${inN(sh.answered_pct)} CSPs answer`, `${P0(sh.answered_pct)} answer by the next morning. Without the sheet, only ${P0(ns.answered_pct)} do.`]);
   items.push(['mut', 'How', 'They either promise to install today or drop the install', `${P0(sh.said_pct)} promise “install today”, ${P0(sh.dropped_pct)} drop the install, and ${P0(sh.no_answer_pct)} close the sheet without choosing.`]);
   if (prN) { const k = prInst / prN * 100; items.push([k >= 60 ? 'on' : 'off', k >= 60 ? 'Working' : 'Watch', `${cap(inN(k))} of the promises end in an install`, `Of ${G298.fmt(prN)} promises, ${G298.fmt(prInst)} were installed (${G298.fmt(prG('installed_that_day'))} of them that same day).`]); }
   if (fa.n && fb.n) {
@@ -588,8 +588,8 @@ dash.draw('beh-summary', (el) => {
   }
   if (p1.n && p2.n) {
     const za = G298.z(p1.answered, p1.n, p2.answered, p2.n), sure = Math.abs(za) >= 1.96;
-    items.push([sure ? (za > 0 ? 'on' : 'off') : 'mut', sure ? (za > 0 ? 'Working' : 'Watch') : 'Too early', sure ? (za > 0 ? 'CSPs respond more once they have seen the sheet before' : 'CSPs respond less once they have seen the sheet before') : 'Are CSPs learning? Too early to say',
-      `CSPs who saw the sheet again responded ${P0(p1.answered_pct)} the first time and ${P0(p2.answered_pct)} later` + (sure ? '.' : ', but that is only ' + G298.fmt(p1.csps) + ' CSPs so far.')]);
+    items.push([sure ? (za > 0 ? 'on' : 'off') : 'mut', sure ? (za > 0 ? 'Working' : 'Watch') : 'Too early', sure ? (za > 0 ? 'CSPs answer more once they have seen the sheet before' : 'CSPs answer less once they have seen the sheet before') : 'Are CSPs learning? Too early to say',
+      `CSPs who saw the sheet again answered ${P0(p1.answered_pct)} the first time and ${P0(p2.answered_pct)} later` + (sure ? '.' : ', but that is only ' + G298.fmt(p1.csps) + ' CSPs so far.')]);
   }
   if (ob.n && oa.n) {
     const zo = G298.z(ob.on_time, ob.n, oa.on_time, oa.n);
@@ -610,13 +610,13 @@ dash.draw('beh-response', (el) => {
   const B = G298.beh(el); if (!B) return;
   const c = G298.C(), P0 = G298.P0, inN = G298.inN;
   const sh = B.get('response.sheet_shown'), ns = B.get('response.sheet_not_shown'), bf = B.get('response.before');
-  G298.answer(el, `${G298.cap(inN(sh.answered_pct))} respond (${P0(sh.answered_pct)}).`, `Without the sheet, ${inN(ns.answered_pct)} respond (${P0(ns.answered_pct)}). Before the release it was ${inN(bf.answered_pct)} (${P0(bf.answered_pct)}).`);
+  G298.answer(el, `${G298.cap(inN(sh.answered_pct))} answer (${P0(sh.answered_pct)}).`, `Without the sheet, ${inN(ns.answered_pct)} answer (${P0(ns.answered_pct)}). Before the release it was ${inN(bf.answered_pct)} (${P0(bf.answered_pct)}).`);
   G298.split(el, [
     Object.assign({label: 'The sheet popped up', unit: 'late installs'}, sh),
     Object.assign({label: 'The sheet did not pop up', unit: 'late installs'}, ns),
     Object.assign({label: 'Before the release, when there was no sheet', unit: 'late installs'}, bf),
   ], G298.RESP(c));
-  G298.say(el, 'Respond = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day.', 'g-note');
+  G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day.', 'g-note');
 });
 
 // 2. Day by day, when the sheet popped up
@@ -628,7 +628,7 @@ dash.draw('beh-daily', (el) => {
   if (big.length >= 2) {
     const d = last.answered_pct - first.answered_pct;
     G298.answer(el, d >= 5 ? 'It is rising so far.' : d <= -5 ? 'It is falling so far.' : 'It is steady so far.',
-      `${P0(first.answered_pct)} responded on ${G298.fmt(first.grp, 'date')} and ${P0(last.answered_pct)} on ${G298.fmt(last.grp, 'date')}. This is only ${rows.length} days, so it needs another week to be sure.`);
+      `${P0(first.answered_pct)} answered on ${G298.fmt(first.grp, 'date')} and ${P0(last.answered_pct)} on ${G298.fmt(last.grp, 'date')}. This is only ${rows.length} days, so it needs another week to be sure.`);
   } else G298.say(el, 'Not enough days yet to see a direction.');
   const lg = document.createElement('div'); lg.className = 'g-legend';
   for (const [k, t] of [['a', 'Promised “install today”'], ['b', 'Dropped the install'], ['c', 'Started the install'], ['muted', 'Did nothing']]) {
@@ -637,14 +637,14 @@ dash.draw('beh-daily', (el) => {
   el.appendChild(lg);
   const box = document.createElement('div'); box.className = 'g-chart short'; el.appendChild(box);
   G298.bars(box, {
-    rows, x: 'grp', share: true, marker: false, height: 200, aria: 'Per day: what CSPs did on late installs where the sheet popped up, as shares; the share that responded is printed on each bar',
+    rows, x: 'grp', share: true, marker: false, height: 200, aria: 'Per day: what CSPs did on late installs where the sheet popped up, as shares; the share that answered is printed on each bar',
     series: [{key: 'said', color: c.a}, {key: 'dropped', color: c.b}, {key: 'started', color: c.c}, {key: 'no_answer', color: c.muted}],
     top: (r) => Math.round(r.answered_pct) + '%',
-    tip: (r) => [['Late installs with the sheet', G298.fmt(r.n)], ['Responded', G298.fmt(r.answered) + ' (' + P0(r.answered_pct) + ')'], ['  Promised “install today”', G298.fmt(r.said) + ' (' + P0(r.said_pct) + ')'],
+    tip: (r) => [['Late installs with the sheet', G298.fmt(r.n)], ['Answered', G298.fmt(r.answered) + ' (' + P0(r.answered_pct) + ')'], ['  Promised “install today”', G298.fmt(r.said) + ' (' + P0(r.said_pct) + ')'],
       ['  Dropped the install', G298.fmt(r.dropped) + ' (' + P0(r.dropped_pct) + ')'], ['  Started the install', G298.fmt(r.started)], ['Did nothing', G298.fmt(r.no_answer) + ' (' + P0(r.no_answer_pct) + ')'],
       ['Promises kept that day', G298.fmt(r.kept) + ' of ' + G298.fmt(r.said)]],
   });
-  G298.say(el, 'The number on top of each bar is the share that responded that day.', 'g-note');
+  G298.say(el, 'The number on top of each bar is the share that answered that day.', 'g-note');
 });
 
 // 3. How often a CSP gets the sheet
@@ -721,8 +721,8 @@ dash.draw('beh-practice', (el) => {
   const P0 = G298.P0, a = B.get('practice.first_day'), b = B.get('practice.later_days');
   if (!a.n || !b.n) { G298.say(el, 'No CSP has seen the sheet on two different days yet.', 'g-empty'); return; }
   const za = G298.z(a.answered, a.n, b.answered, b.n), sure = Math.abs(za) >= 1.96;
-  G298.answer(el, sure ? (za > 0 ? 'Yes.' : 'No, they respond less.') : (b.answered_pct > a.answered_pct ? 'A little, but too early to be sure.' : 'Not so far.'),
-    `${G298.fmt(a.csps)} CSPs have seen the sheet on two or more days. They responded ${P0(a.answered_pct)} of the time on their first day and ${P0(b.answered_pct)} on later days.`);
+  G298.answer(el, sure ? (za > 0 ? 'Yes.' : 'No, they answer less.') : (b.answered_pct > a.answered_pct ? 'A little, but too early to be sure.' : 'Not so far.'),
+    `${G298.fmt(a.csps)} CSPs have seen the sheet on two or more days. They answered ${P0(a.answered_pct)} of the time on their first day and ${P0(b.answered_pct)} on later days.`);
   const tw = document.createElement('div'); tw.className = 'g-tw'; const t = document.createElement('table'); t.className = 'g-table g-pp';
   const th = document.createElement('thead'); const hr = document.createElement('tr');
   for (const [x, cls] of [['The same ' + G298.fmt(a.csps) + ' CSPs', ''], ['First day they saw the sheet', 'g-num'], ['Later days', 'g-num'], ['Change', 'g-num'], ['Is the change real?', '']]) { const h = document.createElement('th'); h.textContent = x; if (cls) h.className = cls; hr.appendChild(h); }
@@ -740,7 +740,7 @@ dash.draw('beh-practice', (el) => {
     const rd = document.createElement('td'); rd.className = Math.abs(z) >= 1.96 ? 'g-pp-clear' : 'g-pp-muted'; rd.textContent = d == null ? '' : G298.readOf(z); tr.appendChild(rd);
     tb.appendChild(tr);
   };
-  line('Responded by the next morning', 'Promised “install today”, dropped the install or started it.', a.answered, a.n, b.answered, b.n);
+  line('Answered by the next morning', 'Promised “install today”, dropped the install or started it.', a.answered, a.n, b.answered, b.n);
   line('Promised “install today”', 'Out of the late installs where the sheet popped up.', a.said, a.n, b.said, b.n);
   line('Kept the promise that same day', 'Out of the promises made.', a.kept, a.said, b.kept, b.said);
   line('Installed that same day', 'Out of the late installs where the sheet popped up.', a.inst_today, a.n, b.inst_today, b.n);
