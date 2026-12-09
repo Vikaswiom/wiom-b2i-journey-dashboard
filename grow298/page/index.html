@@ -67,6 +67,8 @@
 .g-beh{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
 .g-beh .g-card>div,#behaviour .g-card>div{display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
 .g-beh-take{margin:0;line-height:1.5;max-width:70em}
+.g-beh-take b{font-weight:var(--cds-font-weight-medium)}
+.g-beh-words{margin:0 0 var(--cds-gap-md)}
 .g-beh .g-note,.g-beh .g-empty{margin:0}
 .g-beh-sum{margin:0;padding-left:1.3em;line-height:1.55;display:flex;flex-direction:column;gap:6px;max-width:70em}
 .g-splits{display:flex;flex-direction:column;gap:4px}
@@ -129,7 +131,12 @@
 
 <section class="g-sec" id="behaviour">
   <h2>How CSPs behave when they get the sheet</h2>
-  <p class="g-note">CSPs on the new app, late installs since the sheet went out (4 Dec), finished days only. A late install is one ticket on one day it stays late. Each block answers one question, with the number before the release where there is one.</p>
+  <p class="g-note">For CSPs on the new app, from 4 Dec. Three words are used all through this part:</p>
+  <ul class="g-list g-note g-beh-words">
+    <li><b>Late install:</b> the install day has passed, a technician is assigned, and the work has not started. It is counted once for each day it stays late.</li>
+    <li><b>The sheet:</b> the pop-up the new app shows on a late install. It asks the CSP to choose: “I will install today”, or drop the install.</li>
+    <li><b>Dropped:</b> the CSP cancelled the install or reported that it failed.</li>
+  </ul>
   <div class="g-card">
     <h3>In short</h3>
     <div class="dash-skeleton" data-draw="beh-summary"></div>
@@ -138,31 +145,35 @@
 
 <section class="g-sec g-beh">
   <div class="g-card">
-    <h3>1 · What does a CSP do when the sheet appears?</h3>
+    <h3>1 · What does a CSP do when the sheet pops up?</h3>
     <div class="dash-skeleton" data-draw="beh-response"></div>
   </div>
   <div class="g-card">
-    <h3>2 · Is the response changing day by day?</h3>
+    <h3>2 · Are more CSPs responding as the days go by?</h3>
     <div class="dash-skeleton" data-draw="beh-daily"></div>
   </div>
   <div class="g-card">
-    <h3>3 · How often does a CSP get the sheet?</h3>
+    <h3>3 · How many times does a CSP get the sheet?</h3>
     <div class="dash-skeleton" data-draw="beh-exposure"></div>
   </div>
   <div class="g-card">
-    <h3>4 · When a CSP says “install today”, does the install happen?</h3>
+    <h3>4 · When a CSP promises “install today”, do they install?</h3>
     <div class="dash-skeleton" data-draw="beh-promise"></div>
   </div>
   <div class="g-card">
-    <h3>5 · How does a late install end, and does the answer matter?</h3>
+    <h3>5 · What finally happens to a late install?</h3>
     <div class="dash-skeleton" data-draw="beh-final"></div>
   </div>
   <div class="g-card">
-    <h3>6 · Do CSPs get better once they have seen the sheet before?</h3>
+    <h3>6 · Does it matter what the CSP chose on the sheet?</h3>
+    <div class="dash-skeleton" data-draw="beh-matter"></div>
+  </div>
+  <div class="g-card">
+    <h3>7 · Do CSPs respond better the second time they see it?</h3>
     <div class="dash-skeleton" data-draw="beh-practice"></div>
   </div>
   <div class="g-card">
-    <h3>7 · Are installs happening on the install day, so they never go late?</h3>
+    <h3>8 · Are CSPs now installing on the install day itself?</h3>
     <div class="dash-skeleton" data-draw="beh-ontime"></div>
   </div>
 </section>
