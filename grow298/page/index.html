@@ -64,6 +64,21 @@
 .g-pp-rules ul{margin-top:var(--cds-gap-sm)}
 @media (max-width:520px){.g-pp td.g-pp-m{min-width:11em}}
 .g-pill.mut{color:var(--color-fg-muted)}
+.g-beh{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.g-beh .g-card>div,#behaviour .g-card>div{display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.g-beh-take{margin:0;line-height:1.5;max-width:70em}
+.g-beh .g-note,.g-beh .g-empty{margin:0}
+.g-beh-sum{margin:0;padding-left:1.3em;line-height:1.55;display:flex;flex-direction:column;gap:6px;max-width:70em}
+.g-splits{display:flex;flex-direction:column;gap:4px}
+.g-split-h{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:var(--cds-gap-sm)}
+.g-split-h b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.g-split{display:flex;gap:2px;height:20px;border-radius:4px;overflow:hidden}
+.g-split>span{min-width:3px}
+.g-split-l{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-split-l span{display:inline-flex;align-items:center;gap:5px}
+.g-split-l i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.g-split-l b{color:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-variant-numeric:tabular-nums}
+@media (max-width:520px){.g-beh .g-fs{grid-template-columns:minmax(84px,1fr) 1.3fr minmax(30px,auto) auto;gap:8px}}
 .g-grid3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 .g-means{font-size:var(--cds-font-size-caption);line-height:1.5;border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-sm);margin-top:var(--cds-gap-xs)}
 #golive>.g-note{margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
@@ -110,6 +125,46 @@
     <tbody data-draw="prepost-rows"></tbody>
   </table></div>
   <p class="g-note">Each percentage is a share of the late installs in the first row; the small line under it gives the count. “Clearly higher” means the gap is too large to be chance (95% level). “Too early to say” means it could still be normal day-to-day variation.</p>
+</section>
+
+<section class="g-sec" id="behaviour">
+  <h2>How CSPs behave when they get the sheet</h2>
+  <p class="g-note">CSPs on the new app, late installs since the sheet went out (4 Dec), finished days only. A late install is one ticket on one day it stays late. Each block answers one question, with the number before the release where there is one.</p>
+  <div class="g-card">
+    <h3>In short</h3>
+    <div class="dash-skeleton" data-draw="beh-summary"></div>
+  </div>
+</section>
+
+<section class="g-sec g-beh">
+  <div class="g-card">
+    <h3>1 · What does a CSP do when the sheet appears?</h3>
+    <div class="dash-skeleton" data-draw="beh-response"></div>
+  </div>
+  <div class="g-card">
+    <h3>2 · Is the response changing day by day?</h3>
+    <div class="dash-skeleton" data-draw="beh-daily"></div>
+  </div>
+  <div class="g-card">
+    <h3>3 · How often does a CSP get the sheet?</h3>
+    <div class="dash-skeleton" data-draw="beh-exposure"></div>
+  </div>
+  <div class="g-card">
+    <h3>4 · When a CSP says “install today”, does the install happen?</h3>
+    <div class="dash-skeleton" data-draw="beh-promise"></div>
+  </div>
+  <div class="g-card">
+    <h3>5 · How does a late install end, and does the answer matter?</h3>
+    <div class="dash-skeleton" data-draw="beh-final"></div>
+  </div>
+  <div class="g-card">
+    <h3>6 · Do CSPs get better once they have seen the sheet before?</h3>
+    <div class="dash-skeleton" data-draw="beh-practice"></div>
+  </div>
+  <div class="g-card">
+    <h3>7 · Are installs happening on the install day, so they never go late?</h3>
+    <div class="dash-skeleton" data-draw="beh-ontime"></div>
+  </div>
 </section>
 
 <section class="g-sec" id="outcome">
@@ -298,6 +353,7 @@
 <details class="g-defs" id="definitions">
   <summary>Definitions and data notes</summary>
   <dl>
+    <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, dropped the ticket (cancelled or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket once it has ended or its 3 late days are over (before = install day up to 29 Nov). Due on a day = technician assigned by the install day and the task still alive that morning; finished that day = installed on or before the install day; went late = not started by the next morning.</dd>
     <dt>Late install</dt><dd>The plain name used in the top sections for one missed slot day of one ticket (below). A ticket that stays late for three days counts as three.</dd>
     <dt>Missed slot day (eligible)</dt><dd>An install task, with a technician assigned on or before its slot day, that is still at Technician Assigned at the start of IST day +1, +2 or +3 after the slot day. Same as GROW-296’s eligible ticket, counted once per day. The slot day is the task’s current slot.</dd>
     <dt>Answered within a day</dt><dd>By 9 AM IST the next day: an INSTALL_TODAY_CONFIRMED line in the TAS install attention log, a cancel or failure reported by the CSP, or the install started (arrived at site or later). Technician changes or “customer asked another day” alone do not count.</dd>

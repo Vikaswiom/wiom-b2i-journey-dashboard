@@ -379,3 +379,21 @@ dash.calc('rollout', {
     }];
   },
 });
+
+dash.calc('behaviour', {
+  inputs: ['sheet_behaviour'],
+  title: 'How CSPs behave with the missed-slot sheet',
+  description: 'CSPs on app 1.2.25+. One row per block and group, with counts and shares of n. response / response_day / practice: first thing the CSP did on a late install by 9 AM next day (said "install today", dropped the ticket, started the install, no answer); answered = the first three. exposure_csp: CSPs by number of late installs that showed them the sheet. exposure_ticket: tickets by number of days the sheet showed. promise: every "install today" answer by what then happened. final: late tickets by how they ended (before = slot day up to 29 Nov; after = removal time passed). ontime / ontime_day: installs due on a slot day with a technician assigned, by whether they were finished that day.',
+  fn: (rows) => rows.map((r) => {
+    const n = +r.n || 0, pct = (a) => (n ? Math.round((+a || 0) / n * 1000) / 10 : null);
+    const o = {id: r.block + '.' + r.grp, block: r.block, grp: String(r.grp), n, csps: r.csps == null ? null : +r.csps};
+    for (const k of ['said', 'dropped', 'started', 'no_answer', 'closed_sheet', 'inst_today', 'installed', 'removed', 'customer', 'still_open', 'on_time', 'late', 'ended_day']) {
+      if (r[k] == null) continue;
+      o[k] = +r[k]; o[k + '_pct'] = pct(r[k]);
+    }
+    if (r.kept != null) { o.kept = +r.kept; o.kept_pct = o.said ? Math.round(o.kept / o.said * 1000) / 10 : null; }
+    if (r.views != null) o.views = +r.views;
+    if (o.said != null && o.started != null && o.dropped != null) { o.answered = o.said + o.dropped + o.started; o.answered_pct = pct(o.answered); }
+    return o;
+  }),
+});
