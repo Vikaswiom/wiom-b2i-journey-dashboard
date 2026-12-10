@@ -590,9 +590,8 @@ dash.draw('beh-summary', (el) => {
   const prInst = prG('installed_that_day') + prG('installed_next_day') + prG('installed_later');
   const fb = B.get('final.before'), fa = B.get('final.after_all');
   const p1 = B.get('practice.first_day'), p2 = B.get('practice.later_days');
-  const ob = B.get('ontime.before'), oa = B.get('ontime.after');
   const items = [];
-  items.push(['on', 'Working', `When the sheet pops up, ${inN(sh.answered_pct)} CSPs answer`, `${P0(sh.answered_pct)} answer by the next morning. Without the sheet, only ${P0(ns.answered_pct)} do.`]);
+  items.push(['on', 'Working', `When the sheet pops up, ${inN(sh.answered_pct)} late installs get an answer`, `${P0(sh.answered_pct)} get an answer by the next morning. Where the sheet did not pop up, only ${P0(ns.answered_pct)} did.`]);
   items.push(['mut', 'How', 'They either promise to install today or drop the install', `${P0(sh.said_pct)} promise “install today”, ${P0(sh.dropped_pct)} drop the install, and ${P0(sh.no_answer_pct)} close the sheet without choosing.`]);
   if (prN) { const k = prInst / prN * 100; items.push([k >= 60 ? 'on' : 'off', k >= 60 ? 'Working' : 'Watch', `${cap(inN(k))} of the promises end in an install`, `Of ${G298.fmt(prN)} promises, ${G298.fmt(prInst)} were installed (${G298.fmt(prG('installed_that_day'))} of them that same day).`]); }
   if (fa.n && fb.n) {
@@ -604,11 +603,6 @@ dash.draw('beh-summary', (el) => {
     const za = G298.z(p1.answered, p1.n, p2.answered, p2.n), sure = Math.abs(za) >= 1.96;
     items.push([sure ? (za > 0 ? 'on' : 'off') : 'mut', sure ? (za > 0 ? 'Working' : 'Watch') : 'Too early', sure ? (za > 0 ? 'CSPs answer more once they have seen the sheet before' : 'CSPs answer less once they have seen the sheet before') : 'Are CSPs learning? Too early to say',
       `CSPs who saw the sheet again answered ${P0(p1.answered_pct)} the first time and ${P0(p2.answered_pct)} later` + (sure ? '.' : ', but that is only ' + G298.fmt(p1.csps) + ' CSPs so far.')]);
-  }
-  if (ob.n && oa.n) {
-    const zo = G298.z(ob.on_time, ob.n, oa.on_time, oa.n);
-    items.push([zo >= 1.96 ? 'on' : 'off', zo >= 1.96 ? 'Working' : 'Not yet', zo >= 1.96 ? 'More installs are done on their install day' : 'Installs are not happening on time more often',
-      `${P0(oa.on_time_pct)} of installs were done on their install day, against ${P0(ob.on_time_pct)} before the release.`]);
   }
   const ul = document.createElement('div'); ul.className = 'g-imp';
   for (const [cls, tag, head, text] of items) {
@@ -624,7 +618,11 @@ dash.draw('beh-response', (el) => {
   const B = G298.beh(el); if (!B) return;
   const c = G298.C(), P0 = G298.P0, inN = G298.inN;
   const sh = B.get('response.sheet_shown'), ns = B.get('response.sheet_not_shown'), bf = B.get('response.before');
-  G298.answer(el, `${G298.cap(inN(sh.answered_pct))} answer (${P0(sh.answered_pct)}).`, `Without the sheet, ${inN(ns.answered_pct)} answer (${P0(ns.answered_pct)}). Before the release it was ${inN(bf.answered_pct)} (${P0(bf.answered_pct)}).`);
+  const ppa = dash.data('pre_post_rows'), allA = ppa.status === 'ok' ? (ppa.data.find((r) => r.id === 'ticket_days.answered') || {}) : {};
+  const allPct = allA.after_n ? allA.after_count / allA.after_n * 100 : null;
+  G298.answer(el, `When the sheet pops up, ${inN(sh.answered_pct)} late installs get an answer (${P0(sh.answered_pct)}).`,
+    `On the late installs where it did not pop up (not opened that day, or opened without the sheet showing), ${inN(ns.answered_pct)} got an answer (${P0(ns.answered_pct)}). Before the release, when there was no sheet at all, it was ${inN(bf.answered_pct)} (${P0(bf.answered_pct)}).`);
+  G298.say(el, `How to read the three bars: each bar is a group of late installs, and the colours show what the CSP did by the next morning. Do not read the gap between the first two bars as the sheet’s effect alone: the sheet only appears when a CSP opens the late install, and CSPs who open it are the more active ones anyway. The fair before and after is every late install together` + (allPct == null ? '' : `: ${P0(allPct)} answered now, against ${P0(bf.answered_pct)} before`) + '.', 'g-note');
   G298.split(el, [
     Object.assign({label: 'The sheet popped up', unit: 'late installs'}, sh),
     Object.assign({label: 'The sheet did not pop up', unit: 'late installs'}, ns),
@@ -632,7 +630,7 @@ dash.draw('beh-response', (el) => {
   ], G298.RESP(c));
   const ppc = dash.data('pre_post_rows'), cl = ppc.status === 'ok' ? (ppc.data.find((r) => r.id === 'ticket_days.csp_closed') || {}).after_count : null;
   const both = cl == null ? 0 : cl - (sh.dropped || 0) - (ns.dropped || 0);
-  G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day.'
+  G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day, and on some installs it did not show even though they were opened.'
     + (both > 0 ? ` Each late install is counted once, under the first of these. ${G298.fmt(both)} were promised and then dropped by the next morning; they count as a promise here.` : ''), 'g-note');
 });
 
@@ -763,30 +761,4 @@ dash.draw('beh-practice', (el) => {
   line('Installed that same day', 'Out of the late installs where the sheet popped up.', a.inst_today, a.n, b.inst_today, b.n);
   t.appendChild(tb); tw.appendChild(t); el.appendChild(tw);
   G298.say(el, '“Too early to say” means the gap could still be chance, because the numbers are small.', 'g-note');
-});
-
-// 8. Are installs happening on the install day?
-dash.draw('beh-ontime', (el) => {
-  const B = G298.beh(el); if (!B) return;
-  const c = G298.C(), P0 = G298.P0, ob = B.get('ontime.before'), oa = B.get('ontime.after');
-  if (ob.n && oa.n) {
-    const zo = G298.z(ob.on_time, ob.n, oa.on_time, oa.n);
-    G298.answer(el, zo >= 1.96 ? 'Yes, more often.' : 'Not yet.',
-      `${P0(oa.on_time_pct)} of installs were done on their install day since the release, against ${P0(ob.on_time_pct)} before. ${P0(oa.late_pct)} went late, against ${P0(ob.late_pct)} before. ` + (zo >= 1.96 ? '' : 'The sheet only shows after an install is already late, so it has not changed the install day itself.'));
-  }
-  const lg = document.createElement('div'); lg.className = 'g-legend';
-  for (const [k, t] of [['c', 'Done on the install day'], ['d', 'Started, not finished'], ['b', 'Dropped or cancelled that day'], ['e', 'Went late']]) {
-    const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = c[k]; sp.append(i, document.createTextNode(t)); lg.appendChild(sp);
-  }
-  el.appendChild(lg);
-  const box = document.createElement('div'); box.className = 'g-chart'; el.appendChild(box);
-  const rows = B.of('ontime_day').slice().sort((a, b) => a.grp.localeCompare(b.grp));
-  G298.bars(box, {
-    rows, x: 'grp', share: true, mt: 38, height: 250, topMin: 15, aria: 'Per install day: installs planned for that day at CSPs on the new app, by whether they were done that day; the share done on the day is printed on each bar',
-    series: [{key: 'on_time', color: c.c}, {key: 'started', color: c.d}, {key: 'ended_day', color: c.b}, {key: 'late', color: c.e}],
-    top: (r) => String(Math.round(r.on_time_pct)),
-    tip: (r) => [['Installs planned for that day', G298.fmt(r.n)], ['Done that day', G298.fmt(r.on_time) + ' (' + P0(r.on_time_pct) + ')'], ['Started, not finished', G298.fmt(r.started)],
-      ['Dropped or cancelled that day', G298.fmt(r.ended_day) + ' (' + P0(r.ended_day_pct) + ')'], ['Went late', G298.fmt(r.late) + ' (' + P0(r.late_pct) + ')']],
-  });
-  G298.say(el, `The number on top of each bar is the percentage done on the install day (shown when the screen is wide enough). The dotted line is the release. Counted for installs that had a technician assigned for that day (${G298.fmt(ob.n)} before, ${G298.fmt(oa.n)} after). Almost every CSP is on the new app now, so there is no other group to compare with; this dip cannot be blamed on the sheet.`, 'g-note');
 });

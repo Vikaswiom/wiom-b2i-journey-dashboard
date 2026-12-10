@@ -172,10 +172,6 @@
     <h3>7 · Do CSPs answer more often the second time they see it?</h3>
     <div class="dash-skeleton" data-draw="beh-practice"></div>
   </div>
-  <div class="g-card">
-    <h3>8 · Are CSPs now installing on the install day itself?</h3>
-    <div class="dash-skeleton" data-draw="beh-ontime"></div>
-  </div>
 </section>
 
 <section class="g-sec" id="outcome">
@@ -364,7 +360,7 @@
 <details class="g-defs" id="definitions">
   <summary>Definitions and data notes</summary>
   <dl>
-    <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, dropped the ticket (cancelled or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket that was still late the morning after its install day, once it has ended or its 3 late days are over (before = install days 18 – 29 Nov, after = from 3 Dec). Due on a day = technician assigned by the install day and the task still alive that morning; finished that day = installed on or before the install day; went late = not started by the next morning.</dd>
+    <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, dropped the ticket (cancelled or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket that was still late the morning after its install day, once it has ended or its 3 late days are over (before = install days 18 – 29 Nov, after = from 3 Dec).</dd>
     <dt>Late install</dt><dd>The plain name used in the top sections for one missed slot day of one ticket (below). A ticket that stays late for three days counts as three.</dd>
     <dt>Missed slot day (eligible)</dt><dd>An install task, with a technician assigned on or before its slot day, that is still at Technician Assigned at the start of IST day +1, +2 or +3 after the slot day. Same as GROW-296’s eligible ticket, counted once per day. The slot day is the task’s current slot.</dd>
     <dt>Answered within a day</dt><dd>By 9 AM IST the next day: an INSTALL_TODAY_CONFIRMED line in the TAS install attention log, a cancel or failure reported by the CSP, or the install started (arrived at site or later). Technician changes or “customer asked another day” alone do not count.</dd>
