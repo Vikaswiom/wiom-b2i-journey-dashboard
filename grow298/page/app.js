@@ -387,6 +387,7 @@ dash.draw('prepost-rows', (el) => {
     : r.read === 'No clear change yet' ? 'Too early to say' : r.read === 'New with the sheet' ? 'New, nothing to compare' : '';
   let counts = false, shares = false;
   for (const r of rows) {
+    if (r.key === 'csp_closed') continue;   // not shown in the table (the user removed this row); the calc keeps it for the Impact line
     if (r.kind === 'count' && !counts) { counts = true; group('How many late installs', r); }
     if (r.kind !== 'count' && !shares) { shares = true; group('What happened on them (share of the late installs above)'); }
     const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.id);
@@ -632,7 +633,7 @@ dash.draw('beh-response', (el) => {
   const ppc = dash.data('pre_post_rows'), cl = ppc.status === 'ok' ? (ppc.data.find((r) => r.id === 'ticket_days.csp_closed') || {}).after_count : null;
   const both = cl == null ? 0 : cl - (sh.dropped || 0) - (ns.dropped || 0);
   G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day.'
-    + (both > 0 ? ` Each late install is counted once, under the first of these. ${G298.fmt(both)} were promised and then dropped by the next morning; they count as a promise here and as dropped in the table above, which is why that table shows more drops.` : ''), 'g-note');
+    + (both > 0 ? ` Each late install is counted once, under the first of these. ${G298.fmt(both)} were promised and then dropped by the next morning; they count as a promise here.` : ''), 'g-note');
 });
 
 // 2. Day by day, when the sheet popped up
