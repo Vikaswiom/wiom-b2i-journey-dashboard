@@ -486,7 +486,7 @@ dash.draw('rollout-cards', (el) => {
   cards.push(r.total_n ? {
     h: 'Late installs where the new sheet appeared', big: P(r.sheet_pct),
     was: `${N(r.sheet_n)} of ${N(r.total_n)} late installs, ${D(r.after_first)} to ${D(r.after_last)} · before: there was no sheet`,
-    means: `The sheet is where the CSP answers. ${N(r.not_opened)} were never opened that day, and ${N(r.opened_no_sheet)} were opened without the sheet showing.`,
+    means: `The sheet is where the CSP answers. ${N(r.not_opened)} were never opened that day. ${N(r.opened_no_sheet)} were opened, mostly by a technician or on a phone still on the older app, who cannot get the sheet. The reasons are listed under question 1 below.`,
   } : {h: 'Late installs where the new sheet appeared', big: '—', was: 'No finished day after the release yet', means: 'The sheet is where the CSP answers.'});
   const share = r.push_latest_flagged ? Math.round(r.push_latest_n / r.push_latest_flagged * 100) : null;
   cards.push(r.push_days ? {
@@ -621,16 +621,37 @@ dash.draw('beh-response', (el) => {
   const ppa = dash.data('pre_post_rows'), allA = ppa.status === 'ok' ? (ppa.data.find((r) => r.id === 'ticket_days.answered') || {}) : {};
   const allPct = allA.after_n ? allA.after_count / allA.after_n * 100 : null;
   G298.answer(el, `When the sheet pops up, ${inN(sh.answered_pct)} late installs get an answer (${P0(sh.answered_pct)}).`,
-    `On the late installs where it did not pop up (not opened that day, or opened without the sheet showing), ${inN(ns.answered_pct)} got an answer (${P0(ns.answered_pct)}). Before the release, when there was no sheet at all, it was ${inN(bf.answered_pct)} (${P0(bf.answered_pct)}).`);
+    `On the late installs where it did not pop up (the reasons are listed under the bars), ${inN(ns.answered_pct)} got an answer (${P0(ns.answered_pct)}). Before the release, when there was no sheet at all, it was ${inN(bf.answered_pct)} (${P0(bf.answered_pct)}).`);
   G298.say(el, `How to read the three bars: each bar is a group of late installs, and the colours show what the CSP did by the next morning. Do not read the gap between the first two bars as the sheet’s effect alone: the sheet only appears when a CSP opens the late install, and CSPs who open it are the more active ones anyway. The fair before and after is every late install together` + (allPct == null ? '' : `: ${P0(allPct)} answered now, against ${P0(bf.answered_pct)} before`) + '.', 'g-note');
   G298.split(el, [
     Object.assign({label: 'The sheet popped up', unit: 'late installs'}, sh),
     Object.assign({label: 'The sheet did not pop up', unit: 'late installs'}, ns),
     Object.assign({label: 'Before the release, when there was no sheet', unit: 'late installs'}, bf),
   ], G298.RESP(c));
+  // why the sheet did not pop up: the first reason that applies to each late install
+  const why = B.of('nosheet'), wn = (k) => (B.get('nosheet.' + k).n || 0), wtot = d3.sum(why, (r) => r.n);
+  if (wtot) {
+    const cant = wn('technician_only') + wn('old_app'), could = sh.n + wn('unexplained');
+    G298.answer(el, `Why the sheet did not pop up on ${G298.fmt(wtot)} late installs.`,
+      `On ${G298.fmt(wn('not_opened'))} nobody at the CSP opened the late install that day. On ${G298.fmt(cant)} it was opened by someone who cannot get the sheet: a technician, or an owner or manager whose own phone is still on an older app. A CSP counts as updated once one owner or manager has the new app, so others at the same CSP can still be on the old one. When an owner or manager on the new app opened a late install, the sheet appeared ${G298.fmt(sh.n)} of ${G298.fmt(could)} times.`);
+    const rowsW = [['not_opened', 'Nobody at the CSP opened the late install that day'], ['technician_only', 'Only a technician opened it (the sheet is for the owner and manager)'],
+      ['old_app', 'The owner or manager who opened it was on an older app'], ['already_moved', 'When it was opened, the install had already started or been dropped'],
+      ['no_line', 'The backend had not marked it as late that morning'], ['before_9am', 'Opened only before 9 AM, when the day’s late mark is written'],
+      ['unexplained', 'Opened on the new app while still late, and no sheet was recorded']].filter(([k]) => wn(k) > 0);
+    const f = document.createElement('div'); f.className = 'g-funnel';
+    for (const [k, lab] of rowsW) {
+      const r = document.createElement('div'); r.className = 'g-fs g-why';
+      const l = document.createElement('div'); l.className = 'g-fs-l'; l.textContent = lab;
+      const bw = document.createElement('div'); bw.className = 'g-fs-b'; const i = document.createElement('i'); i.style.width = (wn(k) / wtot * 100) + '%'; i.style.background = c.muted; bw.appendChild(i);
+      const n = document.createElement('div'); n.className = 'g-fs-n'; n.textContent = G298.fmt(wn(k));
+      const pp = document.createElement('div'); pp.className = 'g-fs-p'; pp.textContent = P0(wn(k) / wtot * 100);
+      r.append(l, bw, n, pp); f.appendChild(r);
+    }
+    el.appendChild(f);
+  }
   const ppc = dash.data('pre_post_rows'), cl = ppc.status === 'ok' ? (ppc.data.find((r) => r.id === 'ticket_days.csp_closed') || {}).after_count : null;
   const both = cl == null ? 0 : cl - (sh.dropped || 0) - (ns.dropped || 0);
-  G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. The sheet does not pop up if nobody at the CSP opens the late install that day, and on some installs it did not show even though they were opened.'
+  G298.say(el, 'Answer = by the next morning the CSP promised “install today”, dropped the install, or started it. With the sheet, “did nothing” means the CSP closed it without choosing. '
     + (both > 0 ? ` Each late install is counted once, under the first of these. ${G298.fmt(both)} were promised and then dropped by the next morning; they count as a promise here.` : ''), 'g-note');
 });
 
