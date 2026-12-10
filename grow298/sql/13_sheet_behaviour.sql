@@ -5,12 +5,6 @@
 --   response      grp sheet_shown / sheet_not_shown / before: first thing the CSP did by 9 AM next day (said "install today" >
 --                 dropped the ticket > started the install > no answer). closed_sheet = no answer, but the sheet was closed.
 --   response_day  the same, sheet shown only, per day d.
---   nosheet       late installs since the release where the sheet did not show, by the first reason that applies: no owner or
---                 manager opened the late install that day (not_opened; technicians are left out of this page, the sheet is not
---                 for them); the owner or manager who opened it was on an app older than 1.2.25 (old_app); the backend wrote
---                 no missed-slot line that morning (no_line); it was opened on the new app only before that 9 AM line
---                 (before_9am); the install had already started or ended when it was opened (already_moved); none of these
---                 (unexplained). An open = install_candidate_opened or missed_install_opened; role from the CleverTap profile.
 --   exposure_csp  CSPs by how many late installs showed them the sheet (grp 1 / 2-3 / 4-6 / 7+); n = CSPs.
 --   exposure_ticket  tickets by how many days the sheet showed on them (grp 1 / 2 / 3); n = tickets.
 --   practice      CSPs that saw the sheet on 2+ different days: their first sheet day vs their later days.
@@ -74,30 +68,6 @@ ct AS (
   WHERE TRY_TO_TIMESTAMP(timestamp) >= '2026-12-03'
     AND event_name IN ('sheet_opened','sheet_dismissed','install_today_confirmed')
   GROUP BY 1,2),
-line AS (
-  SELECT execution_candidate_id ec, CONVERT_TIMEZONE('Asia/Kolkata', occurred_at)::DATE d, MIN(CONVERT_TIMEZONE('Asia/Kolkata', occurred_at)::TIMESTAMP_NTZ) line_at
-  FROM PROD_DB.CSP_TAS_SERVICE_CSP_TAS_SERVICE.INSTALL_ATTENTION_EVENT_LOG
-  WHERE NOT _FIVETRAN_DELETED AND occurred_at >= '2026-12-03' AND reason_code ILIKE 'INSTALL_SLOT_MISSED%' GROUP BY 1,2),
-opn AS (
-  SELECT TRY_PARSE_JSON(e.properties):execution_id::STRING ec, TRY_TO_TIMESTAMP(e.timestamp) ts,
-    UPPER(COALESCE(pr.role,'?')) <> 'TECHNICIAN' om,
-    COALESCE(TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',1))*1000000
-      + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',2))*1000
-      + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',3)), 0) >= 1002025 newapp
-  FROM PROD_DB.CLEVERTAP_CSP_API.EVENTS_DATA e LEFT JOIN PROD_DB.CLEVERTAP_CSP_API.PROFILE_DATA pr ON pr.clevertap_id = e.clevertap_id
-  WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03' AND e.event_name IN ('install_candidate_opened','missed_install_opened')
-    AND UPPER(COALESCE(pr.role,'?')) <> 'TECHNICIAN'),   -- owner and manager only
-op AS (
-  SELECT a.ec, a.ts::DATE d, MAX(IFF(a.om,1,0)) om, MAX(IFF(a.om AND a.newapp,1,0)) om_new,
-    MIN(IFF(a.om AND a.newapp AND a.ts >= ln.line_at, a.ts, NULL)) first_new_after
-  FROM opn a LEFT JOIN line ln ON ln.ec = a.ec AND ln.d = a.ts::DATE GROUP BY 1,2),
-ns AS (
-  SELECT td.csp_id, CASE WHEN op.ec IS NULL THEN 'not_opened' WHEN op.om = 0 THEN 'technician_only' WHEN op.om_new = 0 THEN 'old_app'
-      WHEN ln.line_at IS NULL THEN 'no_line' WHEN op.first_new_after IS NULL THEN 'before_9am'
-      WHEN LEAST(COALESCE(td.t_start,'2100-01-01'::TIMESTAMP_NTZ), COALESCE(td.t_end,'2100-01-01'::TIMESTAMP_NTZ)) <= op.first_new_after THEN 'already_moved'
-      ELSE 'unexplained' END why
-  FROM td LEFT JOIN ct ON ct.ec = td.ec AND ct.d = td.d LEFT JOIN line ln ON ln.ec = td.ec AND ln.d = td.d LEFT JOIN op ON op.ec = td.ec AND op.d = td.d
-  WHERE td.period = 'after' AND COALESCE(ct.sheet_n,0) = 0),
 r AS (
   SELECT td.period, td.d, td.csp_id, td.ec, td.sd, td.t_inst, td.t_end, td.end_actor,
     COALESCE(ct.sheet_n,0) sheet_n, COALESCE(ct.sheet_n,0) > 0 sheet, COALESCE(ct.dismiss_n,0) > 0 dismissed,
@@ -140,9 +110,6 @@ out AS (
     COUNT_IF(resp='no_answer'), COUNT_IF(resp='no_answer' AND dismissed), COUNT_IF(inst_today), COUNT_IF(resp='said_today' AND inst_today), SUM(sheet_n),
     NULL, NULL, NULL, NULL, NULL, NULL, NULL
   FROM s GROUP BY 1,2
-  UNION ALL
-  SELECT 'nosheet', why, COUNT(*), COUNT(DISTINCT csp_id), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL
-  FROM ns GROUP BY 1,2
   UNION ALL
   SELECT 'exposure_csp', CASE WHEN k=1 THEN '1' WHEN k<=3 THEN '2-3' WHEN k<=6 THEN '4-6' ELSE '7+' END, COUNT(*), COUNT(*), NULL, NULL, NULL, NULL, NULL, NULL, NULL, SUM(k),
     NULL, NULL, NULL, NULL, NULL, NULL, NULL
