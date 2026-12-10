@@ -486,7 +486,7 @@ dash.draw('rollout-cards', (el) => {
   cards.push(r.total_n ? {
     h: 'Late installs where the new sheet appeared', big: P(r.sheet_pct),
     was: `${N(r.sheet_n)} of ${N(r.total_n)} late installs, ${D(r.after_first)} to ${D(r.after_last)} · before: there was no sheet`,
-    means: `The sheet is where the CSP answers. ${N(r.not_opened)} were never opened that day. ${N(r.opened_no_sheet)} were opened, mostly by a technician or on a phone still on the older app, who cannot get the sheet. The reasons are listed under question 1 below.`,
+    means: 'The sheet is where the CSP’s owner or manager answers. Why it did not appear on the rest is listed under question 1 below.',
   } : {h: 'Late installs where the new sheet appeared', big: '—', was: 'No finished day after the release yet', means: 'The sheet is where the CSP answers.'});
   const share = r.push_latest_flagged ? Math.round(r.push_latest_n / r.push_latest_flagged * 100) : null;
   cards.push(r.push_days ? {
@@ -631,10 +631,10 @@ dash.draw('beh-response', (el) => {
   // why the sheet did not pop up: the first reason that applies to each late install
   const why = B.of('nosheet'), wn = (k) => (B.get('nosheet.' + k).n || 0), wtot = d3.sum(why, (r) => r.n);
   if (wtot) {
-    const cant = wn('technician_only') + wn('old_app'), could = sh.n + wn('unexplained');
+    const could = sh.n + wn('unexplained');
     G298.answer(el, `Why the sheet did not pop up on ${G298.fmt(wtot)} late installs.`,
-      `On ${G298.fmt(wn('not_opened'))} nobody at the CSP opened the late install that day. On ${G298.fmt(cant)} it was opened by someone who cannot get the sheet: a technician, or an owner or manager whose own phone is still on an older app. A CSP counts as updated once one owner or manager has the new app, so others at the same CSP can still be on the old one. When an owner or manager on the new app opened a late install, the sheet appeared ${G298.fmt(sh.n)} of ${G298.fmt(could)} times.`);
-    const rowsW = [['not_opened', 'Nobody at the CSP opened the late install that day'], ['technician_only', 'Only a technician opened it (the sheet is for the owner and manager)'],
+      `On ${G298.fmt(wn('not_opened'))} no owner or manager at the CSP opened the late install that day. On ${G298.fmt(wn('old_app'))} the owner or manager who opened it was on a phone still on an older app. A CSP counts as updated once one owner or manager has the new app, so another one at the same CSP can still be on the old one. When an owner or manager on the new app opened a late install, the sheet appeared ${G298.fmt(sh.n)} of ${G298.fmt(could)} times.`);
+    const rowsW = [['not_opened', 'No owner or manager opened the late install that day'],
       ['old_app', 'The owner or manager who opened it was on an older app'], ['already_moved', 'When it was opened, the install had already started or been dropped'],
       ['no_line', 'The backend had not marked it as late that morning'], ['before_9am', 'Opened only before 9 AM, when the day’s late mark is written'],
       ['unexplained', 'Opened on the new app while still late, and no sheet was recorded']].filter(([k]) => wn(k) > 0);

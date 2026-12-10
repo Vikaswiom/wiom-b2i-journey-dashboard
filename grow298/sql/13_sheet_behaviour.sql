@@ -5,9 +5,9 @@
 --   response      grp sheet_shown / sheet_not_shown / before: first thing the CSP did by 9 AM next day (said "install today" >
 --                 dropped the ticket > started the install > no answer). closed_sheet = no answer, but the sheet was closed.
 --   response_day  the same, sheet shown only, per day d.
---   nosheet       late installs since the release where the sheet did not show, by the first reason that applies: nobody opened
---                 the late install that day (not_opened); only a technician opened it (technician_only; the sheet is for owner
---                 and manager); the owner or manager who opened it was on an app older than 1.2.25 (old_app); the backend wrote
+--   nosheet       late installs since the release where the sheet did not show, by the first reason that applies: no owner or
+--                 manager opened the late install that day (not_opened; technicians are left out of this page, the sheet is not
+--                 for them); the owner or manager who opened it was on an app older than 1.2.25 (old_app); the backend wrote
 --                 no missed-slot line that morning (no_line); it was opened on the new app only before that 9 AM line
 --                 (before_9am); the install had already started or ended when it was opened (already_moved); none of these
 --                 (unexplained). An open = install_candidate_opened or missed_install_opened; role from the CleverTap profile.
@@ -85,7 +85,8 @@ opn AS (
       + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',2))*1000
       + TRY_TO_NUMBER(SPLIT_PART(TRY_PARSE_JSON(e.properties):"CT App Version"::STRING,'.',3)), 0) >= 1002025 newapp
   FROM PROD_DB.CLEVERTAP_CSP_API.EVENTS_DATA e LEFT JOIN PROD_DB.CLEVERTAP_CSP_API.PROFILE_DATA pr ON pr.clevertap_id = e.clevertap_id
-  WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03' AND e.event_name IN ('install_candidate_opened','missed_install_opened')),
+  WHERE TRY_TO_TIMESTAMP(e.timestamp) >= '2026-12-03' AND e.event_name IN ('install_candidate_opened','missed_install_opened')
+    AND UPPER(COALESCE(pr.role,'?')) <> 'TECHNICIAN'),   -- owner and manager only
 op AS (
   SELECT a.ec, a.ts::DATE d, MAX(IFF(a.om,1,0)) om, MAX(IFF(a.om AND a.newapp,1,0)) om_new,
     MIN(IFF(a.om AND a.newapp AND a.ts >= ln.line_at, a.ts, NULL)) first_new_after
