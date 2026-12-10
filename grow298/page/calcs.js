@@ -355,17 +355,19 @@ dash.calc('pre_post_rows', {
 });
 
 dash.calc('rollout', {
-  inputs: ['updates_summary', 'pre_post_rows', 'backend_signals', 'feature_funnel'],
+  inputs: ['updates_summary', 'pre_post_rows', 'push_campaign', 'feature_funnel'],
   title: 'Is it reaching CSPs: new app, sheet shown, 11 AM push',
-  description: 'One row. CSPs on app 1.2.25+ against CSPs active in the last 7 days; share of missed install days (latest finished day) that sit at CSPs on the new app; share of ticket x missed days at updated CSPs where the missed-slot sheet was shown, and why not for the rest; days and CSP owners the 11 AM missed-slot push was sent to (TAS outbox).',
-  fn: (updates_summary, pre_post_rows, backend_signals, feature_funnel) => {
+  description: 'One row. CSPs on app 1.2.25+ against CSPs active in the last 7 days; share of missed install days (latest finished day) that sit at CSPs on the new app; share of ticket x missed days at updated CSPs where the missed-slot sheet was shown, and why not for the rest; the 11 AM missed-slot reminder: days the backend flagged CSP owners (TAS outbox) and days the push reached phones (CleverTap campaign 1796800060, pn_delivered / pn_clicked), per CSP.',
+  fn: (updates_summary, pre_post_rows, push_campaign, feature_funnel) => {
     const u = updates_summary[0] || {};
     const row = (k) => pre_post_rows.find((r) => r.id === 'ticket_days.' + k) || {};
     const n = row('n'), op = row('opened'), sh = row('sheet');
     const fin = feature_funnel.filter((r) => r.status === 'final' && +r.eligible > 0);
     const cov = fin[fin.length - 1] || {};
-    const push = backend_signals.filter((r) => r.signal === 'nudge_records' && +r.n > 0).sort((a, b) => (a.day < b.day ? -1 : 1));
-    const lastPush = push[push.length - 1] || {};
+    // backend = days the 11 AM run flagged CSP owners; phone = days the push (CleverTap campaign 1796800060) reached a phone
+    const runs = push_campaign.filter((r) => +r.backend_csps > 0).sort((a, b) => (a.day < b.day ? -1 : 1));
+    const onPhone = runs.filter((r) => +r.delivered > 0), lastPush = onPhone[onPhone.length - 1] || {}, lastRun = runs[runs.length - 1] || {};
+    const tot = (k) => onPhone.reduce((a, r) => a + (+r[k] || 0), 0);
     return [{
       csps_updated: u.csps || 0, csps_active: u.active_csps_7d || 0, csps_pct: u.csps_pct,
       csps_left: Math.max(0, (u.active_csps_7d || 0) - (u.csps || 0)),
@@ -374,8 +376,12 @@ dash.calc('rollout', {
       sheet_n: sh.after_count || 0, sheet_pct: sh.after_pct == null ? null : sh.after_pct,
       not_opened: Math.max(0, (n.after_count || 0) - (op.after_count || 0)),
       opened_no_sheet: Math.max(0, (op.after_count || 0) - (sh.after_count || 0)),
-      push_days: push.length, push_first_day: push.length ? push[0].day : null,
-      push_latest_day: lastPush.day || null, push_latest_n: +lastPush.n || 0, push_total: push.reduce((a, r) => a + (+r.n || 0), 0),
+      run_days: runs.length, run_first_day: runs.length ? runs[0].day : null, run_latest_day: lastRun.day || null, run_latest_n: +lastRun.backend_csps || 0,
+      push_days: onPhone.length, push_first_day: onPhone.length ? onPhone[0].day : null, push_latest_day: lastPush.day || null,
+      push_latest_n: +lastPush.delivered || 0, push_latest_flagged: +lastPush.backend_csps || 0, push_latest_due: +lastPush.push_due || 0,
+      push_latest_due_delivered: +lastPush.due_delivered || 0, push_latest_not_due_delivered: +lastPush.not_due_delivered || 0,
+      push_latest_tapped: +lastPush.tapped || 0, push_latest_logged_out: +lastPush.logged_out_only || 0,
+      push_total: tot('delivered'), push_total_tapped: tot('tapped'),
     }];
   },
 });

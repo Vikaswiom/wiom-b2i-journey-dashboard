@@ -409,7 +409,7 @@ dash.draw('prepost-rows', (el) => {
 
 // Impact so far: a short stakeholder summary, written from the same numbers as the sections below
 dash.draw('impact-rows', (el) => {
-  for (const id of ['pre_post_rows', 'pre_post', 'golive', 'removal_summary', 'updates_summary']) if (G298.notOk(el, id)) return;
+  for (const id of ['pre_post_rows', 'pre_post', 'golive', 'removal_summary', 'updates_summary', 'rollout']) if (G298.notOk(el, id)) return;
   const rows = dash.data('pre_post_rows').data, raw = dash.data('pre_post').data;
   const row = (k) => rows.find((r) => r.id === 'ticket_days.' + k) || {};
   const after = raw.find((r) => r.period === 'after') || {};
@@ -446,9 +446,13 @@ dash.draw('impact-rows', (el) => {
     items.push(['mut', 'Too early', 'Installs cancelled by the system: too early to count',
       `The system cancels an install on the fourth day after its install day if nobody acts, so the first full count needs installs that are 8 days old. Before the release it was ${P(rb.removed_pct)}; the target is 5%. For an early sign on late installs only, see question 5 in the CSP behaviour part below.`]);
   }
-  if (!(go.nudge_records > 0)) items.push(['off', 'Not live', 'The 11 AM reminder is not going out yet',
+  const ro = (dash.data('rollout').data || [])[0] || {}, D = (v) => (v ? G298.fmt(v, 'date') : '');
+  if (ro.push_days) items.push(['on', 'Live', 'The 11 AM reminder push is reaching phones',
+    `It started on ${D(ro.push_first_day)}. On ${D(ro.push_latest_day)} it reached ${N(ro.push_latest_n)} of the ${N(ro.push_latest_flagged)} CSP owners with a late install, and ${N(ro.push_latest_tapped)} tapped it.` + (ro.run_first_day && ro.run_first_day < ro.push_first_day ? ` From ${D(ro.run_first_day)} until then the backend picked the CSPs each day, but no push went to a phone.` : '')]);
+  else if (ro.run_days) items.push(['off', 'Not on phones', 'The 11 AM reminder is picked by the backend, but no push has reached a phone',
+    `Since ${D(ro.run_first_day)} the backend has picked the CSP owners with a late install every day (${N(ro.run_latest_n)} on ${D(ro.run_latest_day)}), but the push itself has not gone out. Everything above comes from the sheet alone.`]);
+  else items.push(['off', 'Not live', 'The 11 AM reminder is not going out yet',
     'No reminder has gone out since the release; the backend team has to switch it on (GROW-296). Everything above comes from the sheet alone.']);
-  else items.push(['on', 'Live', 'The 11 AM reminder is going out', `${N(go.nudge_records)} reminders have been sent to CSP owners with a late install since it started.`]);
 
   el.classList.remove('dash-skeleton');
   el.replaceChildren();
@@ -483,10 +487,17 @@ dash.draw('rollout-cards', (el) => {
     was: `${N(r.sheet_n)} of ${N(r.total_n)} late installs, ${D(r.after_first)} to ${D(r.after_last)} · before: there was no sheet`,
     means: `The sheet is where the CSP answers. ${N(r.not_opened)} were never opened that day, and ${N(r.opened_no_sheet)} were opened without the sheet showing.`,
   } : {h: 'Late installs where the new sheet appeared', big: '—', was: 'No finished day after the release yet', means: 'The sheet is where the CSP answers.'});
+  const share = r.push_latest_flagged ? Math.round(r.push_latest_n / r.push_latest_flagged * 100) : null;
   cards.push(r.push_days ? {
     h: '11 AM reminder push', big: N(r.push_latest_n), pill: ['on', 'Live'],
-    was: `CSP owners sent it on ${D(r.push_latest_day)} · live since ${D(r.push_first_day)}` + (r.push_days > 1 ? `, ${N(r.push_total)} sent over ${N(r.push_days)} days` : '') + ' · before: no push went out after the install day',
-    means: 'It goes to the owner of every CSP with a late install not yet answered. Its effect shows in “gave an answer by the next morning” from the days after it went live.',
+    was: `CSP owners got it on their phone on ${D(r.push_latest_day)}, of ${N(r.push_latest_flagged)} with a late install (${share}%) · on phones since ${D(r.push_first_day)}` + (r.push_days > 1 ? `, ${N(r.push_total)} in ${N(r.push_days)} days` : '') + ' · before: no push went out after the install day',
+    means: `${N(r.push_latest_tapped)} tapped it` + (r.push_latest_logged_out ? ` and ${N(r.push_latest_logged_out)} were logged out of the app` : '') + ' (the latest day keeps counting until the next morning).'
+      + (r.run_first_day && r.run_first_day < r.push_first_day ? ` The backend has picked the CSPs every day since ${D(r.run_first_day)}, but the push reached phones only from ${D(r.push_first_day)}.` : '')
+      + (r.push_latest_not_due_delivered ? ` The push is meant only for CSPs who have not opened the late install yet (${N(r.push_latest_due)} that day): ${N(r.push_latest_due_delivered)} of them got it, and so did ${N(r.push_latest_not_due_delivered)} who had already opened it.` : ''),
+  } : r.run_days ? {
+    h: '11 AM reminder push', big: '0', pill: ['off', 'Not on phones yet'],
+    was: `The backend picked ${N(r.run_latest_n)} CSP owners on ${D(r.run_latest_day)} · no push has reached a phone · before: no push after the install day either`,
+    means: `The backend has picked the CSPs every day since ${D(r.run_first_day)}, but the CleverTap push that carries it to the phone has not gone out.`,
   } : {
     h: '11 AM reminder push', big: '0', pill: ['off', 'Not live yet'],
     was: 'No push has gone out since the release · before: no push after the install day either',
