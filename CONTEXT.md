@@ -1,6 +1,6 @@
 # CSP Booking-to-Install Journey: full context
 
-The full background for this dashboard: what it shows, how the data is defined, how it refreshes, and what the one-off analyses found. `README.md` covers the refresh steps only. Last updated 25 Nov 2026.
+The full background for this dashboard: what it shows, how the data is defined, how it refreshes, and what the one-off analyses found. `README.md` covers the refresh steps only. Last updated 11 Dec 2026 (sections 2, 4, 5, 6 and the new section 7; the change log at the end is always the newest record).
 
 > This repo is **public**. Never commit keys, customer details or personal data. The Metabase key lives only in the macOS Keychain (`wiom-metabase-api-key`) and the GitHub secret `METABASE_API_KEY`.
 
@@ -22,9 +22,10 @@ Five main tabs. The first two each hold several pages, picked from a row of butt
 | Installation full journey | Overview: install back to FPN (`#overview`), Daily tracker (`#daily-tracker`), November (`#november`), October (`#october`) |
 | Technician assigned deep dive | After technician assigned (`#after-assign`), CSP reschedule behaviour (`#csp-reschedule`), Problem statements picked (`#problems`) |
 | Findings | `#findings` |
-| Understanding issues | `#issues` |
 | Shipped features | `#shipped` |
 | Definitions | `#definitions` (the one place for definitions, for the whole dashboard) |
+
+**Understanding issues is hidden since 11 Dec 2026** (the user asked to remove it "for now"). Its tab button and its `#issues` page are wrapped in HTML comments in `index.html`; remove the two comments to bring it back. Its three pages are still built and published at their own addresses (`issues/`, `issues/tree/`, `issues/calls/`).
 
 Each page:
 
@@ -38,9 +39,9 @@ Each page:
 | CSP reschedule behaviour | `#csp-reschedule` | CSPs that install late without ever rescheduling, which suggests they don't know about the feature | Installs in the last 30 days |
 | Definitions | `#definitions` | Every term, with its backend and app event | |
 | Findings | `#findings` (its own main tab) | Dated answers to specific questions, newest first, with fixed numbers that do not refresh. One `<section class="bj-sec">` per finding in `index.html`. Newest: 30 Nov 2026, why bookings are not accepted by a CSP (per booking; query `analyses/acceptance/bookings_not_accepted.sql`). Before it: 26 Nov 2026, removed tasks by who was assigned (CSP itself or another technician) and by CSP reschedules; query `analyses/timeout_signals/self_vs_other_reschedule.sql` | As dated |
-| Understanding issues | `#issues` | Three framed pages from the CSP Issue Lens project (`~/Projects/csp-issue-lens`). First **Calls to tickets** (`issues/calls/` → `docs/issues/calls/`): Ameyo partner-support call issues against the 287 tickets, per bucket; the public copy masks long numbers, UPI ids and emails and drops the internal portal and Slack links. Then the **Understanding tree** (`issues/tree.html` → `docs/issues/tree/`): all tickets → how filed → root cause → area of CSP work, click a box for its tickets. Then the **CSP Issue Lens** (`issues/index.html` + `issues/tickets.json` → `docs/issues/`): subtypes, themes, feature asks, ticket explorer. `issues/make_public_data.py` copies both from the project folder and masks 8+ digit numbers and UPI ids. It also applies this dashboard's names (26 Nov): the lens "Experience gap" is shown as **Action gap**, and the two summary groups as **Experience issue** and **Bug**; the tree's branches are Experience issue (Communication gap + Action gap), Bug and Feature request. Static: changes only when the copy is re-run and committed | 7 Sep – 15 Nov 2026 |
+| Understanding issues (hidden since 11 Dec 2026) | `#issues` | Three framed pages from the CSP Issue Lens project (`~/Projects/csp-issue-lens`). First **Calls to tickets** (`issues/calls/` → `docs/issues/calls/`): Ameyo partner-support call issues against the 287 tickets, per bucket; the public copy masks long numbers, UPI ids and emails and drops the internal portal and Slack links. Then the **Understanding tree** (`issues/tree.html` → `docs/issues/tree/`): all tickets → how filed → root cause → area of CSP work, click a box for its tickets. Then the **CSP Issue Lens** (`issues/index.html` + `issues/tickets.json` → `docs/issues/`): subtypes, themes, feature asks, ticket explorer. `issues/make_public_data.py` copies both from the project folder and masks 8+ digit numbers and UPI ids. It also applies this dashboard's names (26 Nov): the lens "Experience gap" is shown as **Action gap**, and the two summary groups as **Experience issue** and **Bug**; the tree's branches are Experience issue (Communication gap + Action gap), Bug and Feature request. Static: changes only when the copy is re-run and committed | 7 Sep – 15 Nov 2026 |
 | Problem statements picked | `#problems` | Problems found here that the team has picked up, one dated section each (newest first); each card opens its problem statement doc in a new browser tab (claude.ai docs can't be embedded) | |
-| Shipped features | `#shipped` | The CSP App Ship Tracker site, embedded in a frame that loads when the tab is first opened and grows to fit its content | Whatever the tracker shows |
+| Shipped features | `#shipped` | The missed-slot sheet release tracker (GROW-298 app + GROW-296 backend, CSP app 1.2.25, released 3 Dec 2026 about 6 PM IST). Its own page, built from `grow298/` and published at `/grow298/`, shown in a frame that loads when the tab is first opened and grows to fit its content. See section 7 | Before = 19 Nov – 2 Dec, after = from 4 Dec, 3 Dec in neither; only CSPs on app 1.2.25 or later |
 
 ### UI rules agreed with the user
 - **Wording:**
@@ -117,6 +118,7 @@ Each page:
 | CSP behaviour | `c_csp` | `csp.py` | `b2i_csp_snapshot.json` |
 | November (one-off) | `november/*.sql` (the Overview queries with dates fixed to 1–30 Nov) | `november/finish_nov.py` | `docs/data/b2i_nov_snapshot.json` (committed; the workflow does not rebuild it) |
 | October (one-off) | `october/*.sql` | `october/finish_oct.py` | `b2i_oct_snapshot.json` |
+| Shipped features (release tracker) | `grow298/sql/NN_name.sql`, fifteen queries; the dataset name is the file name without its number | `grow298/build.py` (runs every query; writes nothing unless all succeed and pass a row check) | `docs/grow298/data/<name>.json` + `asof.json` (git-ignored) |
 
 **Cohort window (Overview and Deep dive):**
 - **Window:** `BETWEEN DATE_TRUNC('month', DATEADD(day,-5,today_IST)) AND DATEADD(day,-5,today_IST)`. It grows each day and restarts on the 6th of each month. On the 1st–5th it shows the previous full month.
@@ -135,11 +137,13 @@ Each page:
 - **Mac trigger (since 1 Dec 2026):** a launchd job on the owner's Mac (`tools/mac-trigger/`, label `in.wiom.b2i-refresh-trigger`) checks every 30 minutes while the Mac is awake, and once on wake. It starts this workflow (`workflow_dispatch`, with the `gh` login on that Mac) when the data on the live site is 3 or more hours old, no refresh is running, and it has not started one in the last 90 minutes. Log: `~/Library/Logs/b2i-refresh-trigger.log`. While the Mac is asleep or off, only GitHub's schedule can refresh.
 - **The two do not double up.** A scheduled run begins with "Was the data refreshed recently?" and does nothing when the data on the site is under 2.5 hours old. Manual and Mac-started runs always refresh. If it keeps missing, an external scheduler can call this workflow's `workflow_dispatch`.
 - **Freshness check:** `check_fresh.py` requires the TAS tables to have synced past 00:30 IST. Until then the data is not refreshed.
-- **A push never refreshes data.** A push to `main` (page or query change) publishes within about a minute using the data files already on the live site. Only the 3-hourly schedule (and a manual run) refreshes data.
+- **A push does not refresh the main data.** A push to `main` (page or query change) publishes using the main data files already on the live site; only the 3-hourly schedule (and a manual run) refreshes those. **Exception:** the release tracker data (`grow298/build.py`) and the unanswered-bookings tracker file are rebuilt on a push too, so a changed tracker query shows its numbers a few minutes after the push.
 - **A run always publishes the page.** The data refresh is cut off at 50 minutes. It normally takes 2 to 3, but on 25 and 30 Nov every query ran about five times slower (20 to 35 minutes in all); a 28-minute cut-off missed by one query on 30 Nov. If the refresh is skipped, cut off or fails, the run reuses the data files already on the live site and shows a warning, so a page change still goes live.
 - **Steps:** `refresh_all.py` → `build_site.py` (wraps `index.html` with `site_shim.js`) → copy the 4 JSON files into `docs/data/` → publish `docs/` to GitHub Pages as an artifact.
 - **Nothing is committed.** Pages is set to "GitHub Actions" as its source. `docs/index.html` and the 4 refreshed JSON files are git-ignored; only `docs/data/b2i_oct_snapshot.json` (static) is in the repo. This keeps the repo from growing by about 6 MB a day.
-- **Shipped features tab:** every scheduled or manual run here first starts the Ship Tracker's refresh by pushing branch `claude/refresh-trigger` to that private repo with the `TRACKER_DEPLOY_KEY` secret (a write deploy key on the tracker repo). So the one schedule refreshes the whole dashboard. A push to `main` does not start it.
+- **Shipped features tab:** it shows the release tracker page built in this repo (`grow298/`, section 7), not the Ship Tracker site any more. The step "Refresh the GROW-298 release tracker data" runs the fifteen queries on every refresh and on a push, is capped at 15 minutes and cannot fail the run; when it does not succeed, the run keeps the tracker data files already on the live site (the file list is in `refresh.yml`, keep it in step with `G298_SETS` in `build_site.py`).
+- **Ship Tracker:** every scheduled or manual run still starts the separate Ship Tracker site's refresh by pushing branch `claude/refresh-trigger` to that private repo with the `TRACKER_DEPLOY_KEY` secret. That site is no longer shown in a tab here. A push to `main` does not start it.
+- **Build stamp (11 Dec):** `build_site.py` adds `?v=<build time>` to the frame address (`grow298/`) and to the tracker's `calcs.js` and `app.js`, so a reload never mixes an old saved page or script with new data. GitHub Pages lets browsers keep files for 10 minutes, and an open tab shows what it loaded until it is reloaded: when someone reports a card that was already removed, check the live files first, then ask for a reload.
 - **Unanswered-bookings tracker data (2 Dec):** each run also writes `data/unanswered_tracker.json` to the site with `unanswered_tracker.py` (query `unanswered_tracker.sql`), for the separate tracker at vikashpd.github.io/unanswered-bookings-tracker, which copies it every 3 hours so it needs no Metabase key of its own. It refreshes when the freshness check passes or on a push, is capped at 10 minutes, and otherwise keeps the file already on the site. Git-ignored like the other data files.
 - **History (25 Nov):** tried and removed the same day: a "Refresh now" link, a 30-minute schedule here, and a chain where the Ship Tracker's schedule started this workflow (`start-refresh.yml`, trigger branch, `B2I_DEPLOY_KEY`).
 
@@ -219,12 +223,89 @@ Customer outcome:
 - **When the first CSP takes the booking:** about 54–57% are installed.
 - **After one reassignment:** about 23–31% are installed.
 
+**After a late install is freed: does another CSP install it? (11 Dec 2026)**
+
+The release objective (section 7) is that a CSP installs or cancels fast so another CSP can take the booking. Late installs at CSPs on app 1.2.25 or later, each counted for 4 days from the day it became late (before 548; after 208, late from 4 to 7 Dec). SQL in `~/Projects/wiom-csp-adoption-tracker/analyses/missed-slot-objective/`.
+
+| | Before | After |
+|---|---|---|
+| Decided within 24 hours of becoming late (install started or task ended) | 36% | 46% (clear) |
+| Decided within 48 hours | 49% | 63% (clear) |
+| Left untouched for 3 days until the system cancelled | 43% | 27% (clear) |
+| CSP cancelled that customer's install | 30% | 45% (clear) |
+| Installed by the same CSP | 20% | 25% (not clear) |
+| Booking installed by any CSP within the 4 days | 23% | 26% (not clear) |
+
+| Of the bookings the CSP cancelled or left to the system | Before (402) | After (150) |
+|---|---|---|
+| Offered to another CSP (at once, median 0 hours) | 60% | 57% |
+| Accepted by another CSP | 31% | 29% |
+| Installed by another CSP within the 4 days | 4% | 2% |
+
+- Before the release, with weeks to finish, only 26 of 402 freed bookings (6.5%) were ever installed by another CSP. So deciding faster is working, and the hand-over to another CSP is weak and was weak before. The "why not reassigned" finding above (single-CSP coverage, other CSPs excluded) is the likely reason about 4 in 10 are never offered again; that link was not re-checked on these bookings.
+- A booking keeps its `CONNECTION_ID` (`INSTALL_EXECUTION_CANDIDATES`) across CSPs. Checked against a hash of customer name and address: no install shows up under a new booking id.
+
 ## 6. Open ideas (not built)
 
 | Idea | Status |
 |---|---|
 | Customer-outcome and escalation view as a click-through on "Timed out, task not moved" | Not built |
+| A section on the Shipped features tab built around the release objective: how fast a late install is decided, and whether the booking is installed by another CSP; and rewording the "Impact so far" line that treats more CSP cancels as a concern | Proposed to the user on 11 Dec, not built. The numbers are in section 5 |
 | Refresh exactly on time | GitHub's scheduler runs late; exact timing needs an external scheduler calling this repo's `refresh.yml` `workflow_dispatch` (not set up) |
+
+## 7. Shipped features tab: the missed-slot sheet release tracker
+
+**What shipped.** CSP app 1.2.25 (GROW-298) with the backend part GROW-296, released 3 Dec 2026 about 6 PM IST. When an install runs late (its slot day has passed, a technician is assigned, no work started), the app shows the CSP's owner or manager a bottom sheet with two choices: "install today" or "connection not possible". From 10 Dec an 11 AM reminder push (CleverTap campaign `1796800060`, `pn_type = ES_INSTALL_MISSED_SLOT_NUDGE`) goes to the owners of CSPs with a late install.
+
+**Objective, in the user's words (11 Dec).** Get the customer internet fast. If a CSP cannot install, it should install or cancel fast so that another CSP takes the booking and installs. So a CSP cancelling a late install early is a good outcome on this tab, not a problem.
+
+**Who is counted.** Every before and after number counts only CSPs whose owner or manager has been seen on app 1.2.25 or later (CleverTap `"CT App Version"`, three parts turned into a number, `>= 1002025`; role not TECHNICIAN). After the release a CSP counts from the day it was first seen on it; "before" is the same CSPs before they updated. Before = 19 Nov – 2 Dec, after = from 4 Dec, 3 Dec in neither, finished days only (a day is finished at 9 AM the next morning). Still all CSPs by design: the share of CSPs updated and the reach of the 11 AM push. 918 CSPs were on the new app on 11 Dec.
+
+**Words used on the tab.**
+
+| Word | Meaning |
+|---|---|
+| Late install | One ticket on one missed day (slot day + 1, + 2 or + 3). A ticket late for three days counts three times. The lower sections call it a missed slot day |
+| The sheet | The pop-up on a late install; only owners and managers on the new app get it |
+| Answer | By 9 AM the next morning the CSP promised "install today", cancelled that customer's install, or started the install |
+| CSP cancelled that customer's install | The CSP ended the install themselves: cancelled, declined or reported failed. Never "dropped" (the user did not understand that word). System and customer cancels are not in it. Data keys are still `dropped` / `csp_closed` |
+| Left untouched, cancelled by the system | Nobody acted; the system closed it on the fourth day after the slot day (`CSP_NO_SHOW`) |
+
+**Sections, top to bottom** (page `grow298/page/index.html`, calcs `calcs.js`, drawings `app.js`):
+
+| Section | Anchor | Dataset → calc |
+|---|---|---|
+| Impact so far (status lines for stakeholders) | `#impact` | several → draw `impact-rows` |
+| Is it reaching CSPs? (three cards: have the app, the sheet appeared, the push) | `#rollout` | `app_updates`, `pre_post`, `push_campaign`, `feature_funnel` → `rollout` |
+| Before vs after, for CSPs on the new app | `#pre-post` | `pre_post` → `pre_post_rows` |
+| How CSPs behave when they get the sheet ("In short" + seven question cards) | `#behaviour` | `sheet_behaviour` → `behaviour` |
+| Booking FPN to install done: before vs after (the main tab's eight steps, within 5 days of the FPN) | `#fpn-funnel` | `fpn_funnel` → `fpn_funnel_steps` |
+| 11 AM reminder push: impact table, day-by-day tracking chart, reach chart and table | `#push-trend` | `push_impact` → `push_impact_rows`, `push_impact_daily`; `push_campaign` → `push_daily` |
+| Outcome (four cards) | `#outcome` | `ticket_days` → `answered_summary`; `removal_daily` → `removal_summary` |
+| Delayed install tickets, step by step per day | `#ticket-funnel` | `ticket_funnel` (only `upd = true` rows) → `ticket_funnel_steps` |
+| Funnel for CSPs on app 1.2.25 or later, with the 25 CSPs with the most delayed tickets | `#updated-funnel` | `updated_csps` → `updated_funnel`, `updated_csps_top` |
+| Missed slot days and the CSP's answer, by day | `#answers-daily` | `ticket_days` → `answered_daily` |
+| Share of tasks removed after technician assigned (by week or by day) | `#removed-weekly` | `removal_daily` → `removal_weekly` |
+| What happens in the 3-day grace, by slot day | `#grace` | `slot_cohort` → `slot_summary` |
+| Technical go-live checks (collapsed) and Definitions | `#golive`, `#definitions` | `app_version`, `backend_signals`, `app_events` → `golive` |
+
+**The fifteen queries** (`grow298/sql/`): `01_ticket_days`, `02_removal_daily`, `03_slot_cohort`, `04_app_events`, `05_app_version`, `06_backend_signals`, `08_app_updates`, `09_feature_funnel`, `10_updated_csps`, `11_ticket_funnel`, `12_pre_post`, `13_sheet_behaviour`, `14_push_campaign`, `15_fpn_funnel`, `16_push_impact` (07 was the helpline query, removed). To add one: write the SQL, add the dataset name to `G298_SETS` in `build_site.py` and to the fallback list in `refresh.yml`. Never give a calc the same name as its dataset.
+
+**Rules the user set for this tab.**
+- Plain metric names every stakeholder can read; every number has a "before" and a "so what".
+- Only CSPs on app 1.2.25 or later; labels say "1.2.25 or later".
+- No technician numbers; no metric the release is not aimed at; no "why it did not happen" diagnostics.
+- Order: summary, before vs after and CSP behaviour first; day-by-day detail below them.
+- Rupee figures per 100 tasks, not per day (the after period has fewer CSPs).
+- Removed on the user's word and not to come back unasked: the Health card, CSP Helpline tickets, the event breakdown table, the all-CSP funnel, "Users updated" and "Reach" charts, the on-time-installs line, "sheet did not pop up" data, the "CSP dropped from the drilldown" row.
+
+**Where it stood on 11 Dec 2026** (after = 4–10 Dec, 666 late installs at 189 CSPs; before 1,184 at 221):
+- Answered by the next morning 23.8% → 46.4%; opened the late install 62% → 78%; called the customer 25% → 34%; install done that same day 8.6% → 11.6% (all clear).
+- With the sheet (408 late installs): 34% promised "install today", 29% cancelled that customer's install, 3% started, 34% closed it without choosing. 142 promises, 46 installed the same day, 64 in the end.
+- Late installs that ended: left untouched until the system cancelled 45% → 27%, CSP cancelled 29% → 45%, installed 21% → 24% (not clear).
+- Booking FPN to install: 18.5% → 19.5% (not clear; FPNs from 4–6 Dec only).
+- 11 AM push: reached phones from 10 Dec (49 of 56 CSP owners, 12 tapped). After one finished push day, late installs still waiting at 11 AM were answered 35.5% against 37.2% on days without the push: no clear effect yet.
+- Against the objective: see "After a late install is freed" in section 5.
 
 ## Change log
 
