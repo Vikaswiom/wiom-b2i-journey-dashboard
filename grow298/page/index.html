@@ -56,7 +56,6 @@
 .g-pp-muted{color:var(--color-fg-muted);white-space:nowrap}
 .g-pp td{vertical-align:top}
 .g-pp td.g-pp-m{min-width:16em;max-width:34em}
-.g-push{margin-top:var(--cds-gap-md)}
 .g-ff .g-fs-b{height:8px;margin-top:5px;min-width:110px}
 .g-pp-sub{color:var(--color-fg-muted);font-weight:400;font-size:12px;line-height:1.4;white-space:normal;margin-top:1px}
 .g-pp td.g-num .g-pp-sub{white-space:nowrap}
@@ -110,16 +109,6 @@
   <h2>Is it reaching CSPs?</h2>
   <p class="g-note">Three things have to be true before a CSP can answer: they have the new app, the sheet shows on the ticket, and the push reminds them. Each card gives the number now, what it was before, and what it means.</p>
   <div class="g-grid g-grid3 dash-skeleton" data-draw="rollout-cards"></div>
-  <div class="g-card g-push" id="push-trend">
-    <h3>11 AM reminder push, day by day</h3>
-    <p class="g-note">Every morning at 11 the backend picks the CSP owners who have a late install. The lines show how many it picked, how many of them got the push on their phone, and how many tapped it. The latest day keeps counting until the next morning.</p>
-    <div class="g-legend"><span><i data-swatch="muted"></i>CSP owners with a late install</span><span><i data-swatch="a"></i>Got the push on their phone</span><span><i data-swatch="e"></i>Tapped it</span></div>
-    <div class="g-chart dash-skeleton" data-draw="push-trend"></div>
-    <div class="g-tw"><table class="g-table" id="push-trend-table">
-      <thead><tr><th>Day</th><th class="g-num">CSP owners with a late install</th><th class="g-num">Got the push</th><th class="g-num">Share who got it</th><th class="g-num">Tapped it</th><th class="g-num">Share who tapped</th><th class="g-num">Logged out of the app</th></tr></thead>
-      <tbody data-draw="push-trend-rows"></tbody>
-    </table></div>
-  </div>
 </section>
 
 <section class="g-sec g-card" id="pre-post">
@@ -195,6 +184,28 @@
     <tbody data-draw="fpn-funnel"></tbody>
   </table></div>
   <p class="g-note">Each percentage is a share of the Booking FPNs in the first row; the small line under it gives the count. Before = FPNs sent 19 Nov – 2 Dec to CSPs that are on the new app today. After = FPNs sent from 4 Dec to a CSP whose owner or manager was already on app 1.2.25 or later that day. 3 Dec, the release day, is in neither. The release changes what happens after an install runs late, so read the early steps as context: a difference there is not caused by the sheet.</p>
+</section>
+
+<section class="g-sec g-card" id="push-trend">
+  <h2>11 AM reminder push: impact and day by day</h2>
+  <p class="g-take dash-skeleton" data-draw="push-impact-take">—</p>
+  <p class="g-note">What the push is meant to do: get the CSP to act on a late install that is still waiting at 11 AM. So the table counts only late installs that had no answer yet at 11 AM, and compares days when no push went out with days when it did.</p>
+  <div class="g-tw"><table class="g-table g-pp" id="push-impact-table">
+    <thead><tr><th>What we measure</th><th class="g-num">Days without the push</th><th class="g-num">Days with the push</th><th class="g-num">Change</th><th>Is the change real?</th></tr></thead>
+    <tbody data-draw="push-impact-rows"></tbody>
+  </table></div>
+  <p class="g-note dash-skeleton" data-draw="push-impact-note">—</p>
+  <h3>Tracking it: late installs waiting at 11 AM that got an answer afterwards, by day</h3>
+  <div class="g-chart short dash-skeleton" data-draw="push-impact-daily"></div>
+  <p class="g-note">One bar per finished day; the dotted line marks the first day the push reached phones. If the push works, the bars to the right of the line should sit higher than the ones to the left. A new day is added every morning after 9 AM.</p>
+  <h3>Day by day</h3>
+  <p class="g-note">Every morning at 11 the backend picks the CSP owners who have a late install. The lines show how many it picked, how many of them got the push on their phone, and how many tapped it. The latest day keeps counting until the next morning.</p>
+  <div class="g-legend"><span><i data-swatch="muted"></i>CSP owners with a late install</span><span><i data-swatch="a"></i>Got the push on their phone</span><span><i data-swatch="e"></i>Tapped it</span></div>
+  <div class="g-chart dash-skeleton" data-draw="push-trend"></div>
+  <div class="g-tw"><table class="g-table" id="push-trend-table">
+    <thead><tr><th>Day</th><th class="g-num">CSP owners with a late install</th><th class="g-num">Got the push</th><th class="g-num">Share who got it</th><th class="g-num">Tapped it</th><th class="g-num">Share who tapped</th><th class="g-num">Logged out of the app</th></tr></thead>
+    <tbody data-draw="push-trend-rows"></tbody>
+  </table></div>
 </section>
 
 <section class="g-sec" id="outcome">

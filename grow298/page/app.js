@@ -68,7 +68,7 @@ window.G298 = (() => {
     if (o.marker !== false && rel) {
       const px = xs(rel[o.x]) - xs.step() * xs.paddingInner() / 2;
       svg.append('line').attr('x1', px).attr('x2', px).attr('y1', 4).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
-      const tx = svg.append('text').attr('class', 'g-mark').attr('y', 12).text('1.2.25');
+      const tx = svg.append('text').attr('class', 'g-mark').attr('y', 12).text(o.markerLabel || '1.2.25');
       const tw = tx.node().getComputedTextLength ? tx.node().getComputedTextLength() : 30;
       tx.attr('x', px + 4 + tw > W ? px - 4 - tw : px + 4);
     }
@@ -457,6 +457,73 @@ dash.draw('push-trend', (el) => {
       tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, px + 12)) + 'px'; tip.style.top = m.t + 'px';
     })
     .on('pointerleave', () => { tip.hidden = true; cross.style('display', 'none'); });
+});
+
+// Impact of the push: late installs with no answer yet at 11 AM, days without the push against days with it
+dash.draw('push-impact-rows', (el) => {
+  if (G298.notOk(el, 'push_impact_rows')) return;
+  const rows = dash.data('push_impact_rows').data; el.replaceChildren();
+  const P1 = (v) => (v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1) + '%');
+  const span = (r, p) => (r[p + '_first'] ? G298.fmt(r[p + '_first'], 'date') + (r[p + '_last'] !== r[p + '_first'] ? ' – ' + G298.fmt(r[p + '_last'], 'date') : '') : '—');
+  if (!rows.length || !rows[0].after_n) {
+    const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 5; td.className = 'g-empty';
+    td.textContent = 'No finished day with the push yet.'; tr.appendChild(td); el.appendChild(tr); return;
+  }
+  const head = document.createElement('tr'); head.className = 'g-pp-h';
+  for (const [t, cls] of [['Late installs with no answer yet at 11 AM'], [G298.fmt(rows[0].before_n) + ' · ' + span(rows[0], 'before'), 'g-num'], [G298.fmt(rows[0].after_n) + ' · ' + span(rows[0], 'after'), 'g-num'], [''], ['']]) {
+    const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls; head.appendChild(td);
+  }
+  el.appendChild(head);
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.key; if (r.key === 'answered_after') tr.className = 'key';
+    const m = document.createElement('td'); m.className = 'g-pp-m';
+    const lab = document.createElement('div'); lab.textContent = r.label; m.appendChild(lab);
+    if (r.help) { const h = document.createElement('div'); h.className = 'g-pp-sub'; h.textContent = r.help; m.appendChild(h); }
+    tr.appendChild(m);
+    for (const p of ['before', 'after']) {
+      const td = document.createElement('td'); td.className = 'g-num';
+      const t = document.createElement('div'); t.textContent = P1(r[p + '_pct']); td.appendChild(t);
+      const u = document.createElement('div'); u.className = 'g-pp-sub'; u.textContent = G298.fmt(r[p + '_count']) + ' of ' + G298.fmt(r[p + '_n']); td.appendChild(u);
+      tr.appendChild(td);
+    }
+    const cell = (t, cls) => { const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls; tr.appendChild(td); };
+    cell(r.change_pts == null ? '' : (r.change_pts > 0 ? '+' : r.change_pts < 0 ? '−' : '') + Math.abs(r.change_pts).toFixed(1) + ' points', 'g-num');
+    cell(r.read === 'Clear change' ? (r.change_pts > 0 ? 'Clearly higher' : 'Clearly lower') : 'Too early to say', r.read === 'Clear change' ? 'g-pp-clear' : 'g-pp-muted');
+    el.appendChild(tr);
+  }
+});
+
+// Tracking the push day by day: share of waiting late installs answered after 11 AM, one bar per finished day
+dash.draw('push-impact-daily', (el) => {
+  if (G298.notOk(el, 'push_impact_daily')) return;
+  const rows = dash.data('push_impact_daily').data, c = G298.C(), first = rows.find((r) => r.push);
+  G298.bars(el, {
+    rows, x: 'day', height: 200, aria: 'Share of late installs still waiting at 11 AM that got an answer afterwards, by day',
+    series: [{key: 'answered_pct', color: c.a}], yfmt: (d) => d + '%', ymax: 100,
+    marker: first ? first.day : false, markerLabel: 'push starts',
+    top: (r) => (r.answered_pct == null ? '' : Math.round(r.answered_pct) + '%'),
+    tipTitle: (r) => G298.dfmt(G298.pd(r.day)) + (r.push ? ' · push day' : ' · no push'),
+    tip: (r) => [['Late installs waiting at 11 AM', G298.fmt(r.n)], ['Opened after 11 AM', G298.fmt(r.opened_after) + ' (' + Math.round(r.opened_pct) + '%)'],
+      ['Answered after 11 AM', G298.fmt(r.answered_after) + ' (' + Math.round(r.answered_pct) + '%)'], ['Installed that day', G298.fmt(r.inst_today)]],
+  });
+});
+
+// The plain reading of the push impact, and the tapped against not-tapped note
+dash.draw('push-impact-take', (el) => {
+  if (G298.notOk(el, 'push_impact_rows')) return;
+  el.classList.remove('dash-skeleton');
+  const r = dash.data('push_impact_rows').data.find((x) => x.key === 'answered_after'), P0 = G298.P0;
+  if (!r || !r.after_n) { el.textContent = 'The push has not had a finished day yet, so its effect cannot be read.'; return; }
+  const days = r.after_days === 1 ? 'one finished day' : r.after_days + ' finished days';
+  const verdict = r.read === 'Clear change' ? (r.change_pts > 0 ? 'The push is raising answers.' : 'Answers are lower on push days.') : 'No clear effect on answers yet.';
+  el.textContent = `${verdict} On days with the push, ${P0(r.after_pct)} of late installs still waiting at 11 AM got an answer afterwards, against ${P0(r.before_pct)} on days without it. This is ${days} with the push (${G298.fmt(r.after_n)} late installs)` + (r.read === 'Clear change' ? '.' : ', so the gap can still be chance.');
+});
+dash.draw('push-impact-note', (el) => {
+  if (G298.notOk(el, 'push_impact_rows')) return;
+  el.classList.remove('dash-skeleton');
+  const r = dash.data('push_impact_rows').data.find((x) => x.key === 'answered_after'), P0 = G298.P0;
+  if (!r || !r.tapped_n || !r.not_tapped_n) { el.textContent = ''; return; }
+  el.textContent = `On push days, CSPs who tapped the push answered ${P0(r.tapped_pct)} of these late installs (${G298.fmt(r.tapped_count)} of ${G298.fmt(r.tapped_n)}); CSPs who got it and did not tap answered ${P0(r.not_tapped_pct)} (${G298.fmt(r.not_tapped_count)} of ${G298.fmt(r.not_tapped_n)}). Do not read that gap as the push’s effect: the CSPs who tap are the more active ones anyway. The fair test is the table above, days with the push against days without it.`;
 });
 
 // The same numbers as a table, newest day first

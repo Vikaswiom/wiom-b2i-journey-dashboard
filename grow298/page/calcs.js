@@ -294,6 +294,55 @@ dash.calc('push_daily', {
   },
 });
 
+dash.calc('push_impact_rows', {
+  inputs: ['push_impact'],
+  title: 'Impact of the 11 AM reminder push',
+  description: 'CSPs on app 1.2.25 or later, finished days from 4 Dec. Late installs that had no answer yet at 11:00, and what happened from 11:00 on: opened that day, answered by 9 AM next morning, installed that day. Days without the push (no push reached any phone) against days with the push (all late installs that day, whether or not that CSP got it). Read = two-proportion z-test, |z| >= 1.96. Rows tapped / not_tapped: push days only, CSPs who tapped the push against CSPs who got it and did not tap.',
+  fn: (push_impact) => {
+    const T = (v) => String(v) === 'true';
+    const pushDays = new Set(push_impact.filter((r) => T(r.got)).map((r) => r.day));
+    const sum = (rows, k) => rows.reduce((a, r) => a + (+r[k] || 0), 0);
+    const grp = (f) => { const rows = push_impact.filter(f); const days = [...new Set(rows.map((r) => r.day))].sort();
+      return {n: sum(rows, 'n'), opened_after: sum(rows, 'opened_after'), answered_after: sum(rows, 'answered_after'), inst_today: sum(rows, 'inst_today'), days: days.length, first: days[0] || null, last: days[days.length - 1] || null}; };
+    const b = grp((r) => !pushDays.has(r.day)), a = grp((r) => pushDays.has(r.day));
+    const tp = grp((r) => pushDays.has(r.day) && T(r.tapped)), nt = grp((r) => pushDays.has(r.day) && T(r.got) && !T(r.tapped));
+    const defs = [['opened_after', 'CSP opened the late install after 11 AM', 'Looked at it in the app between 11 AM and midnight.'],
+      ['answered_after', 'CSP gave an answer after 11 AM', 'Between 11 AM and 9 AM the next morning: said “install today”, cancelled that customer’s install, or started the install.'],
+      ['inst_today', 'Install done that same day', '']];
+    return defs.map(([key, label, help]) => {
+      const row = {key, label, help, before_n: b.n, after_n: a.n, before_count: b[key], after_count: a[key], before_days: b.days, after_days: a.days,
+        before_first: b.first, before_last: b.last, after_first: a.first, after_last: a.last,
+        before_pct: b.n ? b[key] / b.n * 100 : null, after_pct: a.n ? a[key] / a.n * 100 : null,
+        tapped_n: tp.n, tapped_count: tp[key], tapped_pct: tp.n ? tp[key] / tp.n * 100 : null,
+        not_tapped_n: nt.n, not_tapped_count: nt[key], not_tapped_pct: nt.n ? nt[key] / nt.n * 100 : null};
+      if (b.n && a.n) {
+        row.change_pts = Math.round((row.after_pct - row.before_pct) * 10) / 10;
+        const p = (b[key] + a[key]) / (b.n + a.n), se = Math.sqrt(p * (1 - p) * (1 / b.n + 1 / a.n));
+        row.z = se ? Math.round((a[key] / a.n - b[key] / b.n) / se * 100) / 100 : 0;
+        row.read = Math.abs(row.z) >= 1.96 ? 'Clear change' : 'No clear change yet';
+      }
+      return row;
+    });
+  },
+});
+
+dash.calc('push_impact_daily', {
+  inputs: ['push_impact'],
+  title: 'Impact of the 11 AM reminder push, by day',
+  description: 'Per finished day from 4 Dec, CSPs on app 1.2.25 or later: late installs with no answer yet at 11:00, and the share of them opened after 11 AM that day and answered between 11 AM and 9 AM next morning. push = a push reached at least one phone that day.',
+  fn: (push_impact) => {
+    const m = new Map();
+    for (const r of push_impact) {
+      const o = m.get(r.day) || {day: r.day, n: 0, opened_after: 0, answered_after: 0, inst_today: 0, got_n: 0, push: false};
+      o.n += +r.n || 0; o.opened_after += +r.opened_after || 0; o.answered_after += +r.answered_after || 0; o.inst_today += +r.inst_today || 0;
+      if (String(r.got) === 'true') { o.push = true; o.got_n += +r.n || 0; }
+      m.set(r.day, o);
+    }
+    return [...m.values()].sort((a, b) => (a.day < b.day ? -1 : 1)).map((o) => ({...o,
+      answered_pct: o.n ? o.answered_after / o.n * 100 : null, opened_pct: o.n ? o.opened_after / o.n * 100 : null, not_answered_pct: o.n ? 100 - o.answered_after / o.n * 100 : null}));
+  },
+});
+
 dash.calc('rollout', {
   inputs: ['updates_summary', 'pre_post_rows', 'push_campaign', 'feature_funnel'],
   title: 'Is it reaching CSPs: new app, sheet shown, 11 AM push',
