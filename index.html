@@ -282,7 +282,9 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <button type="button" class="bj-tab" role="tab" id="tab-journey" data-pages="overview daily-tracker november october" aria-controls="overview" aria-selected="true">Installation full journey</button>
       <button type="button" class="bj-tab" role="tab" id="tab-technician" data-pages="after-assign csp-reschedule problems" aria-controls="after-assign" aria-selected="false" tabindex="-1">Technician assigned deep dive</button>
       <button type="button" class="bj-tab" role="tab" id="tab-findings" data-pages="findings" aria-controls="findings" aria-selected="false" tabindex="-1">Findings</button>
+      <!-- Understanding issues tab hidden for now (11 Dec 2026, the user asked). To bring it back: remove this comment and the one around the #issues page below.
       <button type="button" class="bj-tab" role="tab" id="tab-issues" data-pages="issues" aria-controls="issues" aria-selected="false" tabindex="-1">Understanding issues</button>
+      -->
       <button type="button" class="bj-tab" role="tab" id="tab-shipped" data-pages="shipped" aria-controls="shipped" aria-selected="false" tabindex="-1">Shipped features</button>
       <button type="button" class="bj-tab" role="tab" id="tab-definitions" data-pages="definitions" aria-controls="definitions" aria-selected="false" tabindex="-1">Definitions</button>
     </nav>
@@ -1289,6 +1291,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
     </section>
   </section>
 
+  <!-- Understanding issues page hidden for now (11 Dec 2026). The pages under issues/ are still built and published.
   <section class="bj-page" id="issues" hidden>
     <header class="bj-head">
       <div class="bj-eyebrow">CSP support tickets · CSP Issue Lens</div>
@@ -1319,6 +1322,7 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <iframe class="bj-frame" id="bj-issues-frame" title="CSP Issue Lens" data-src="issues/" loading="lazy"></iframe>
     </section>
   </section>
+  -->
 
   <section class="bj-page" id="problems" hidden>
     <header class="bj-head">

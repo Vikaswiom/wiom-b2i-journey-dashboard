@@ -112,13 +112,6 @@ dash.calc('golive', {
   },
 });
 
-dash.calc('version_daily', {
-  inputs: ['app_version'],
-  title: 'Share of active app users on 1.2.25',
-  description: 'Per IST day: profiles whose highest version that day is 1.2.25 or later / profiles active that day.',
-  fn: (app_version) => app_version.map((r) => ({...r, share_pct: r.active_users ? Math.round(r.on_1_2_25 / r.active_users * 1000) / 10 : null})),
-});
-
 dash.calc('updates_summary', {
   inputs: ['app_updates'],
   title: 'Updated to 1.2.25 since the release',
@@ -132,19 +125,6 @@ dash.calc('updates_summary', {
       active_users_7d: last.active_users_7d || 0, active_admins_7d: last.active_admins_7d || 0, active_csps_7d: last.active_csps_7d || 0,
       users_pct: pct(s('new_users'), last.active_users_7d), admins_pct: pct(s('new_admins'), last.active_admins_7d), csps_pct: pct(s('new_csps'), last.active_csps_7d),
     }];
-  },
-});
-
-dash.calc('updates_daily', {
-  inputs: ['app_updates'],
-  title: 'Updated to 1.2.25, by day',
-  description: 'Per IST day since the release: users seen on 1.2.25+ for the first time, and the running total.',
-  fn: (app_updates) => {
-    let users = 0, csps = 0;
-    return app_updates.slice().sort((a, b) => a.day.localeCompare(b.day)).map((r) => {
-      users += r.new_users; csps += r.new_csps;
-      return {day: r.day, new_users: r.new_users, new_admins: r.new_admins, new_technicians: r.new_technicians, new_csps: r.new_csps, users_total: users, csps_total: csps};
-    });
   },
 });
 

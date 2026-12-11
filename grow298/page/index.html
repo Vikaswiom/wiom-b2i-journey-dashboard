@@ -264,12 +264,22 @@
 
 <div class="g-two">
   <section class="g-sec g-card" id="removed-weekly">
-    <h2>Share of tasks removed after technician assigned, by week created</h2>
+    <div class="g-row">
+      <h2>Share of tasks removed after technician assigned</h2>
+      <select class="dash-select g-rm" aria-label="Show by week or by day">
+        <option value="week">By week created</option>
+        <option value="day">By day created</option>
+      </select>
+    </div>
     <div class="g-chart dash-skeleton" data-draw="removal-chart"></div>
-    <p class="g-note">CSPs on app 1.2.25 or later; weeks before the release are the same CSPs. Faded weeks are still maturing: the system removes a task on the fourth day after its slot day.</p>
+    <p class="g-note">CSPs on app 1.2.25 or later; weeks before the release are the same CSPs. Faded bars are still maturing: the system removes a task on the fourth day after its slot day, so a day is final only when it is 8 days old.</p>
     <div class="g-tw"><table class="g-table" id="removal-table">
       <thead><tr><th>Tasks created</th><th class="g-num">Days</th><th class="g-num">With technician</th><th class="g-num">Removed</th><th class="g-num">Removed %</th><th class="g-num">Spend lost / 100 tasks</th></tr></thead>
       <tbody data-draw="removal-rows"></tbody>
+    </table></div>
+    <div class="g-tw" id="removal-day-wrap" hidden><table class="g-table" id="removal-day-table">
+      <thead><tr><th>Day created</th><th class="g-num">With technician</th><th class="g-num">Removed</th><th class="g-num">Removed %</th><th>Count</th></tr></thead>
+      <tbody data-draw="removal-day-rows"></tbody>
     </table></div>
   </section>
   <section class="g-sec g-card" id="grace">
@@ -281,19 +291,6 @@
       <thead><tr><th>Missed slots</th><th class="g-num">Slot days</th><th class="g-num">Tasks</th><th class="g-num">Installed by +3</th><th class="g-num">Removed</th></tr></thead>
       <tbody data-draw="slot-rows"></tbody>
     </table></div>
-  </section>
-</div>
-
-<div class="g-two">
-  <section class="g-sec g-card" id="updates">
-    <h2>Users updated to 1.2.25 or later, running total</h2>
-    <div class="g-chart short dash-skeleton" data-draw="updates-chart"></div>
-    <p class="g-note">CleverTap profiles seen on 1.2.25 or later for the first time since 3 Dec. Only owners and managers can answer; the technicians’ app is unchanged.</p>
-  </section>
-  <section class="g-sec g-card" id="reach">
-    <h2>Reach: active app users on 1.2.25 or later, by day</h2>
-    <div class="g-chart short dash-skeleton" data-draw="version-chart"></div>
-    <p class="g-note">Distinct CleverTap profiles with any CSP app event that day, by the highest app version they used.</p>
   </section>
 </div>
 
@@ -345,7 +342,6 @@
     <dt>Removed after technician assigned</dt><dd>Task that got a technician and ended CANCELLED_BY_UPSTREAM with reason CSP_NO_SHOW straight from Technician Assigned, never installed (the P74 72-hour grace). By the day the task was created. A task created after the release is counted when its CSP was on the new app by the day after the task’s slot day. Target 5% (B2I problem doc, provisional).</dd>
     <dt>Before vs after, CSPs on 1.2.25 or newer</dt><dd>A CSP counts once its owner or manager is seen on app 1.2.25 or newer. Counted per ticket per missed day (T+1, T+2, T+3 after slot day T), not per CSP. After = from 4 Dec, only days the CSP was already on the new app; before = the same CSPs’ missed days on 19 Nov – 2 Dec. Answered by next 9 AM = by 9 AM on the day after the missed day. Ticket opened uses the app events install_candidate_opened and missed_install_opened; customer called uses call_initiated to the customer.</dd>
     <dt>Spend lost</dt><dd>Removed tasks × ₹1,100 acquisition cost, shown per 100 tasks that got a technician so that periods with a different number of CSPs compare fairly.</dd>
-    <dt>App users on 1.2.25 or later</dt><dd>CleverTap profiles with any CSP app event that day whose highest “CT App Version” is 1.2.25 or later.</dd>
     <dt>Sources</dt><dd>Snowflake via Metabase: TAS install state log, attention log, candidates and outbox; CleverTap CSP events. Refreshed with the rest of this dashboard every 3 hours.</dd>
   </dl>
 </details>

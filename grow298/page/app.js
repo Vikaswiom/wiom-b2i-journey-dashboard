@@ -156,20 +156,46 @@ dash.draw('answered-chart', (el) => {
   });
 });
 
+// Removed after technician assigned: by week created, or by day created (from 19 Nov) when the selector says so
+G298.rm = 'week';
+document.querySelectorAll('.g-rm').forEach((sel) => {
+  sel.addEventListener('change', () => {
+    G298.rm = sel.value;
+    const wrap = document.getElementById('removal-day-wrap'); if (wrap) wrap.hidden = G298.rm !== 'day';   // unhide first: hidden parts are not drawn
+    dash.draw('removal-chart'); dash.draw('removal-day-rows');
+  });
+});
+G298.rmDays = () => dash.data('removal_daily').data.filter((r) => r.day >= '2026-11-19').sort((a, b) => a.day.localeCompare(b.day))
+  .map((r) => ({...r, removed_pct: r.tech_assigned_tasks ? r.removed_by_system / r.tech_assigned_tasks * 100 : null}));
 dash.draw('removal-chart', (el) => {
-  if (G298.notOk(el, 'removal_weekly')) return;
+  const byDay = G298.rm === 'day';
+  if (G298.notOk(el, byDay ? 'removal_daily' : 'removal_weekly')) return;
   const c = G298.C();
-  const rows = dash.data('removal_weekly').data.filter((r) => r.week >= '2026-09-01').sort((a, b) => a.week.localeCompare(b.week));
+  const rows = byDay ? G298.rmDays() : dash.data('removal_weekly').data.filter((r) => r.week >= '2026-09-01').sort((a, b) => a.week.localeCompare(b.week));
+  const x = byDay ? 'day' : 'week';
   G298.bars(el, {
-    rows, x: 'week', aria: 'Weekly share of technician-assigned install tasks removed by the system',
-    series: [{key: 'removed_pct', color: c.bad}], yfmt: (d) => d + '%', marker: '2026-11-30',
-    xfmt: (d) => G298.dfmt(G298.pd(d)),
+    rows, x, aria: (byDay ? 'Daily' : 'Weekly') + ' share of technician-assigned install tasks removed by the system',
+    series: [{key: 'removed_pct', color: c.bad}], yfmt: (d) => d + '%', marker: byDay ? '2026-12-03' : '2026-11-30',
+    xfmt: (d) => G298.dfmt(G298.pd(d)), topMin: byDay ? 30 : 26,
     top: (r) => r.removed_pct == null ? '' : (Math.round(r.removed_pct * 10) / 10) + '%',
     muted: (r) => r.status !== 'final',
-    tipTitle: (r) => 'Week of ' + G298.dfmt(G298.pd(r.week)),
+    tipTitle: (r) => (byDay ? 'Created ' : 'Week of ') + G298.dfmt(G298.pd(r[x])),
     tip: (r) => [['Tasks with a technician', G298.fmt(r.tech_assigned_tasks)], ['Removed by system', G298.fmt(r.removed_by_system) + ' (' + G298.fmt(r.removed_pct, 'pct') + ')'],
       ['Spend lost', G298.fmt(r.spend_lost_rs, 'rs')], ['Status', r.status === 'final' ? 'final' : 'still maturing']],
   });
+});
+
+// The day-wise table, newest day first; shown only in the by-day view
+dash.draw('removal-day-rows', (el) => {
+  if (G298.rm !== 'day' || G298.notOk(el, 'removal_daily')) return;
+  el.replaceChildren();
+  for (const r of G298.rmDays().reverse()) {
+    const tr = document.createElement('tr'); tr.dataset.key = r.day;
+    const td = (t, num) => { const e = document.createElement('td'); e.textContent = t; if (num) e.className = 'g-num'; tr.appendChild(e); };
+    td(G298.fmt(r.day, 'date')); td(G298.fmt(r.tech_assigned_tasks), true); td(G298.fmt(r.removed_by_system), true); td(G298.fmt(r.removed_pct, 'pct'), true);
+    td(r.status === 'final' ? 'Final' : 'Still counting');
+    el.appendChild(tr);
+  }
 });
 
 dash.draw('cohort-chart', (el) => {
@@ -187,18 +213,6 @@ dash.draw('cohort-chart', (el) => {
       return [['Missed-slot tasks', G298.fmt(r.missed_slot_tasks)], ['Installed day +1', p('installed_d1')], ['Installed day +2', p('installed_d2')], ['Installed day +3', p('installed_d3')],
         ['Installed later', p('installed_later')], ['Removed by system', p('removed_by_system')], ['Other end', p('other_end')], ['Still open', p('still_open')]];
     },
-  });
-});
-
-dash.draw('version-chart', (el) => {
-  if (G298.notOk(el, 'version_daily')) return;
-  const c = G298.C();
-  const rows = dash.data('version_daily').data.slice().sort((a, b) => a.day.localeCompare(b.day));
-  G298.bars(el, {
-    rows, x: 'day', height: 180, aria: 'Daily share of active CSP app users on 1.2.25 or later',
-    series: [{key: 'share_pct', color: c.a}], yfmt: (d) => d + '%', ymax: Math.max(10, d3.max(rows, (r) => r.share_pct) || 0),
-    top: (r) => r.share_pct ? (Math.round(r.share_pct * 10) / 10) + '%' : '',
-    tip: (r) => [['Active users', G298.fmt(r.active_users)], ['On 1.2.25+', G298.fmt(r.on_1_2_25) + ' (' + G298.fmt(r.share_pct, 'pct') + ')']],
   });
 });
 
@@ -292,18 +306,6 @@ dash.draw('upd-csp-rows', (el) => {
     {f: 'install_tasks', fmt: 'int'}, {f: 'tech_assigned_tasks', fmt: 'int'}, {f: 'delayed_ticket_days', fmt: 'int'}, {f: 'nudge', fmt: 'int'},
     {f: 'ticket_opened', fmt: 'int'}, {f: 'sheet_shown', fmt: 'int'}, {f: 'said_today', fmt: 'int'}, {f: 'ms_cancel', fmt: 'int'}, {f: 'answered', fmt: 'int'}, {f: 'installed_same_day', fmt: 'int'},
   ], (r) => r.csp_id);
-});
-
-dash.draw('updates-chart', (el) => {
-  if (G298.notOk(el, 'updates_daily')) return;
-  const c = G298.C();
-  const rows = dash.data('updates_daily').data;
-  G298.bars(el, {
-    rows, x: 'day', height: 180, marker: false, aria: 'Users updated to CSP app 1.2.25 or later since the release, running total by day',
-    series: [{key: 'users_total', color: c.a}], yfmt: d3.format('~s'), ymax: Math.max(5, d3.max(rows, (r) => r.users_total) || 0),
-    top: (r) => G298.fmt(r.users_total),
-    tip: (r) => [['Updated so far', G298.fmt(r.users_total) + ' users, ' + G298.fmt(r.csps_total) + ' CSPs'], ['New this day', G298.fmt(r.new_users) + ' (' + G298.fmt(r.new_admins) + ' owners/managers, ' + G298.fmt(r.new_technicians) + ' technicians)']],
-  });
 });
 
 // Before vs after, CSPs on app 1.2.25+: one table in plain words. A "late install" is one ticket on one missed day.

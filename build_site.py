@@ -1,5 +1,7 @@
 """Build docs/index.html (GitHub Pages) from index.html, the one source page also used by the claude.ai artifact."""
-import json, re
+import json, re, time
+# Build stamp added to the framed pages and their scripts, so a browser never mixes an old saved page or script with new data.
+STAMP = time.strftime('%Y%m%d%H%M', time.gmtime())
 st=json.load(open('state.json'))
 files={ds:'data/'+fname for fname,ent in st['files'].items() for ds in ent['datasets']}
 page=open('index.html').read().replace('<meta name="dash-one-writer">\n','')
@@ -42,6 +44,8 @@ html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); fon
 <body>
 <div id="dash-root">
 '''
+assert page.count('data-src="grow298/"') == 1
+page = page.replace('data-src="grow298/"', 'data-src="grow298/?v=' + STAMP + '"')
 open('docs/index.html','w').write(head+page+'\n</div>\n</body>\n</html>\n')
 print('docs/index.html', len(head+page), 'bytes;', len(files), 'datasets')
 
@@ -86,7 +90,10 @@ ghead = head.replace('<title>CSP Booking-to-Install Journey</title>', '<title>GR
     .replace('--cds-chart-muted: #b9b5ad;', '--cds-chart-muted: #b9b5ad; --cds-chart-status-critical: #c6403a; --cds-chart-reference: #8f8b83; --series-5: #d08a2e; --series-6: #5f8f3e;') \
     .replace('--cds-chart-muted: #5d5a54;', '--cds-chart-muted: #5d5a54; --cds-chart-status-critical: #ec6d66; --cds-chart-reference: #8a867e; --series-5: #e6a95c; --series-6: #8cc06a;')
 assert ghead.count('status-critical') == 2 and 'ticket_days' in ghead
-open('docs/grow298/index.html', 'w').write(ghead + open('grow298/page/index.html').read() + '\n</div>\n</body>\n</html>\n')
+gpage = open('grow298/page/index.html').read()
+assert gpage.count('src="calcs.js"') == 1 and gpage.count('src="app.js"') == 1
+gpage = gpage.replace('src="calcs.js"', 'src="calcs.js?v=' + STAMP + '"').replace('src="app.js"', 'src="app.js?v=' + STAMP + '"')
+open('docs/grow298/index.html', 'w').write(ghead + gpage + '\n</div>\n</body>\n</html>\n')
 for f in ('calcs.js', 'app.js'): shutil.copy('grow298/page/' + f, 'docs/grow298/' + f)
 if os.path.isdir('grow298/data'):   # local builds: use the last local pull
     for f in glob.glob('grow298/data/*.json'): shutil.copy(f, 'docs/grow298/data/')
