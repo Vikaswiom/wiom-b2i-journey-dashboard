@@ -3,7 +3,7 @@
 dash.calc('answered_summary', {
   inputs: ['ticket_days'],
   title: 'Missed slot days answered within a day, before vs after',
-  description: 'Share of missed-slot ticket-days the CSP answered by 9 AM IST next day. Before = 19 Nov - 2 Dec; after = from 4 Dec (release 3 Dec, 6 PM IST). Only finished days (past next 9 AM) count.',
+  description: 'CSPs whose owner or manager is on app 1.2.25 or later (after: from the day the CSP updated; before: the same CSPs). Share of missed-slot ticket-days the CSP answered by 9 AM IST next day. Before = 19 Nov - 2 Dec; after = from 4 Dec (release 3 Dec, 6 PM IST). Only finished days (past next 9 AM) count.',
   fn: (ticket_days) => {
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
     return ['all', '1', '2', '3'].map((dp) => {
@@ -45,13 +45,13 @@ dash.calc('answered_daily', {
 dash.calc('removal_summary', {
   inputs: ['removal_daily'],
   title: 'Tasks removed after technician assigned, by period',
-  description: 'Removed by the system (CSP_NO_SHOW, no install) / tasks that got a technician, by the day the task was created. Only days at least 8 days old count. Spend per day = removed x Rs 1,100 / days.',
+  description: 'CSPs whose owner or manager is on app 1.2.25 or later (tasks created from 3 Dec: CSP on it by the day after the slot day; earlier tasks: the same CSPs). Removed by the system (CSP_NO_SHOW, no install) / tasks that got a technician, by the day the task was created. Only days at least 8 days old count. Spend per 100 tasks = removed x Rs 1,100 / tasks with a technician x 100, so periods with a different number of CSPs compare fairly.',
   fn: (removal_daily) => {
     const grp = (period, f) => {
       const rows = removal_daily.filter(f);
       const t = rows.reduce((a, r) => a + r.tech_assigned_tasks, 0), rm = rows.reduce((a, r) => a + r.removed_by_system, 0);
       const sp = rows.reduce((a, r) => a + r.spend_lost_rs, 0);
-      return {period, days: rows.length, tech_assigned_tasks: t, removed_by_system: rm, removed_pct: t ? Math.round(rm / t * 1000) / 10 : null, spend_lost_rs: sp, spend_per_day_rs: rows.length ? Math.round(sp / rows.length) : null};
+      return {period, days: rows.length, tech_assigned_tasks: t, removed_by_system: rm, removed_pct: t ? Math.round(rm / t * 1000) / 10 : null, spend_lost_rs: sp, spend_per_100_rs: t ? Math.round(sp / t * 100) : null};
     };
     return [
       grp('oct', (r) => r.day >= '2026-10-01' && r.day <= '2026-10-31'),
@@ -83,7 +83,7 @@ dash.calc('removal_weekly', {
 dash.calc('slot_summary', {
   inputs: ['slot_cohort'],
   title: 'Missed slots: outcome in the 3-day grace, by period',
-  description: 'Tasks that missed their slot day with a technician assigned. Before = slot days 19 Nov - 1 Dec; after = slot days from 3 Dec (their day +1 is the first full day after the 6 PM release). Finished slot days only (5+ days old).',
+  description: 'CSPs whose owner or manager is on app 1.2.25 or later (slot days from 3 Dec: CSP on it by the first missed day; earlier slot days: the same CSPs). Tasks that missed their slot day with a technician assigned. Before = slot days 19 Nov - 1 Dec; after = slot days from 3 Dec (their day +1 is the first full day after the 6 PM release). Finished slot days only (5+ days old).',
   fn: (slot_cohort) => {
     const grp = (period, f) => {
       const rows = slot_cohort.filter((r) => r.status === 'final' && f(r));
@@ -119,56 +119,6 @@ dash.calc('version_daily', {
   fn: (app_version) => app_version.map((r) => ({...r, share_pct: r.active_users ? Math.round(r.on_1_2_25 / r.active_users * 1000) / 10 : null})),
 });
 
-dash.calc('breakdowns', {
-  inputs: ['app_events'],
-  title: 'App event breakdowns since release',
-  description: 'From 3 Dec: each missed-slot event split by one property; share = events with that value / all events of that event.',
-  fn: (app_events) => {
-    const m = new Map(), tot = new Map();
-    for (const r of app_events) {
-      if (r.day < '2026-12-03' || r.dim === 'all') continue;
-      const key = r.event + '|' + r.dim + '|' + r.value;
-      const o = m.get(key) || {key, event: r.event, dim: r.dim, value: r.value, events: 0, tasks: 0};
-      o.events += r.events; o.tasks += r.tasks; m.set(key, o);
-      tot.set(r.event + '|' + r.dim, (tot.get(r.event + '|' + r.dim) || 0) + r.events);
-    }
-    return [...m.values()].map((o) => ({...o, share_pct: Math.round(o.events / tot.get(o.event + '|' + o.dim) * 1000) / 10}))
-      .sort((a, b) => (a.event + a.dim).localeCompare(b.event + b.dim) || b.events - a.events);
-  },
-});
-
-dash.calc('helpline_summary', {
-  inputs: ['helpline'],
-  title: 'CSP Helpline tickets per day, by period',
-  description: 'Average Kapture CSP tickets per day: October, 19 Nov - 2 Dec, and from 4 Dec (whole days only).',
-  fn: (helpline) => {
-    const grp = (period, f) => {
-      const rows = helpline.filter(f), n = rows.length || 1;
-      const avg = (k) => Math.round(rows.reduce((a, r) => a + r[k], 0) / n * 10) / 10;
-      return {period, days: rows.length, installation_per_day: avg('installation'), leads_per_day: avg('leads'), all_csp_per_day: avg('all_csp')};
-    };
-    const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-    return [grp('oct', (r) => r.day >= '2026-10-01' && r.day <= '2026-10-31'), grp('before', (r) => r.day >= '2026-11-19' && r.day <= '2026-12-02'), grp('after', (r) => r.day >= '2026-12-04' && r.day < today)];
-  },
-});
-
-dash.calc('helpline_weekly', {
-  inputs: ['helpline'],
-  title: 'CSP Helpline tickets by week',
-  description: 'Kapture CSP tickets per week (Monday start): Installation and Leads dispositions.',
-  fn: (helpline) => {
-    const m = new Map();
-    for (const r of helpline) {
-      const d = new Date(r.day + 'T00:00:00Z');
-      d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
-      const week = d.toISOString().slice(0, 10);
-      const o = m.get(week) || {week, installation: 0, leads: 0, all_csp: 0, days: 0};
-      o.installation += r.installation; o.leads += r.leads; o.all_csp += r.all_csp; o.days += 1; m.set(week, o);
-    }
-    return [...m.values()];
-  },
-});
-
 dash.calc('updates_summary', {
   inputs: ['app_updates'],
   title: 'Updated to 1.2.25 since the release',
@@ -198,45 +148,9 @@ dash.calc('updates_daily', {
   },
 });
 
-dash.calc('feature_funnel_steps', {
-  inputs: ['feature_funnel'],
-  title: 'Feature funnel since the release',
-  description: 'Missed slot days since 3 Dec 2026 (6 PM IST release), summed over days: all, then those at CSPs already on 1.2.25, and what happened on them. Answered = by 9 AM the next day.',
-  fn: (feature_funnel) => {
-    const s = (k) => feature_funnel.reduce((a, r) => a + (+r[k] || 0), 0);
-    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
-    const upd = s('upd_eligible');
-    const steps = [
-      ['1', 'Missed slot days (all CSPs)', s('eligible'), null],
-      ['2', 'At CSPs on app 1.2.25', upd, s('eligible')],
-      ['3', 'Ticket opened', s('upd_opened'), upd],
-      ['4', 'Missed-slot sheet shown', s('upd_sheet'), s('upd_opened')],
-      ['5', 'Answered by next 9 AM', s('upd_answered'), upd],
-      ['5a', '\u2026 said \u201cinstall today\u201d', s('upd_said_today'), upd],
-      ['5b', '\u2026 cancelled from the sheet or bottom bar', s('upd_cancelled'), upd],
-      ['6', 'Installed the same day', s('upd_installed_same_day'), upd],
-    ];
-    return steps.map(([step_no, step, n, prev]) => ({step_no, step, count: n, pct_of_prev: prev == null ? null : pct(n, prev), pct_of_updated: step_no === '1' ? null : pct(n, upd)}));
-  },
-});
-
-dash.calc('feature_compare', {
-  inputs: ['feature_funnel'],
-  title: 'Updated vs not-updated CSPs since the release',
-  description: 'Missed slot days from 4 Dec 2026 (3 Dec, the release day, is left out as everywhere on the page), finished days only (next 9 AM passed): share answered by 9 AM next day and share installed the same day, at CSPs on 1.2.25 vs CSPs not updated yet.',
-  fn: (feature_funnel) => {
-    const s = (k) => feature_funnel.filter((r) => r.status === 'final' && r.day >= '2026-12-04').reduce((a, r) => a + (+r[k] || 0), 0);
-    const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
-    return [
-      {group: 'updated', label: 'CSPs on 1.2.25', ticket_days: s('upd_eligible'), answered_pct: pct(s('upd_answered'), s('upd_eligible')), installed_same_day_pct: pct(s('upd_installed_same_day'), s('upd_eligible'))},
-      {group: 'not_updated', label: 'CSPs not updated yet', ticket_days: s('old_eligible'), answered_pct: pct(s('old_answered'), s('old_eligible')), installed_same_day_pct: pct(s('old_installed_same_day'), s('old_eligible'))},
-    ];
-  },
-});
-
 dash.calc('updated_funnel', {
   inputs: ['updated_csps'],
-  title: 'Funnel for CSPs on app 1.2.25',
+  title: 'Funnel for CSPs on app 1.2.25 or later',
   description: 'CSPs whose owner or manager is on CSP app 1.2.25+, counted from the moment each updated. CSP steps count CSPs; ticket steps count delayed ticket-days (task with technician assigned, slot passed, no work started) on or after the update day. Answered = install today, cancel or install started by 9 AM next day.',
   fn: (updated_csps) => {
     const n = (f) => updated_csps.filter(f).length;
@@ -244,7 +158,7 @@ dash.calc('updated_funnel', {
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
     const csps = updated_csps.length, td = s('delayed_ticket_days');
     const rows = [
-      ['c1', 'csp', 'CSPs with an owner or manager on 1.2.25', csps, csps],
+      ['c1', 'csp', 'CSPs with an owner or manager on 1.2.25 or later', csps, csps],
       ['c2', 'csp', 'Used the app after updating', n((r) => r.active_days > 0), csps],
       ['c3', 'csp', 'Had install tasks moving after updating', n((r) => r.install_tasks > 0), csps],
       ['c4', 'csp', 'Had a task with a technician assigned', n((r) => r.tech_assigned_tasks > 0), csps],
@@ -269,9 +183,10 @@ dash.calc('updated_funnel', {
 
 dash.calc('ticket_funnel_steps', {
   inputs: ['ticket_funnel'],
-  title: 'Delayed install tickets: step-by-step funnel, all CSPs',
-  description: 'Ticket-days since the release (3 Dec 2026, ~6 PM IST), per IST day and in total, all CSPs on any app version. Answered = install today, CSP cancel or install started by 9 AM next day; the latest day is still counting.',
-  fn: (ticket_funnel) => {
+  title: 'Delayed install tickets: step-by-step funnel, CSPs on app 1.2.25 or later',
+  description: 'Ticket-days since the release (3 Dec 2026, ~6 PM IST), per IST day and in total, only at CSPs whose owner or manager was on app 1.2.25 or later on or before that day. Answered = install today, CSP cancel or install started by 9 AM next day; the latest day is still counting.',
+  fn: (all_rows) => {
+    const ticket_funnel = all_rows.filter((r) => String(r.upd) === 'true');
     const steps = [
       ['1', 'Delayed tickets (technician assigned, slot passed, no work started)', 'ticket_days'],
       ['2', 'CSP owner or manager used the app that day', 'app_open'],
@@ -280,8 +195,8 @@ dash.calc('ticket_funnel_steps', {
       ['5', '… push tapped', 'pn_clicked'],
       ['6', 'Ticket opened in the app', 'ticket_opened_any'],
       ['7', 'Called the customer from the ticket', 'called_customer'],
-      ['8', 'Missed-slot ticket view (1.2.25)', 'opened'],
-      ['9', 'Missed-slot sheet shown (1.2.25)', 'sheet'],
+      ['8', 'Missed-slot ticket view', 'opened'],
+      ['9', 'Missed-slot sheet shown', 'sheet'],
       ['10', '… tapped “install today”', 'said_today'],
       ['11', '… cancelled from the missed-slot flow', 'ms_cancel'],
       ['12', 'Answered by 9 AM next day (any way)', 'answered'],
@@ -297,7 +212,6 @@ dash.calc('ticket_funnel_steps', {
       const row = {step_no, step};
       for (const d of days) row['d_' + d] = ticket_funnel.filter((r) => r.day === d).reduce((a, r) => a + (+r[k] || 0), 0);
       row.total = ticket_funnel.reduce((a, r) => a + (+r[k] || 0), 0);
-      row.updated = ticket_funnel.filter((r) => String(r.upd) === 'true').reduce((a, r) => a + (+r[k] || 0), 0);
       row.pct = step_no === '1' ? null : (tot ? Math.round(row.total / tot * 1000) / 10 : null);
       out.push(row);
     }
@@ -325,11 +239,11 @@ dash.calc('pre_post_rows', {
       ['ticket_days', 'csps', 'CSPs who had these late installs', 'csps', ''],
       ['ticket_days', 'opened', 'CSP opened the ticket that day', null, 'Someone at the CSP looked at the late install in the app.'],
       ['ticket_days', 'called', 'CSP called the customer from the app', null, 'After the install became late: someone at the CSP called this customer through the app on that late day. Calls made on or before the install day are not counted.'],
-      ['ticket_days', 'sheet', 'The new sheet appeared on the ticket', 'new', 'The sheet asks the CSP to say “install today” or drop the ticket. Only the new app has it.'],
-      ['ticket_days', 'answered', 'CSP gave an answer by 9 AM the next morning', null, 'Said “install today”, dropped the ticket, or started the install. This is the number the release is meant to raise.'],
+      ['ticket_days', 'sheet', 'The new sheet appeared on the ticket', 'new', 'The sheet asks the CSP to say “install today” or cancel that customer’s install. Only the new app has it.'],
+      ['ticket_days', 'answered', 'CSP gave an answer by 9 AM the next morning', null, 'Said “install today”, cancelled that customer’s install, or started the install. This is the number the release is meant to raise.'],
       ['ticket_days', 'said_today', 'CSP said “install today”', 'new', 'Tapped “install today” on the new sheet.'],
-      ['ticket_days', 'csp_closed', 'CSP dropped from the drilldown', null, 'From the ticket’s drilldown, the CSP cancelled it or reported that the install failed, instead of leaving it open.'],
-      ['ticket_days', 'installed_same_day', 'Install finished that same day', null, 'The late install was completed on the day it was counted.'],
+      ['ticket_days', 'csp_closed', 'CSP cancelled that customer’s install', null, 'From the ticket’s drilldown, the CSP cancelled it or reported that the install failed, instead of leaving it open.'],
+      ['ticket_days', 'installed_same_day', 'Install done that same day', null, 'The late install was completed on the day it was counted.'],
     ];
     return defs.map(([block, key, label, kind, help]) => {
       const b = get(block, 'before'), a = get(block, 'after');
@@ -350,6 +264,52 @@ dash.calc('pre_post_rows', {
         row.read = Math.abs(row.z) >= 1.96 ? 'Clear change' : 'No clear change yet';
       } else if (kind === 'new') row.read = 'New with the sheet';
       return row;
+    });
+  },
+});
+
+dash.calc('fpn_funnel_steps', {
+  inputs: ['fpn_funnel'],
+  title: 'Booking FPN to install done, before vs after',
+  description: 'CSPs whose owner or manager is on app 1.2.25 or later. Install tasks by the day their Booking FPN was sent: before = 19 Nov - 2 Dec at these CSPs, after = from 4 Dec at CSPs already on the new app that day (3 Dec in neither). A step counts when reached within 5 days (120 hours) of the FPN; only FPNs at least 5 days old are counted. Share = tasks at the step / FPNs sent. Read = two-proportion z-test, |z| >= 1.96.',
+  fn: (fpn_funnel) => {
+    const get = (p) => fpn_funnel.find((r) => r.period === p) || {};
+    const b = get('before'), a = get('after'), nb = +b.fpns || 0, na = +a.fpns || 0;
+    const defs = [
+      ['fpns', 'Booking FPN sent to CSP', 'System'], ['accepted', 'CSP accepts', 'CSP'], ['assigned', 'Technician assigned', 'CSP'],
+      ['arrived', 'Technician reached customer home', 'Technician'], ['kyc', 'Selfie + Aadhaar done', 'Technician'], ['fee', 'Security fee collected', 'Customer'],
+      ['setup', 'Device set up + speed test', 'Technician'], ['installed', 'Install done', 'Technician'],
+    ];
+    const pct = (x, n) => (n ? x / n * 100 : null);
+    let pb = null, pa = null;
+    return defs.map(([key, step, actor], i) => {
+      const xb = +b[key] || 0, xa = +a[key] || 0;
+      const row = {step_no: i + 1, key, step, actor, before_count: xb, after_count: xa, before_n: nb, after_n: na,
+        before_pct: pct(xb, nb), after_pct: pct(xa, na), before_prev_pct: pb == null ? null : pct(xb, pb), after_prev_pct: pa == null ? null : pct(xa, pa),
+        before_first: b.first_day || null, before_last: b.last_day || null, after_first: a.first_day || null, after_last: a.last_day || null,
+        before_csps: +b.csps || 0, after_csps: +a.csps || 0};
+      if (i > 0 && nb && na) {
+        row.change_pts = Math.round((row.after_pct - row.before_pct) * 10) / 10;
+        const p = (xb + xa) / (nb + na), se = Math.sqrt(p * (1 - p) * (1 / nb + 1 / na));
+        row.z = se ? Math.round((xa / na - xb / nb) / se * 100) / 100 : 0;
+        row.read = Math.abs(row.z) >= 1.96 ? 'Clear change' : 'No clear change yet';
+      }
+      pb = xb; pa = xa;
+      return row;
+    });
+  },
+});
+
+dash.calc('push_daily', {
+  inputs: ['push_campaign'],
+  title: '11 AM reminder push, by day',
+  description: 'Per IST day the 11 AM run picked CSP owners with a late install (TAS outbox): how many it picked, how many got the push on a phone and how many tapped it (CleverTap campaign 1796800060, pn_delivered / pn_clicked, counted per CSP), and how many were logged out of the app. The latest day keeps counting until the next morning.',
+  fn: (push_campaign) => {
+    const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    return push_campaign.filter((r) => +r.backend_csps > 0).sort((a, b) => (a.day < b.day ? -1 : 1)).map((r) => {
+      const picked = +r.backend_csps || 0, got = +r.delivered || 0, tapped = +r.tapped || 0;
+      return {day: r.day, picked, got, tapped, logged_out: +r.logged_out_only || 0,
+        got_pct: picked ? got / picked * 100 : null, tapped_pct: got ? tapped / got * 100 : null, counting: r.day >= today};
     });
   },
 });
@@ -389,7 +349,7 @@ dash.calc('rollout', {
 dash.calc('behaviour', {
   inputs: ['sheet_behaviour'],
   title: 'How CSPs behave with the missed-slot sheet',
-  description: 'CSPs on app 1.2.25+. One row per block and group, with counts and shares of n. response / response_day / practice: first thing the CSP did on a late install by 9 AM next day (said "install today", dropped the ticket, started the install, no answer); answered = the first three. exposure_csp: CSPs by number of late installs that showed them the sheet. exposure_ticket: tickets by number of days the sheet showed. promise: every "install today" answer by what then happened. final: late tickets by how they ended, only tickets late on the morning after their install day (before = install day 18 - 29 Nov; after = install day from 3 Dec, removal time passed). ontime / ontime_day: installs due on a slot day with a technician assigned, by whether they were finished that day.',
+  description: 'CSPs on app 1.2.25+. One row per block and group, with counts and shares of n. response / response_day / practice: first thing the CSP did on a late install by 9 AM next day (said "install today", cancelled that customer\'s install, started the install, no answer); answered = the first three. exposure_csp: CSPs by number of late installs that showed them the sheet. exposure_ticket: tickets by number of days the sheet showed. promise: every "install today" answer by what then happened. final: late tickets by how they ended, only tickets late on the morning after their install day (before = install day 18 - 29 Nov; after = install day from 3 Dec, removal time passed). ontime / ontime_day: installs due on a slot day with a technician assigned, by whether they were finished that day.',
   fn: (rows) => rows.map((r) => {
     const n = +r.n || 0, pct = (a) => (n ? (+a || 0) / n * 100 : null);   // not rounded here, so a whole-percent label never rounds twice
     const o = {id: r.block + '.' + r.grp, block: r.block, grp: String(r.grp), n, csps: r.csps == null ? null : +r.csps};

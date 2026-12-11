@@ -27,7 +27,7 @@ res = {}
 for p in sorted(glob.glob(os.path.join(HERE, 'sql', '*.sql'))):
     name = os.path.basename(p)[3:-4]
     t = time.time(); res[name] = q(open(p).read()); print(f'{name}: {len(res[name])} rows in {time.time() - t:.0f}s')
-bad = [n for n in ('ticket_days', 'removal_daily', 'slot_cohort', 'app_version', 'helpline') if len(res.get(n, [])) < 10]
+bad = [n for n in ('ticket_days', 'removal_daily', 'slot_cohort', 'app_version') if len(res.get(n, [])) < 10]
 if bad: sys.exit('not writing GROW-298 data, too few rows in: ' + ', '.join(bad))
 os.makedirs(out, exist_ok=True)
 for n, rows in res.items():

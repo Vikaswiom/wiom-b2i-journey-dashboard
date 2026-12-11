@@ -78,7 +78,7 @@ print('docs/issues/calls/index.html', len(cpage), 'bytes')
 # Shipped features tab: the GROW-298 missed-slot sheet release tracker, its own page (docs/grow298/) shown in a frame.
 # Same head with its own title, datasets, extra chart colours and runtime stand-in. Its data files are written into
 # docs/grow298/data/ by grow298/build.py in the refresh workflow (or kept from the live site when that fails).
-G298_SETS = ['ticket_days', 'removal_daily', 'slot_cohort', 'app_events', 'app_version', 'backend_signals', 'helpline', 'app_updates', 'feature_funnel', 'updated_csps', 'ticket_funnel', 'pre_post', 'sheet_behaviour', 'push_campaign']
+G298_SETS = ['ticket_days', 'removal_daily', 'slot_cohort', 'app_events', 'app_version', 'backend_signals', 'app_updates', 'feature_funnel', 'updated_csps', 'ticket_funnel', 'pre_post', 'sheet_behaviour', 'push_campaign', 'fpn_funnel']
 os.makedirs('docs/grow298/data', exist_ok=True)
 ghead = head.replace('<title>CSP Booking-to-Install Journey</title>', '<title>GROW-298 missed-slot sheet · release tracker</title>') \
     .replace(json.dumps(files), json.dumps({k: 'data/' + k + '.json' for k in G298_SETS})) \

@@ -1117,9 +1117,10 @@ a.bj-ps:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px;
       <div class="bj-tablewrap"><table class="bj-defs-table"><thead><tr><th>Term</th><th>What it means</th></tr></thead><tbody>
         <tr><td><b>Install day</b></td><td>The same as the slot day: the day the customer picked for the install.</td></tr>
         <tr><td><b>Late install</b></td><td>An install whose install day has passed with a technician assigned and no work started. It is counted once for each day it stays late, up to 3 days. The lower sections of that tab call it a missed slot day.</td></tr>
-        <tr><td><b>The sheet</b></td><td>The pop-up the new CSP app (1.2.25 or newer) shows on a late install. It asks the CSP to choose: “install today”, or drop the install.</td></tr>
-        <tr><td><b>Answer</b></td><td>By 9 AM the next morning the CSP promised “install today”, dropped the install, or started it.</td></tr>
-        <tr><td><b>Dropped</b></td><td>The CSP cancelled the install or reported that it failed.</td></tr>
+        <tr><td><b>The sheet</b></td><td>The pop-up the new CSP app (1.2.25 or newer) shows on a late install. It asks the CSP to choose: “install today”, or cancel that customer’s install.</td></tr>
+        <tr><td><b>CSP on the new app</b></td><td>A CSP whose owner or manager has been seen on app 1.2.25 or later. Every before and after number on that tab counts only these CSPs: after the release from the day the CSP updated, and before the release the same CSPs.</td></tr>
+        <tr><td><b>Answer</b></td><td>By 9 AM the next morning the CSP promised “install today”, cancelled that customer’s install, or started it.</td></tr>
+        <tr><td><b>CSP cancelled that customer’s install</b></td><td>The CSP ended the install themselves, by 9 AM the next morning: cancelled it, declined it, or reported that it failed. Installs cancelled by the system or by the customer are not counted here.</td></tr>
         <tr><td><b>Left untouched, cancelled by the system</b></td><td>Nobody acted on the late install, so the system closed it on the fourth day after the install day. Other tabs call this “system timeout, task not moved” or “removed by the system”.</td></tr>
         </tbody>
       </table></div>

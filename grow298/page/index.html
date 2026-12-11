@@ -56,6 +56,8 @@
 .g-pp-muted{color:var(--color-fg-muted);white-space:nowrap}
 .g-pp td{vertical-align:top}
 .g-pp td.g-pp-m{min-width:16em;max-width:34em}
+.g-push{margin-top:var(--cds-gap-md)}
+.g-ff .g-fs-b{height:8px;margin-top:5px;min-width:110px}
 .g-pp-sub{color:var(--color-fg-muted);font-weight:400;font-size:12px;line-height:1.4;white-space:normal;margin-top:1px}
 .g-pp td.g-num .g-pp-sub{white-space:nowrap}
 .g-pp tr.g-pp-h td:first-child{text-transform:none;letter-spacing:0;font-size:var(--cds-font-size-caption);color:var(--color-fg)}
@@ -94,31 +96,41 @@
 <header class="g-head" id="overview">
   <h1>Missed-slot sheet · install-today answer (GROW-298)</h1>
   <p class="g-sub">CSP app 1.2.25 (version code 154), released 3 Dec 2026 at 6 PM IST · <a href="https://linear.app/wiom-reset/issue/GROW-298" target="_blank" rel="noopener">GROW-298</a> (app) + <a href="https://linear.app/wiom-reset/issue/GROW-296" target="_blank" rel="noopener">GROW-296</a> (backend) · Before = 19 Nov – 2 Dec, after = from 4 Dec (3 Dec, the release day, is in neither) · All days in IST · Data updated <span data-asof>—</span></p>
-  <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25 so far. TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
-  <p class="g-take" data-when="live" hidden><b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25. Since 4 Dec, when an install ran late, CSPs on the new app gave an answer by the next morning on <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of them, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs in the two weeks before. The goal is an answer on every late install.</p>
+  <p class="g-take" data-when="notlive">The app is out, but the backend part is not on yet. <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25 or later so far. TAS has recorded <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="confirm_lines" data-fmt="int">—</b> “install today” answers and the app has shown the missed-slot sheet <b data-draw="num" class="dash-skeleton" data-source="golive" data-field="sheet_opens" data-fmt="int">—</b> times. Before the release, CSPs answered <b data-draw="num" class="dash-skeleton" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</b> of missed slot days within a day.</p>
+  <p class="g-take" data-when="live" hidden><b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="users" data-fmt="int">—</b> users at <b data-draw="num" class="dash-skeleton" data-source="updates_summary" data-field="csps" data-fmt="int">—</b> CSPs have updated to 1.2.25 or later. Since 4 Dec, when an install ran late, CSPs on the new app gave an answer by the next morning on <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of them, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs in the two weeks before. The goal is an answer on every late install.</p>
 </header>
 
 <section class="g-sec g-card" id="impact">
   <h2>Impact so far</h2>
   <div class="dash-skeleton" data-draw="impact-rows"><p class="g-note">Loading…</p></div>
-  <p class="g-note"><b>Late install:</b> the install day has passed, a technician is assigned, and the work has not started; it is counted once for each day it stays late. <b>An answer:</b> by the next morning the CSP promised “install today”, dropped the install, or started it. These lines are written from the live numbers, so they change as days are added.</p>
+  <p class="g-note"><b>Late install:</b> the install day has passed, a technician is assigned, and the work has not started; it is counted once for each day it stays late. <b>An answer:</b> by the next morning the CSP promised “install today”, cancelled that customer’s install, or started it. These lines are written from the live numbers, so they change as days are added.</p>
 </section>
 
 <section class="g-sec" id="rollout">
   <h2>Is it reaching CSPs?</h2>
   <p class="g-note">Three things have to be true before a CSP can answer: they have the new app, the sheet shows on the ticket, and the push reminds them. Each card gives the number now, what it was before, and what it means.</p>
   <div class="g-grid g-grid3 dash-skeleton" data-draw="rollout-cards"></div>
+  <div class="g-card g-push" id="push-trend">
+    <h3>11 AM reminder push, day by day</h3>
+    <p class="g-note">Every morning at 11 the backend picks the CSP owners who have a late install. The lines show how many it picked, how many of them got the push on their phone, and how many tapped it. The latest day keeps counting until the next morning.</p>
+    <div class="g-legend"><span><i data-swatch="muted"></i>CSP owners with a late install</span><span><i data-swatch="a"></i>Got the push on their phone</span><span><i data-swatch="e"></i>Tapped it</span></div>
+    <div class="g-chart dash-skeleton" data-draw="push-trend"></div>
+    <div class="g-tw"><table class="g-table" id="push-trend-table">
+      <thead><tr><th>Day</th><th class="g-num">CSP owners with a late install</th><th class="g-num">Got the push</th><th class="g-num">Share who got it</th><th class="g-num">Tapped it</th><th class="g-num">Share who tapped</th><th class="g-num">Logged out of the app</th></tr></thead>
+      <tbody data-draw="push-trend-rows"></tbody>
+    </table></div>
+  </div>
 </section>
 
 <section class="g-sec g-card" id="pre-post">
   <h2>Before vs after, for CSPs on the new app (1.2.25 or newer)</h2>
-  <p class="g-take">When an install ran late, CSPs on the new app gave an answer by the next morning on <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of them, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs before the release. <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> were finished that same day, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> before.</p>
+  <p class="g-take">When an install ran late, CSPs on the new app gave an answer by the next morning on <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> of them, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.answered" data-fmt="pct">—</b> for the same CSPs before the release. <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="after_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> were done that same day, against <b data-draw="num" class="dash-skeleton" data-source="pre_post_rows" data-field="before_pct" data-where="id=ticket_days.installed_same_day" data-fmt="pct">—</b> before.</p>
   <p class="g-note">A <b>late install</b> is one whose install day has passed with a technician assigned and no work started. The table compares the same CSPs before and after they got the new app, and counts each late install once for every day it stays late.</p>
   <details class="g-defs g-pp-rules"><summary>Exact counting rules</summary>
   <ul class="g-list g-note">
     <li><b>Who:</b> only CSPs whose owner or manager is on 1.2.25 or newer. “Before” is the same CSPs before they updated.</li>
     <li><b>What one late install is:</b> one ticket on one missed day, not one CSP. If the slot day is T, the missed days are T+1, T+2 and T+3, as long as the ticket still has only a technician assigned. A ticket that stays unanswered for all three days is counted three times. A CSP with four such tickets on one day is counted four times.</li>
-    <li><b>Gave an answer by 9 AM the next morning:</b> the CSP said “install today”, dropped the ticket from the drilldown (cancelled it or reported the install failed), or started the install before 9 AM on the following day. For the first missed day (T+1) the cut-off is 9 AM on T+2; for T+2 it is 9 AM on T+3. 9 AM is when the next missed-slot line is written on the ticket.</li>
+    <li><b>Gave an answer by 9 AM the next morning:</b> the CSP said “install today”, cancelled that customer’s install (cancelled it, declined it or reported the install failed), or started the install before 9 AM on the following day. For the first missed day (T+1) the cut-off is 9 AM on T+2; for T+2 it is 9 AM on T+3. 9 AM is when the next missed-slot line is written on the ticket.</li>
     <li><b>Periods:</b> before = 19 Nov – 2 Dec, after = from 4 Dec on days the CSP was already on the new app, finished days only. 3 Dec, the release day, is in neither.</li>
   </ul>
   </details>
@@ -131,11 +143,11 @@
 
 <section class="g-sec" id="behaviour">
   <h2>How CSPs behave when they get the sheet</h2>
-  <p class="g-note">For CSPs on the new app, from 4 Dec. Three words are used all through this part:</p>
+  <p class="g-note">For CSPs on the new app, from 4 Dec. Three terms are used all through this part:</p>
   <ul class="g-list g-note g-beh-words">
     <li><b>Late install:</b> the install day has passed, a technician is assigned, and the work has not started. It is counted once for each day it stays late. The install day is the day the customer picked; the other tabs call it the slot day.</li>
-    <li><b>The sheet:</b> the pop-up the new app shows on a late install. It asks the CSP to choose: “I will install today”, or drop the install.</li>
-    <li><b>Dropped:</b> the CSP cancelled the install or reported that it failed.</li>
+    <li><b>The sheet:</b> the pop-up the new app shows on a late install. It asks the CSP to choose: “I will install today”, or cancel that customer’s install.</li>
+    <li><b>CSP cancelled that customer’s install:</b> the CSP ended the install themselves, by 9 AM the next morning: cancelled it, declined it, or reported that it failed. Installs cancelled by the system or by the customer are not counted here.</li>
   </ul>
   <div class="g-card">
     <h3>In short</h3>
@@ -174,19 +186,31 @@
   </div>
 </section>
 
+<section class="g-sec g-card" id="fpn-funnel">
+  <h2>Booking FPN to install done: before vs after, for CSPs on app 1.2.25 or later</h2>
+  <p class="g-take dash-skeleton" data-draw="fpn-take">—</p>
+  <p class="g-note">The same eight steps as the Installation full journey tab, from the Booking FPN reaching the CSP to the install being done. Each install task is counted once, at the CSP it was sent to. A step counts if the task reached it within 5 days of the FPN, and only FPNs at least 5 days old are counted, so both periods get the same time to finish.</p>
+  <div class="g-tw"><table class="g-table g-pp" id="fpn-funnel-table">
+    <thead><tr><th>Step</th><th class="g-num">Before the release</th><th class="g-num">After the release</th><th class="g-num">Change</th><th>Is the change real?</th></tr></thead>
+    <tbody data-draw="fpn-funnel"></tbody>
+  </table></div>
+  <p class="g-note">Each percentage is a share of the Booking FPNs in the first row; the small line under it gives the count. Before = FPNs sent 19 Nov – 2 Dec to CSPs that are on the new app today. After = FPNs sent from 4 Dec to a CSP whose owner or manager was already on app 1.2.25 or later that day. 3 Dec, the release day, is in neither. The release changes what happens after an install runs late, so read the early steps as context: a difference there is not caused by the sheet.</p>
+</section>
+
 <section class="g-sec" id="outcome">
   <h2>Outcome</h2>
   <p class="g-note">The sections from here down use the team’s term “missed slot day” for what is called a late install above. A missed slot day is a day (+1, +2 or +3 after the slot day) on which an install task is still at Technician Assigned. It counts as answered if, by 9 AM the next day, the CSP said “install today”, cancelled, or started the install. “After” figures use finished days only.</p>
+  <p class="g-note">Every number here counts only CSPs whose owner or manager is on app 1.2.25 or later. After the release a CSP is counted from the day it updated; “before” is the same CSPs before they updated.</p>
   <div class="g-grid">
     <div class="g-card" id="kpi-answered">
-      <h3>Missed slot days answered within a day, all CSPs</h3>
+      <h3>Missed slot days answered within a day</h3>
       <div class="g-big" data-draw="num" data-source="answered_summary" data-field="after_answered_pct" data-where="days_pending=all" data-fmt="pct">—</div>
-      <div class="g-note">All CSPs on any app version, so a little lower than the figure for CSPs on the new app · from 4 Dec · before: <span data-draw="num" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</span> of <span data-draw="num" data-source="answered_summary" data-field="before_eligible" data-where="days_pending=all" data-fmt="int">—</span> · goal: all of them</div>
+      <div class="g-note">From 4 Dec · before: <span data-draw="num" data-source="answered_summary" data-field="before_answered_pct" data-where="days_pending=all" data-fmt="pct">—</span> of <span data-draw="num" data-source="answered_summary" data-field="before_eligible" data-where="days_pending=all" data-fmt="int">—</span> · goal: all of them</div>
     </div>
     <div class="g-card" id="kpi-kept">
-      <h3>“Install today” answers kept, all CSPs</h3>
+      <h3>“Install today” answers kept</h3>
       <div class="g-big" data-draw="num" data-source="answered_summary" data-field="after_kept_pct" data-where="days_pending=all" data-fmt="pct">—</div>
-      <div class="g-note">Installed the same day, of <span data-draw="num" data-source="answered_summary" data-field="after_confirmed" data-where="days_pending=all" data-fmt="int">—</span> “install today” answers since 4 Dec at all CSPs. The parts above count only CSPs whose owner or manager is on the new app, so they show a few fewer.</div>
+      <div class="g-note">Installed the same day, of <span data-draw="num" data-source="answered_summary" data-field="after_confirmed" data-where="days_pending=all" data-fmt="int">—</span> “install today” answers since 4 Dec.</div>
     </div>
     <div class="g-card" id="kpi-removed">
       <h3>Tasks removed after technician assigned</h3>
@@ -194,21 +218,21 @@
       <div class="g-note">Tasks created from 4 Dec, 8+ days old · before: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=before" data-fmt="pct">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="removed_pct" data-where="period=oct" data-fmt="pct">—</span> · target 5%</div>
     </div>
     <div class="g-card" id="kpi-spend">
-      <h3>Acquisition spend lost per day</h3>
-      <div class="g-big" data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=after" data-fmt="rs">—</div>
-      <div class="g-note">₹1,100 per removed task · before: <span data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=before" data-fmt="rs">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="spend_per_day_rs" data-where="period=oct" data-fmt="rs">—</span>/day</div>
+      <h3>Acquisition spend lost per 100 tasks with a technician</h3>
+      <div class="g-big" data-draw="num" data-source="removal_summary" data-field="spend_per_100_rs" data-where="period=after" data-fmt="rs">—</div>
+      <div class="g-note">₹1,100 per removed task · before: <span data-draw="num" data-source="removal_summary" data-field="spend_per_100_rs" data-where="period=before" data-fmt="rs">—</span> · October: <span data-draw="num" data-source="removal_summary" data-field="spend_per_100_rs" data-where="period=oct" data-fmt="rs">—</span> · per 100 tasks, so periods with a different number of CSPs compare fairly</div>
     </div>
   </div>
 </section>
 
 <section class="g-sec g-card" id="ticket-funnel">
-  <h2>Delayed install tickets: step-by-step funnel, all CSPs</h2>
-  <p class="g-note">Every delayed install ticket since the release (3 Dec, ~6 PM IST), once per day it stays delayed, at all CSPs on any app version. Steps 8–11 can only happen at CSPs on 1.2.25 and only once GROW-296 is on; step 3 (the 11 AM nudge) needs GROW-296 too. Answered = by 9 AM the next day, so the latest day is still counting.</p>
+  <h2>Delayed install tickets: step-by-step funnel, CSPs on app 1.2.25 or later</h2>
+  <p class="g-note">Every delayed install ticket since the release (3 Dec, ~6 PM IST), once per day it stays delayed, only at CSPs whose owner or manager was already on app 1.2.25 or later that day. Steps 8–11 and step 3 (the 11 AM nudge) need GROW-296 to be on. Answered = by 9 AM the next day, so the latest day is still counting.</p>
   <div class="g-tw dash-skeleton" data-draw="ticket-funnel"></div>
 </section>
 
 <section class="g-sec g-card" id="updated-funnel">
-  <h2>Funnel for CSPs on app 1.2.25</h2>
+  <h2>Funnel for CSPs on app 1.2.25 or later</h2>
   <p class="g-note">Only CSPs whose owner or manager has updated, counted from the moment each one updated. The first part counts CSPs; the second counts their delayed install tickets (technician assigned, slot day passed, no work started), once per day. The missed-slot sheet can appear only here, and only once GROW-296 is on.</p>
   <div>
     <div class="g-funnel dash-skeleton" data-draw="upd-funnel"></div>
@@ -242,9 +266,9 @@
   <section class="g-sec g-card" id="removed-weekly">
     <h2>Share of tasks removed after technician assigned, by week created</h2>
     <div class="g-chart dash-skeleton" data-draw="removal-chart"></div>
-    <p class="g-note">Baseline 7–11% a month. Faded weeks are still maturing: the system removes a task on the fourth day after its slot day.</p>
+    <p class="g-note">CSPs on app 1.2.25 or later; weeks before the release are the same CSPs. Faded weeks are still maturing: the system removes a task on the fourth day after its slot day.</p>
     <div class="g-tw"><table class="g-table" id="removal-table">
-      <thead><tr><th>Tasks created</th><th class="g-num">Days</th><th class="g-num">With technician</th><th class="g-num">Removed</th><th class="g-num">Removed %</th><th class="g-num">Spend lost / day</th></tr></thead>
+      <thead><tr><th>Tasks created</th><th class="g-num">Days</th><th class="g-num">With technician</th><th class="g-num">Removed</th><th class="g-num">Removed %</th><th class="g-num">Spend lost / 100 tasks</th></tr></thead>
       <tbody data-draw="removal-rows"></tbody>
     </table></div>
   </section>
@@ -261,64 +285,15 @@
 </div>
 
 <div class="g-two">
-  <section class="g-sec g-card" id="funnel-sec">
-    <h2>All CSPs: delayed tickets since the release</h2>
-    <p class="g-note">Missed slot days since 3 Dec (6 PM release), summed over days. Steps 3–6 count only tickets at CSPs already on 1.2.25, because only they can see the sheet. Answered = by 9 AM the next day.</p>
-    <p class="g-note" data-when="notlive">Steps 3–6 stay at zero until GROW-296 is on: the sheet appears only on tickets where the backend offers “install today”.</p>
-    <div class="g-funnel dash-skeleton" data-draw="funnel-steps"></div>
-    <div class="g-tw"><table class="g-table" id="compare-table">
-      <thead><tr><th>Missed slot days from 4 Dec (finished days)</th><th class="g-num">Ticket-days</th><th class="g-num">Answered by next 9 AM</th><th class="g-num">Installed same day</th></tr></thead>
-      <tbody data-draw="compare-rows"></tbody>
-    </table></div>
-  </section>
   <section class="g-sec g-card" id="updates">
-    <h2>Users updated to 1.2.25, running total</h2>
+    <h2>Users updated to 1.2.25 or later, running total</h2>
     <div class="g-chart short dash-skeleton" data-draw="updates-chart"></div>
     <p class="g-note">CleverTap profiles seen on 1.2.25 or later for the first time since 3 Dec. Only owners and managers can answer; the technicians’ app is unchanged.</p>
   </section>
-</div>
-
-<div class="g-two">
   <section class="g-sec g-card" id="reach">
-    <h2>Reach: active app users on 1.2.25, by day</h2>
+    <h2>Reach: active app users on 1.2.25 or later, by day</h2>
     <div class="g-chart short dash-skeleton" data-draw="version-chart"></div>
-    <p class="g-note">Distinct CleverTap profiles with any CSP app event that day, by the highest app version they used. Opened-from (push vs Home card) is in the breakdowns below.</p>
-  </section>
-</div>
-
-<section class="g-sec g-card" id="breakdowns-sec">
-  <h2>How CSPs reached and answered the sheet, and what failed</h2>
-  <p class="g-note">Since 3 Dec. opened_from = pn / home_card / other; entry_source = missed_slot_sheet (in the sheet) or task_drilldown (bottom bar); dismiss_source = close_button / system_back_or_swipe; failure_reason on failed sends; reason_code = cancel reason.</p>
-  <div class="g-tw"><table class="g-table" id="breakdown-table">
-    <thead><tr><th>Event</th><th>Property</th><th>Value</th><th class="g-num">Events</th><th class="g-num">Task-days</th><th class="g-num">Share of event</th></tr></thead>
-    <tbody data-draw="breakdown-rows"></tbody>
-  </table></div>
-</section>
-
-<div class="g-two">
-  <section class="g-sec g-card" id="health">
-    <h2>Health</h2>
-    <p class="g-note">App vs backend: every “install today” the app reports should have a TAS line.</p>
-    <div class="g-grid">
-      <div><div class="g-note">App <code>install_today_confirmed</code></div><div class="g-big" data-draw="num" data-source="golive" data-field="ct_confirmed" data-fmt="int">—</div></div>
-      <div><div class="g-note">TAS answer lines</div><div class="g-big" data-draw="num" data-source="golive" data-field="confirm_lines" data-fmt="int">—</div></div>
-    </div>
-    <p class="g-note">Failed sends by reason are in the breakdowns above. Not in this tracker, because they are not in Snowflake:</p>
-    <ul class="g-list g-note">
-      <li>409s by code (ACTION_NOT_ALLOWED, TERMINAL_STATE_WRITE) and the 9 AM / 11 AM run counts: TAS service logs and metrics</li>
-      <li>Crash rate on 1.2.25 vs 1.2.24: Play Console / Firebase Crashlytics</li>
-      <li>Push delivery and push-to-open: CleverTap campaign report for the missed-slot push</li>
-    </ul>
-  </section>
-  <section class="g-sec g-card" id="helpline">
-    <h2>CSP Helpline tickets about installation and leads, by week</h2>
-    <div class="g-legend"><span><i data-swatch="a"></i>Installation</span><span><i data-swatch="c"></i>Leads</span></div>
-    <div class="g-chart dash-skeleton" data-draw="helpline-chart"></div>
-    <div class="g-tw"><table class="g-table" id="helpline-table">
-      <thead><tr><th>Period</th><th class="g-num">Days</th><th class="g-num">Installation / day</th><th class="g-num">Leads / day</th><th class="g-num">All CSP / day</th></tr></thead>
-      <tbody data-draw="helpline-rows"></tbody>
-    </table></div>
-    <p class="g-note">Kapture partner tickets, disposition CSP › INSTALLATION and CSP › LEADS. Faded = week not complete.</p>
+    <p class="g-note">Distinct CleverTap profiles with any CSP app event that day, by the highest app version they used.</p>
   </section>
 </div>
 
@@ -327,12 +302,12 @@
   <p class="g-note">The sheet only appears when the backend offers CONFIRM_INSTALL_TODAY (GROW-296, switch <code>missed-slot-nudges-enabled</code>). The 11 AM push also needs <code>missed-slot-push-enabled</code>.</p>
   <div class="g-grid">
     <div class="g-card" id="card-updated">
-      <h3>Updated to 1.2.25 since the release</h3>
+      <h3>Updated to 1.2.25 or later since the release</h3>
       <div class="g-big" data-draw="num" data-source="updates_summary" data-field="users" data-fmt="int">—</div>
       <div class="g-note">users: <span data-draw="num" data-source="updates_summary" data-field="admins" data-fmt="int">—</span> owners/managers, <span data-draw="num" data-source="updates_summary" data-field="technicians" data-fmt="int">—</span> technicians · <span data-draw="num" data-source="updates_summary" data-field="csps" data-fmt="int">—</span> of <span data-draw="num" data-source="updates_summary" data-field="active_csps_7d" data-fmt="int">—</span> CSPs active in the last 7 days (<span data-draw="num" data-source="updates_summary" data-field="csps_pct" data-fmt="pct">—</span>)</div>
     </div>
     <div class="g-card" id="card-version">
-      <h3>App users on 1.2.25 (latest day)</h3>
+      <h3>App users on 1.2.25 or later (latest day)</h3>
       <div class="g-big" data-draw="num" data-source="golive" data-field="share_pct" data-fmt="pct">—</div>
       <div class="g-note"><span data-draw="num" data-source="golive" data-field="on_1_2_25" data-fmt="int">—</span> of <span data-draw="num" data-source="golive" data-field="active_users" data-fmt="int">—</span> CSP app users active on <span data-draw="num" data-source="golive" data-field="latest_day" data-fmt="date">—</span> (owners, managers and technicians)</div>
     </div>
@@ -360,17 +335,18 @@
 <details class="g-defs" id="definitions">
   <summary>Definitions and data notes</summary>
   <dl>
-    <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, dropped the ticket (cancelled or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket that was still late the morning after its install day, once it has ended or its 3 late days are over (before = install days 18 – 29 Nov, after = from 3 Dec).</dd>
+    <dt>Who is counted</dt><dd>Every before and after number on this page counts only CSPs whose owner or manager has been seen on app 1.2.25 or later (CleverTap “CT App Version”; 1.2.26, 1.2.27 and later versions count too). After the release a CSP is counted from the day it was first seen on it. “Before” is the same CSPs before they updated. Technicians’ phones do not decide this, because only owners and managers get the sheet.</dd>
+    <dt>Booking FPN to install done</dt><dd>Install tasks by the day their Booking FPN went to the CSP, with the same eight steps as the Installation full journey tab. Before = FPNs sent 19 Nov – 2 Dec; after = FPNs sent from 4 Dec to a CSP already on the new app that day. A step counts if reached within 5 days (120 hours) of the FPN, and only FPNs at least 5 days old are counted. About 99 in 100 installs happen within those 5 days.</dd>
+    <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, cancelled that customer’s install (cancelled, declined or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket that was still late the morning after its install day, once it has ended or its 3 late days are over (before = install days 18 – 29 Nov, after = from 3 Dec).</dd>
     <dt>Late install</dt><dd>The plain name used in the top sections for one missed slot day of one ticket (below). A ticket that stays late for three days counts as three.</dd>
     <dt>Missed slot day (eligible)</dt><dd>An install task, with a technician assigned on or before its slot day, that is still at Technician Assigned at the start of IST day +1, +2 or +3 after the slot day. Same as GROW-296’s eligible ticket, counted once per day. The slot day is the task’s current slot.</dd>
     <dt>Answered within a day</dt><dd>By 9 AM IST the next day: an INSTALL_TODAY_CONFIRMED line in the TAS install attention log, a cancel or failure reported by the CSP, or the install started (arrived at site or later). Technician changes or “customer asked another day” alone do not count.</dd>
     <dt>Kept</dt><dd>“Install today” answer, and the task reached Rating Pending / Connection Active the same IST day.</dd>
-    <dt>Removed after technician assigned</dt><dd>Task that got a technician and ended CANCELLED_BY_UPSTREAM with reason CSP_NO_SHOW straight from Technician Assigned, never installed (the P74 72-hour grace). By the day the task was created; October = 1,070 of 10,132. Target 5% (B2I problem doc, provisional).</dd>
+    <dt>Removed after technician assigned</dt><dd>Task that got a technician and ended CANCELLED_BY_UPSTREAM with reason CSP_NO_SHOW straight from Technician Assigned, never installed (the P74 72-hour grace). By the day the task was created. A task created after the release is counted when its CSP was on the new app by the day after the task’s slot day. Target 5% (B2I problem doc, provisional).</dd>
     <dt>Before vs after, CSPs on 1.2.25 or newer</dt><dd>A CSP counts once its owner or manager is seen on app 1.2.25 or newer. Counted per ticket per missed day (T+1, T+2, T+3 after slot day T), not per CSP. After = from 4 Dec, only days the CSP was already on the new app; before = the same CSPs’ missed days on 19 Nov – 2 Dec. Answered by next 9 AM = by 9 AM on the day after the missed day. Ticket opened uses the app events install_candidate_opened and missed_install_opened; customer called uses call_initiated to the customer.</dd>
-    <dt>Spend lost</dt><dd>Removed tasks × ₹1,100 acquisition cost.</dd>
-    <dt>Task-days</dt><dd>App events counted as distinct tasks per day, summed over days.</dd>
-    <dt>App users on 1.2.25</dt><dd>CleverTap profiles with any CSP app event that day whose highest “CT App Version” is 1.2.25 or later.</dd>
-    <dt>Sources</dt><dd>Snowflake via Metabase: TAS install state log, attention log, candidates and outbox; CleverTap CSP events; Kapture partner tickets. Refreshed with the rest of this dashboard every 3 hours.</dd>
+    <dt>Spend lost</dt><dd>Removed tasks × ₹1,100 acquisition cost, shown per 100 tasks that got a technician so that periods with a different number of CSPs compare fairly.</dd>
+    <dt>App users on 1.2.25 or later</dt><dd>CleverTap profiles with any CSP app event that day whose highest “CT App Version” is 1.2.25 or later.</dd>
+    <dt>Sources</dt><dd>Snowflake via Metabase: TAS install state log, attention log, candidates and outbox; CleverTap CSP events. Refreshed with the rest of this dashboard every 3 hours.</dd>
   </dl>
 </details>
 
