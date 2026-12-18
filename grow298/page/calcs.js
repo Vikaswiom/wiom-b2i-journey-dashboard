@@ -280,6 +280,29 @@ dash.calc('fpn_funnel_steps', {
   },
 });
 
+dash.calc('ticket_opens_summary', {
+  inputs: ['ticket_opens'],
+  title: 'Late installs opened by the CSP, before vs after',
+  description: 'Each late install counted once, after its 3 late days are over; CSPs whose owner or manager is on app 1.2.25 or later. Before = install days 18 - 29 Nov at the same CSPs, after = from 3 Dec. Opened = by the owner or a manager while still waiting, running total by late day 1, 2, 3. acted + opened_no_action + never_opened = all. Read = two-proportion z-test, |z| >= 1.96.',
+  fn: (ticket_opens) => {
+    const tot = (p, k) => ticket_opens.filter((r) => r.block === 'ticket' && r.period === p).reduce((a, r) => a + (+r[k] || 0), 0);
+    const pct = (a, b) => (b ? a / b * 100 : null);
+    const nb = tot('before', 'n'), na = tot('after', 'n');
+    return [['open1', 'The day after the install day'], ['open2', 'The 2nd late day'], ['open3', 'The 3rd late day (the last one)'],
+      ['acted', 'Got an action from the CSP'], ['opened_no_action', 'Opened, no action'], ['never_opened', 'Never opened, no action'], ['removed', 'Cancelled by the system'], ['removed_opened', 'Cancelled by the system after being opened']].map(([key, label]) => {
+      const xb = tot('before', key), xa = tot('after', key);
+      const row = {key, label, before_count: xb, before_n: nb, before_pct: pct(xb, nb), after_count: xa, after_n: na, after_pct: pct(xa, na), change_pts: null, z: null, read: null};
+      if (nb && na) {
+        row.change_pts = Math.round((row.after_pct - row.before_pct) * 10) / 10;
+        const p = (xb + xa) / (nb + na), se = Math.sqrt(p * (1 - p) * (1 / nb + 1 / na));
+        row.z = se ? Math.round((xa / na - xb / nb) / se * 100) / 100 : 0;
+        row.read = Math.abs(row.z) >= 1.96 ? 'Clear change' : 'No clear change yet';
+      }
+      return row;
+    });
+  },
+});
+
 dash.calc('push_daily', {
   inputs: ['push_campaign'],
   title: '11 AM reminder push, by day',

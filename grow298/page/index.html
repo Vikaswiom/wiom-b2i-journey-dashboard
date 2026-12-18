@@ -175,6 +175,24 @@
   </div>
 </section>
 
+<section class="g-sec g-card" id="ticket-opens">
+  <h2>Is visibility the problem? Do CSPs open a late install?</h2>
+  <p class="g-take dash-skeleton" data-draw="opens-take">—</p>
+  <p class="g-note">Here each install is counted once, not once per late day. It is on the list if its install day passed with a technician assigned and no work started. It then stays late for up to 3 days before the system cancels it. Opened = the owner or a manager opened that install in the app while it was still waiting.</p>
+  <h3>Out of all late installs, how many were opened</h3>
+  <div class="g-tw"><table class="g-table g-pp" id="ticket-opens-table">
+    <thead><tr><th>Opened by the end of</th><th class="g-num">Before the release</th><th class="g-num">After the release</th><th class="g-num">Change</th><th>Is the change real?</th></tr></thead>
+    <tbody data-draw="opens-rows"></tbody>
+  </table></div>
+  <h3>Where late installs get stuck</h3>
+  <div class="dash-skeleton" data-draw="opens-stuck"></div>
+  <h3>CSP by CSP: did the CSP open its late installs?</h3>
+  <div class="dash-skeleton" data-draw="opens-csp"></div>
+  <h3>Share opened within the 3 late days, by install day</h3>
+  <div class="g-chart short dash-skeleton" data-draw="opens-daily"></div>
+  <p class="g-note">Before = install days 18 – 29 Nov at CSPs that are on the new app today. After = install days from 3 Dec at CSPs whose owner or manager was on app 1.2.25 or later by the next day. An install day is added once its 3 late days are over, on the 4th day after 9 AM. Opened means the screen was opened; it does not prove the CSP read it.</p>
+</section>
+
 <section class="g-sec g-card" id="fpn-funnel">
   <h2>Booking FPN to install done: before vs after, for CSPs on app 1.2.25 or later</h2>
   <p class="g-take dash-skeleton" data-draw="fpn-take">—</p>
@@ -346,6 +364,7 @@
     <dt>Who is counted</dt><dd>Every before and after number on this page counts only CSPs whose owner or manager has been seen on app 1.2.25 or later (CleverTap “CT App Version”; 1.2.26, 1.2.27 and later versions count too). After the release a CSP is counted from the day it was first seen on it. “Before” is the same CSPs before they updated. Technicians’ phones do not decide this, because only owners and managers get the sheet.</dd>
     <dt>Booking FPN to install done</dt><dd>Install tasks by the day their Booking FPN went to the CSP, with the same eight steps as the Installation full journey tab. Before = FPNs sent 19 Nov – 2 Dec; after = FPNs sent from 4 Dec to a CSP already on the new app that day. A step counts if reached within 5 days (120 hours) of the FPN, and only FPNs at least 5 days old are counted. About 99 in 100 installs happen within those 5 days.</dd>
     <dt>How CSPs behave with the sheet</dt><dd>CSPs on 1.2.25 or newer. First answer on a late install by 9 AM the next day, in this order: said “install today”, cancelled that customer’s install (cancelled, declined or reported failed), started the install, no answer. Sheet appeared = at least one <code>sheet_opened</code> event with sheet = missed_slot for that ticket that day. A promise is one “install today” answer. How a late install ends is counted per ticket that was still late the morning after its install day, once it has ended or its 3 late days are over (before = install days 18 – 29 Nov, after = from 3 Dec).</dd>
+    <dt>Is visibility the problem?</dt><dd>Each install task counted once, if it was still at Technician Assigned when its install day passed and its 3 late days are over. Opened = <code>install_candidate_opened</code> or <code>missed_install_opened</code> by the owner or a manager while the install was still waiting. Got an action = by 9 AM after the 3rd late day the CSP said “install today”, cancelled that customer’s install, or started the install.</dd>
     <dt>Late install</dt><dd>The plain name used in the top sections for one missed slot day of one ticket (below). A ticket that stays late for three days counts as three.</dd>
     <dt>Missed slot day (eligible)</dt><dd>An install task, with a technician assigned on or before its slot day, that is still at Technician Assigned at the start of IST day +1, +2 or +3 after the slot day. Same as GROW-296’s eligible ticket, counted once per day. The slot day is the task’s current slot.</dd>
     <dt>Answered within a day</dt><dd>By 9 AM IST the next day: an INSTALL_TODAY_CONFIRMED line in the TAS install attention log, a cancel or failure reported by the CSP, or the install started (arrived at site or later). Technician changes or “customer asked another day” alone do not count.</dd>

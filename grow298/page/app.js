@@ -353,6 +353,62 @@ dash.draw('prepost-rows', (el) => {
   }
 });
 
+// Is visibility the problem: does the owner or a manager open a late install, each install counted once
+G298.opens = (el) => {
+  if (G298.notOk(el, 'ticket_opens_summary')) return null;
+  el.classList.remove('dash-skeleton'); el.replaceChildren();
+  const rows = dash.data('ticket_opens_summary').data, get = (k) => rows.find((r) => r.key === k);
+  if (!get('open3').after_n) { const p = document.createElement(el.tagName === 'TBODY' ? 'tr' : 'span'); p.className = 'g-empty'; p.textContent = 'No late install since the release has finished its 3 late days yet.'; el.appendChild(p); return null; }
+  return get;
+};
+dash.draw('opens-take', (el) => {
+  const g = G298.opens(el); if (!g) return;
+  const o = g('open3'), idle = g('opened_no_action'), never = g('never_opened'), n = (v) => Math.round(v);
+  const verdict = o.after_pct >= 80 && idle.after_count > never.after_count ? 'Visibility is not the main problem.' : never.after_count > idle.after_count ? 'Visibility is the bigger problem.' : 'Visibility is part of the problem.';
+  el.textContent = `${verdict} Out of every 100 late installs, ${n(o.after_pct)} are opened by the owner or a manager before the 3 late days are over` + (o.before_n ? `, against ${n(o.before_pct)} before the release` : '') + `. ${n(idle.after_pct)} are opened and still get no action; ${n(never.after_pct)} are never opened and get no action.`;
+});
+dash.draw('opens-rows', (el) => {
+  const g = G298.opens(el); if (!g) return;
+  const P1 = (v) => (v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1) + '%');
+  for (const k of ['open1', 'open2', 'open3']) {
+    const r = g(k), tr = document.createElement('tr'); tr.dataset.key = k; if (k === 'open3') tr.className = 'key';
+    const cell = (t, cls, sub) => { const td = document.createElement('td'); if (cls) td.className = cls; const a = document.createElement('div'); a.textContent = t; td.appendChild(a);
+      if (sub) { const u = document.createElement('div'); u.className = 'g-pp-sub'; u.textContent = sub; td.appendChild(u); } tr.appendChild(td); };
+    cell(r.label, 'g-pp-m');
+    for (const p of ['before', 'after']) cell(P1(r[p + '_pct']), 'g-num', G298.fmt(r[p + '_count']) + ' of ' + G298.fmt(r[p + '_n']));
+    cell(r.change_pts == null ? '' : (r.change_pts > 0 ? '+' : r.change_pts < 0 ? '−' : '') + Math.abs(r.change_pts).toFixed(1) + ' points', 'g-num');
+    cell(r.read === 'Clear change' ? (r.change_pts > 0 ? 'Clearly higher' : 'Clearly lower') : 'Too early to say', r.read === 'Clear change' ? 'g-pp-clear' : 'g-pp-muted');
+    el.appendChild(tr);
+  }
+});
+dash.draw('opens-stuck', (el) => {
+  const g = G298.opens(el); if (!g) return;
+  const c = G298.C(), rm = g('removed'), ro = g('removed_opened');
+  const bar = (p, label) => ({label, unit: 'late installs', n: g('acted')[p + '_n'], acted: g('acted')[p + '_count'], idle: g('opened_no_action')[p + '_count'], never: g('never_opened')[p + '_count']});
+  G298.split(el, [bar('before', 'Before the release'), bar('after', 'After the release')], [{key: 'acted', label: 'got an action from the CSP', color: c.c}, {key: 'idle', label: 'opened, no action', color: c.b}, {key: 'never', label: 'never opened, no action', color: c.bad}]);
+  G298.say(el, 'An action is: the CSP said “install today”, cancelled that customer’s install, or started the install.' + (rm.after_count ? ` Since the release the system cancelled ${G298.fmt(rm.after_count)} of these installs, and ${G298.fmt(ro.after_count)} of them (${G298.P0(ro.after_count / rm.after_count * 100)}) had been opened first.` : ''), 'g-note');
+});
+dash.draw('opens-csp', (el) => {
+  if (!G298.opens(el)) return;
+  const c = G298.C(), rows = dash.data('ticket_opens').data.filter((r) => r.block === 'csp'), get = (p) => rows.find((r) => r.period === p) || {};
+  const bar = (p, label) => { const r = get(p); return {label, unit: 'CSPs with a late install', n: +r.n || 0, all: r.opened_all, some: r.opened_some, none: r.opened_none}; };
+  G298.split(el, [bar('before', 'Before the release'), bar('after', 'After the release')], [{key: 'all', label: 'opened every one', color: c.c}, {key: 'some', label: 'opened some', color: c.d}, {key: 'none', label: 'opened none', color: c.bad}]);
+  const a = get('after'), k = +a.opened_none || 0, u = +a.none_used_app || 0;
+  if (k) G298.say(el, `Since the release, ${G298.fmt(k)} CSPs opened none of their late installs. ${u === k ? 'All of them' : G298.fmt(u) + ' of them'} still used the app on those days.`, 'g-note');
+});
+dash.draw('opens-daily', (el) => {
+  if (!G298.opens(el)) return;
+  const c = G298.C(), P0 = G298.P0;
+  const rows = dash.data('ticket_opens').data.filter((r) => r.block === 'ticket').sort((a, b) => a.slot_day.localeCompare(b.slot_day)).map((r) => ({...r, pct: r.n ? r.open3 / r.n * 100 : null}));
+  const f = (r, k) => G298.fmt(r[k]) + ' (' + P0(r.n ? r[k] / r.n * 100 : null) + ')';
+  G298.bars(el, {
+    rows, x: 'slot_day', height: 200, aria: 'Share of late installs opened by the owner or a manager within the 3 late days, by install day',
+    series: [{key: 'pct', color: c.a}], yfmt: (d) => d + '%', ymax: 100, marker: '2026-12-03', markerLabel: 'release', muted: (r) => r.period === 'before',
+    top: (r) => (r.pct == null ? '' : Math.round(r.pct) + '%'), tipTitle: (r) => 'Install day ' + G298.dfmt(G298.pd(r.slot_day)),
+    tip: (r) => [['Late installs', G298.fmt(r.n)], ['Opened by the next day', f(r, 'open1')], ['Opened within 3 days', f(r, 'open3')], ['Got an action', f(r, 'acted')], ['Opened, no action', f(r, 'opened_no_action')], ['Never opened, no action', f(r, 'never_opened')]],
+  });
+});
+
 // Booking FPN to install done, before vs after: the main tab's eight steps, one row per step with a bar for each period
 dash.draw('fpn-funnel', (el) => {
   if (G298.notOk(el, 'fpn_funnel_steps')) return;
